@@ -7,24 +7,32 @@
   const EYE = '#2a2130', PINK = '#f4a3a3', NOSE = '#f08a96', MOUTH = '#6b3f3f', OUTLINE = '#3a2a26';
   const DOG_NOSE = '#2a2024', TONGUE = '#ff8fa3', WHITE = '#ffffff';
 
-  /* 작은 캔버스에 그리고 외곽선 추가 (투명 칸 중 상하좌우에 그림이 닿는 칸) */
+  /* 그림 그리기: 사방 PAD 칸 여유를 두고 그린 뒤 외곽선을 칠하고, 그림이 있는 부분만 남기고 자름.
+   * 그래서 귀·털이 캔버스 가장자리에 닿아도 외곽선이 잘리지 않음 */
+  const PAD = 6;
   function make(w, h, paint, outline) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const W = w + PAD * 2, H = h + PAD * 2;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
-    const P = (col, x, y, ww = 1, hh = 1) => { g.fillStyle = col; g.fillRect(x, y, ww, hh); };
-    const has = (x, y) => x >= 0 && y >= 0 && x < w && y < h && g.getImageData(x, y, 1, 1).data[3] > 0;
+    const P = (col, x, y, ww = 1, hh = 1) => { g.fillStyle = col; g.fillRect(x + PAD, y + PAD, ww, hh); };
+    const has = (x, y) => g.getImageData(x + PAD, y + PAD, 1, 1).data[3] > 0;
     paint(P, has);
-    const d = g.getImageData(0, 0, w, h), a = d.data, src = new Uint8Array(w * h);
+    const d = g.getImageData(0, 0, W, H), a = d.data, src = new Uint8Array(W * H);
     for (let i = 0; i < src.length; i++) src[i] = a[i * 4 + 3] > 0 ? 1 : 0;
     const n = parseInt((outline || OUTLINE).slice(1), 16), rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x; if (src[i]) continue;
-      if ((x > 0 && src[i - 1]) || (x < w - 1 && src[i + 1]) || (y > 0 && src[i - w]) || (y < h - 1 && src[i + w])) {
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (outline !== 'none' && !src[i] && ((x > 0 && src[i - 1]) || (x < W - 1 && src[i + 1]) || (y > 0 && src[i - W]) || (y < H - 1 && src[i + W]))) {
         a[i * 4] = rgb[0]; a[i * 4 + 1] = rgb[1]; a[i * 4 + 2] = rgb[2]; a[i * 4 + 3] = 255;
       }
+      if (a[i * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     }
     g.putImageData(d, 0, 0);
-    return c;
+    if (x1 < 0) return c;
+    const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(c, -x0, -y0);
+    return out;
   }
 
   /* ---------- 고양이 몸 (보내 주신 해월도 고양이 도트, 22×18, 오른쪽을 봄) ---------- */
@@ -217,6 +225,107 @@
     }, w: 22, h: 18 },
   };
 
+  /* ---------- 강아지·다른 동물 몸 전체 (고양이 몸과 같은 틀, 오른쪽을 봄) ----------
+   * ear: point|big|flop|long|fluffy|bunny|round, tail: curl|wag|puff|stub|brush|none */
+  const BODIES = {
+    maltese: { label: '말티즈', body: '#fffdf8', dark: '#e9e0d3', light: '#ffffff', belly: '#ffffff', ear: 'long', tail: 'puff', bow: '#ff8fb1', dog: true },
+    poodle: { label: '푸들', body: '#c27a45', dark: '#a3602f', light: '#d99464', belly: '#d99464', ear: 'fluffy', tail: 'puff', curly: true, dog: true },
+    bichon: { label: '비숑', body: '#ffffff', dark: '#ece6dd', light: '#ffffff', belly: '#ffffff', ear: 'fluffy', tail: 'puff', curly: true, dog: true },
+    pomeranian: { label: '포메라니안', body: '#f2a65a', dark: '#d98a3d', light: '#fde0bd', belly: '#fde0bd', ear: 'point', tail: 'curl', fluff: true, dog: true },
+    shiba: { label: '시바', body: '#e39a4f', dark: '#c47a33', light: '#fff4e4', belly: '#fff4e4', ear: 'point', tail: 'curl', dog: true },
+    corgi: { label: '웰시코기', body: '#e8a55c', dark: '#c9853e', light: '#ffffff', belly: '#ffffff', ear: 'big', tail: 'none', short: true, blaze: true, dog: true },
+    golden: { label: '골든 리트리버', body: '#e9b766', dark: '#cf9a4a', light: '#f6d79d', belly: '#f6d79d', ear: 'flop', tail: 'wag', tongue: true, dog: true },
+    beagle: { label: '비글', body: '#c98a4b', dark: '#7a4a2a', light: '#ffffff', belly: '#ffffff', ear: 'long', earCol: '#7a4a2a', tail: 'wag', tailTip: '#ffffff', saddle: '#3a2a26', blaze: true, dog: true },
+    dachshund: { label: '닥스훈트', body: '#9a5530', dark: '#6e3a1f', light: '#b06a40', belly: '#b06a40', ear: 'long', earCol: '#6e3a1f', tail: 'wag', short: true, long: 3, dog: true },
+    husky: { label: '허스키', body: '#6f7784', dark: '#4f5662', light: '#ffffff', belly: '#ffffff', ear: 'point', tail: 'curl', mask: true, eye: '#5fb0ff', dog: true },
+    chihuahua: { label: '치와와', body: '#e8c08a', dark: '#cfa36a', light: '#f7dfba', belly: '#f7dfba', ear: 'big', tail: 'wag', dog: true },
+    frenchie: { label: '프렌치불독', body: '#d9b48a', dark: '#b48d62', light: '#f3e2cc', belly: '#f3e2cc', ear: 'big', tail: 'stub', dog: true },
+    shihtzu: { label: '시츄', body: '#ffffff', dark: '#9a6a43', light: '#ffffff', belly: '#ffffff', ear: 'long', earCol: '#9a6a43', tail: 'curl', bow: '#7fc7ff', saddle: '#9a6a43', dog: true },
+    jindo: { label: '진돗개', body: '#fffaf2', dark: '#e8dcc8', light: '#ffffff', belly: '#ffffff', ear: 'point', tail: 'curl', dog: true },
+    rabbit: { label: '토끼', body: '#ffffff', dark: '#ece4ea', light: '#ffffff', belly: '#ffffff', ear: 'bunny', tail: 'puff', short: true },
+    bear: { label: '곰', body: '#a8744f', dark: '#86583a', light: '#c79066', belly: '#e8c49a', ear: 'round', tail: 'stub', dog: true },
+    panda: { label: '판다', body: '#ffffff', dark: '#2b2830', light: '#ffffff', belly: '#ffffff', ear: 'round', earCol: '#2b2830', tail: 'stub', legs: '#2b2830', eyePatch: '#2b2830', dog: true },
+    hamster: { label: '햄스터', body: '#f2b26b', dark: '#d9934d', light: '#fff5e6', belly: '#fff5e6', ear: 'round', tail: 'none', short: true },
+    fox: { label: '여우', body: '#f0883e', dark: '#c9682a', light: '#ffffff', belly: '#ffffff', ear: 'big', tail: 'brush', legs: '#3a2a26' },
+  };
+  function animalBody(o, frame, sit) {
+    return make(26, 22, (P, has) => {
+      const L = o.long || 0, lg = frame % 2, legH = o.short ? 1 : 2;
+      const fur = o.body, earC = o.earCol || o.body;
+      const T = o.tailCol || fur;
+      // 꼬리
+      if (o.tail === 'curl') { P(T, 2, 5, 4, 3); P(T, 1, 6, 2, 2); P(o.light, 3, 6, 2, 1); P(T, 4, 7, 1, 2); }
+      else if (o.tail === 'wag') { P(T, 2, 5, 2, 4); P(T, 3, 8, 2, 1); if (o.tailTip) P(o.tailTip, 2, 5, 2, 1); }
+      else if (o.tail === 'puff') { P(T, 1, 7, 4, 4); P(T, 2, 6, 2, 1); }
+      else if (o.tail === 'stub') { P(T, 3, 8, 2, 2); }
+      else if (o.tail === 'brush') { P(T, 0, 6, 5, 4); P(T, 1, 5, 3, 1); P(WHITE, 0, 6, 2, 2); }
+      // 몸
+      if (sit) { P(fur, 5, 8, 9 + L, 7); P(o.belly, 9 + L, 10, 4, 5); }
+      else {
+        P(fur, 4, 8, 11 + L, 5); P(o.belly, 6, 11, 7 + L, 2);
+        const back = o.legs || o.dark, front = o.legs || fur;
+        P(back, 5, 13, 2, Math.max(1, legH - lg)); P(back, 12 + L, 13, 2, Math.max(1, legH - 1 + lg));
+        P(front, 7, 13, 2, Math.max(1, legH - 1 + lg)); P(front, 10 + L, 13, 2, Math.max(1, legH - lg));
+      }
+      if (o.fluff) { P(fur, 4, 7, 4, 1); P(o.light, 12 + L, 9, 3, 3); }
+      if (o.saddle) P(o.saddle, 6, 8, 5 + L, 2);
+      if (o.legs && sit) { P(o.legs, 6, 12, 3, 3); P(o.legs, 11 + L, 13, 2, 2); }
+      // 머리
+      const hx = 12 + L, hy = 4;
+      if (o.ear === 'fluffy') { P(fur, hx - 1, hy - 1, 10, 8); P(fur, hx - 2, hy + 2, 2, 5); P(fur, hx + 8, hy + 2, 2, 5); }
+      P(fur, hx, hy, 8, 7); P(o.light, hx + 1, hy + 1, 3, 1);
+      if (o.mask) { P(o.light, hx, hy + 3, 8, 4); P(o.light, hx + 3, hy, 2, 3); }
+      if (o.blaze) P(o.light, hx + 3, hy, 2, 4);
+      if (o.eyePatch) { P(o.eyePatch, hx + 1, hy + 2, 2, 3); P(o.eyePatch, hx + 5, hy + 2, 2, 3); }
+      // 귀
+      if (o.ear === 'point') { P(earC, hx, hy - 2, 2, 2); P(earC, hx + 6, hy - 2, 2, 2); P(PINK, hx + 1, hy - 1); P(PINK, hx + 6, hy - 1); }
+      else if (o.ear === 'big') { P(earC, hx, hy - 3, 2, 3); P(earC, hx + 6, hy - 3, 2, 3); P(PINK, hx + 1, hy - 2, 1, 2); P(PINK, hx + 6, hy - 2, 1, 2); }
+      else if (o.ear === 'flop') { P(o.earCol || o.dark, hx - 1, hy + 1, 2, 4); P(o.earCol || o.dark, hx + 7, hy + 1, 2, 4); }
+      else if (o.ear === 'long') { P(o.earCol || o.dark, hx - 1, hy + 1, 2, 6); P(o.earCol || o.dark, hx + 7, hy + 1, 2, 6); }
+      else if (o.ear === 'bunny') { P(fur, hx + 1, hy - 5, 2, 5); P(fur, hx + 5, hy - 5, 2, 5); P(PINK, hx + 1, hy - 4, 1, 3); P(PINK, hx + 6, hy - 4, 1, 3); }
+      else if (o.ear === 'round') { P(earC, hx, hy - 1, 2, 2); P(earC, hx + 6, hy - 1, 2, 2); }
+      if (o.curly) {
+        for (let y = -2; y < 16; y++) for (let x = 0; x < 24; x++) {
+          if ((x * 3 + y * 2) % 5 !== 0 || (x >= hx + 1 && x <= hx + 6 && y >= hy + 2 && y <= hy + 6)) continue;
+          if (has(x, y) && has(x - 1, y) && has(x + 1, y) && has(x, y - 1) && has(x, y + 1)) P(o.dark, x, y);
+        }
+      }
+      if (o.bow) { P(o.bow, hx + 1, hy - 1, 2, 1); P(o.bow, hx + 4, hy - 1, 2, 1); P(o.bow, hx + 3, hy - 1); }
+      // 얼굴 (보내 주신 고양이와 같은 자리)
+      P(o.belly, hx + 3, hy + 4, 4, 2);
+      if (o.dog) { P(DOG_NOSE, hx + 4, hy + 4, 2, 1); P(MOUTH, hx + 4, hy + 5, 2, 1); if (o.tongue) P(TONGUE, hx + 4, hy + 6, 2, 1); }
+      else P(NOSE, hx + 4, hy + 4);
+      const eye = o.eye || EYE;
+      if (o.eyePatch) { P(WHITE, hx + 2, hy + 3); P(WHITE, hx + 5, hy + 3); P(EYE, hx + 2, hy + 4); P(EYE, hx + 5, hy + 4); }
+      else { P(eye, hx + 2, hy + 3, 1, 2); P(eye, hx + 5, hy + 3, 1, 2); }
+      P(PINK, hx + 1, hy + 5); P(PINK, hx + 6, hy + 5);
+    });
+  }
+
+  /* ---------- 발바닥 ---------- */
+  const PAWS = {
+    pink: { label: '젤리 발바닥 (분홍)', fur: '#fff7f0', pad: '#ff9db3' },
+    cheese: { label: '젤리 발바닥 (치즈)', fur: '#f2b84b', pad: '#ffb3c1' },
+    gray: { label: '젤리 발바닥 (회색)', fur: '#a9b0bb', pad: '#f4a3a3' },
+    black: { label: '젤리 발바닥 (까망)', fur: '#2f2c33', pad: '#5a4a52' },
+  };
+  function paw(o) {
+    return make(16, 15, (P) => {
+      P(o.fur, 3, 0, 10, 1); P(o.fur, 1, 1, 14, 1); P(o.fur, 0, 2, 16, 10); P(o.fur, 1, 12, 14, 1); P(o.fur, 3, 13, 10, 1);
+      for (const [x, y] of [[1, 4], [4, 2], [9, 2], [12, 4]]) { P(o.pad, x, y + 1, 3, 2); P(o.pad, x + 1, y, 1, 3); }
+      P(o.pad, 5, 7, 6, 1); P(o.pad, 4, 8, 8, 3); P(o.pad, 5, 11, 6, 1);
+      P('#ffffff', 5, 8, 2, 1); P('#ffffff', 2, 5);
+    });
+  }
+  function pawPrint(col, two) {
+    const one = (P, ox, oy) => {
+      // 발가락 4개는 한 칸씩 띄워서, 가운데 큰 볼록살
+      for (const [x, y] of [[0, 4], [4, 0], [9, 0], [13, 4]]) { P(col, ox + x, oy + y + 1, 3, 2); P(col, ox + x + 1, oy + y, 1, 3); }
+      P(col, ox + 5, oy + 6, 6, 1); P(col, ox + 4, oy + 7, 8, 3); P(col, ox + 5, oy + 10, 6, 1);
+    };
+    return make(two ? 34 : 16, two ? 26 : 11, (P) => { one(P, 0, two ? 14 : 0); if (two) one(P, 18, 0); }, 'none');
+  }
+
   /* ---------- 기본 도트 아이콘 (한 줄 문자열 그림) ---------- */
   const ROWS = {
     heart: { label: '하트', pal: { r: '#ff5c8a', w: '#ffd0de' }, line: '#7a2140', rows: [
@@ -249,8 +358,18 @@
   }
   for (const k in DOGS) add('dog_' + k, DOGS[k].label, 'dog', () => dogFace(DOGS[k]));
   for (const k in OTHERS) add('animal_' + k, OTHERS[k].label, 'animal', () => make(OTHERS[k].w, OTHERS[k].h, OTHERS[k].draw));
+  for (const k in BODIES) {
+    const g = BODIES[k].dog && !['bear', 'panda'].includes(k) ? 'dogbody' : 'animalbody';
+    add('body_' + k + '_sit', BODIES[k].label + ' (앉은 모습)', g, () => animalBody(BODIES[k], 0, true));
+    add('body_' + k + '_walk', BODIES[k].label + ' (걷는 모습)', g, () => animalBody(BODIES[k], 0, false));
+  }
+  for (const k in PAWS) add('paw_' + k, PAWS[k].label, 'paw', () => paw(PAWS[k]));
+  add('paw_print', '발자국', 'paw', () => pawPrint('#8a5a3a', false));
+  add('paw_prints', '발자국 두 개', 'paw', () => pawPrint('#8a5a3a', true));
+  add('paw_print_pink', '발자국 (분홍)', 'paw', () => pawPrint('#ff8fb1', false));
+  add('paw_print_black', '발자국 (까망)', 'paw', () => pawPrint('#2b2830', true));
   for (const k in ROWS) add('icon_' + k, ROWS[k].label, 'icon', () => fromRows(ROWS[k]));
-  const GROUPS = [['cat', '고양이 얼굴'], ['dog', '강아지 얼굴'], ['animal', '다른 동물'], ['catbody', '고양이 (몸 전체)'], ['icon', '하트 · 별 · 우주']];
+  const GROUPS = [['cat', '고양이 얼굴'], ['dog', '강아지 얼굴'], ['animal', '다른 동물 얼굴'], ['catbody', '고양이 (몸 전체)'], ['dogbody', '강아지 (몸 전체)'], ['animalbody', '다른 동물 (몸 전체)'], ['paw', '발바닥 · 발자국'], ['icon', '하트 · 별 · 우주']];
 
   const cache = new Map();
   function get(key) {
