@@ -1,0 +1,47 @@
+<!-- claude.ai 아티팩트용 페이지 (index.html 과 같은 내용, 문서 머리 없이) -->
+<title>카카오톡 테마 메이커</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<header class="top">
+  <div class="brand"><span class="logo">T</span><div><b>카카오톡 테마 메이커</b><small id="saveState">불러오는 중…</small></div></div>
+  <div class="top-btns">
+    <button class="btn ghost" id="btnNew">새로 만들기</button>
+    <button class="btn ghost" id="btnOpen" title=".ktmproj.json / .ktheme / .apk">불러오기</button>
+    <button class="btn ghost" id="btnSave">프로젝트 저장</button>
+    <button class="btn primary" id="btnBuild">테마 파일 만들기</button>
+  </div>
+</header>
+<main class="layout">
+  <aside class="side">
+    <nav id="nav" class="nav"></nav>
+    <div id="panel" class="panel"></div>
+  </aside>
+  <section class="stage">
+    <div class="stage-bar">
+      <div class="seg" id="plat"><button data-p="ios" class="on">iPhone</button><button data-p="and">Galaxy</button></div>
+      <div class="seg" id="screens">
+        <button data-s="friends" class="on">친구</button><button data-s="chats">채팅목록</button><button data-s="chat">채팅방</button><button data-s="passcode">잠금화면</button><button data-s="noti">알림·공유</button><button data-s="app" id="scr-app" style="display:none">테마 앱</button>
+      </div>
+    </div>
+    <div id="phone" class="phone-wrap"></div>
+    <p class="tip" id="hoverTip">바꾸고 싶은 곳을 눌러 보세요</p>
+  </section>
+</main>
+<div id="toasts" class="toasts"></div>
+<script src="js/lib/bytes.js"></script>
+<script src="js/lib/zip.js"></script>
+<script src="js/lib/arsc.js"></script>
+<script src="js/lib/axml.js"></script>
+<script src="js/lib/png9.js"></script>
+<script src="js/lib/sign.js"></script>
+<script src="js/template-data.js"></script>
+<script src="js/spec.js"></script>
+<script src="js/images.js"></script>
+<script src="js/model.js"></script>
+<script src="js/build-ios.js"></script>
+<script src="js/build-android.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/importer.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>

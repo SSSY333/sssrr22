@@ -199,7 +199,7 @@
           colorPicker(st.palette[p.k], (v) => update((s) => { s.palette[p.k] = v; })),
           h('div', null, h('b', null, p.label), h('small', null, p.hint)))))),
       card('되돌리기', h('p', { class: 'desc' }, '세부 색상에서 직접 바꾼 값을 모두 처음(팔레트 연결) 상태로 돌립니다.'),
-        h('button', { class: 'btn', onclick: () => { if (confirm('세부 색상을 모두 기본값으로 되돌릴까요?')) update((s) => { for (const c of S.COLORS) s.colors[c.id] = Object.assign({}, c.def); }, { panel: true }); } }, '세부 색상 모두 초기화')),
+        h('button', { class: 'btn', onclick: async () => { if (await askConfirm('세부 색상을 모두 기본값으로 되돌릴까요?', '초기화')) update((s) => { for (const c of S.COLORS) s.colors[c.id] = Object.assign({}, c.def); }, { panel: true }); } }, '세부 색상 모두 초기화')),
     );
   }
 
@@ -478,12 +478,46 @@
     App.key = k;
     await KTM.store.set('signkey', { pkcs8: Array.from(k.pkcs8), cert: Array.from(k.cert), created: k.created || Date.now() });
   }
-  function download(bytes, name, mime) {
+  /* claude.ai 아티팩트 안에서는 일반 다운로드가 막혀 있어 downloads 기능을 씀 */
+  const IN_ARTIFACT = !!(window.claude && typeof window.claude.use === 'function');
+  let dlApi;
+  function downloadsApi() {
+    if (!IN_ARTIFACT) return Promise.resolve(null);
+    if (!dlApi) dlApi = window.claude.use('downloads').catch(() => null);
+    return dlApi;
+  }
+  async function download(bytes, name, mime) {
+    const api = await downloadsApi();
+    if (api) {
+      try { await api.save({ filename: name, data: new Blob([bytes]) }); toast('"' + name + '" 저장했어요'); return true; }
+      catch (e) {
+        if (e && e.code === 'declined') { toast('저장을 취소했어요'); return false; }
+        if (e && e.code === 'rate_limited') { toast('저장 창이 이미 열려 있어요. 잠시 후 다시 눌러 주세요', 'err'); return false; }
+        toast('이 화면에서는 저장할 수 없어요 (' + ((e && e.code) || '오류') + ')', 'err'); return false;
+      }
+    }
+    if (IN_ARTIFACT) { toast('이 화면에서는 파일 저장을 쓸 수 없어요', 'err'); return false; }
     const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' }));
     const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    return url;
+    return true;
   }
+  /* 화면 안 확인 창 (confirm() 대신) */
+  function askConfirm(msg, okLabel) {
+    return new Promise((res) => {
+      const close = (v) => { wrap.remove(); res(v); };
+      const wrap = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
+        h('div', { class: 'modal-box' }, h('p', null, msg),
+          h('div', { class: 'modal-btns' },
+            h('button', { class: 'btn', onclick: () => close(false) }, '취소'),
+            h('button', { class: 'btn primary', onclick: () => close(true) }, okLabel || '확인'))));
+      wrap.addEventListener('click', (e) => { if (e.target === wrap) close(false); });
+      wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(false); });
+      document.body.append(wrap);
+      wrap.querySelector('.primary').focus();
+    });
+  }
+  App.askConfirm = askConfirm;
   /* 한글 파일 이름은 일부 브라우저에서 'download' 로 바뀌므로 영문 ID 를 씀 */
   const safeName = (s) => String(s || '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^[_.]+|_+$/g, '').slice(0, 60) || 'theme';
 
@@ -520,7 +554,7 @@
             } catch (e) { toast('키를 가져오지 못했습니다: ' + e.message, 'err'); }
           }) }, '키 가져오기'),
           h('button', { class: 'btn sm ghost', onclick: async () => {
-            if (k && !confirm('새 키를 만들면 이전 키로 만든 테마를 휴대폰에서 업데이트할 수 없습니다 (지우고 새로 설치해야 함). 계속할까요?')) return;
+            if (k && !(await askConfirm('새 키를 만들면 이전 키로 만든 테마를 휴대폰에서 업데이트할 수 없습니다 (지우고 새로 설치해야 함). 계속할까요?', '새 키 만들기'))) return;
             const nk = await KTM.sign.generateKeyPair(st.meta.author || st.meta.name, null); nk.created = Date.now();
             await saveKey(nk); toast('새 서명 키를 만들었어요. 꼭 백업해 두세요'); drawKey();
           } }, '새 키 만들기')));
@@ -545,6 +579,24 @@
     );
   }
 
+  /* 만든 파일 내려받기: 아티팩트 안에서는 .apk/.ktheme 을 바로 저장할 수 없어 zip 하나로 묶음 */
+  async function offerOutputs(outputs, base, results, say) {
+    const api = await downloadsApi();
+    const items = [];
+    if (api || IN_ARTIFACT) {
+      const z = await KTM.zip.writeZip(outputs.map((o) => ({ name: o.name, data: o.data })), { date: new Date() });
+      items.push({ name: base + '.zip', data: z.bytes, icon: '🗜️', note: '압축을 풀면 ' + outputs.map((o) => o.name).join(', ') });
+      say('이 화면에서는 .apk/.ktheme 을 바로 저장할 수 없어 zip 하나로 묶었어요. 내려받은 뒤 압축을 풀어 쓰세요.', 'ok');
+    } else items.push(...outputs);
+    for (const it of items) {
+      results.append(h('button', { class: 'dl', onclick: () => download(it.data, it.name, it.mime) },
+        h('span', null, it.icon + ' ' + it.name, it.note ? h('small', { class: 'dl-note' }, it.note) : null),
+        h('small', null, (it.data.length / 1024 / 1024).toFixed(2) + 'MB · 저장')));
+    }
+    if (!IN_ARTIFACT) for (const it of items) await download(it.data, it.name, it.mime);
+    else say('아래 버튼을 눌러 저장하세요.', 'ok');
+  }
+
   let building = false;
   async function build(platforms, log, results) {
     if (building) return;
@@ -560,6 +612,7 @@
       say('이미지 만드는 중…');
       const files = await M.exportFiles(st, platforms, (m) => { log.lastChild.textContent = m; });
       const base = safeName(st.meta.iosId);
+      const outputs = [];
       if (platforms.ios) {
         say('아이폰 테마 묶는 중…');
         const css = KTM.buildCss(M.cssModel(st, files.bubbles));
@@ -567,8 +620,7 @@
         // 만든 파일을 다시 읽어 검사
         const z = await KTM.zip.readZip(kt);
         if (!z.has('KakaoTalkTheme.css') || z.names.length !== files.ios.size + 1) throw new Error('아이폰 테마 검사 실패');
-        const url = download(kt, base + '.ktheme');
-        results.append(h('a', { class: 'dl', href: url, download: base + '.ktheme' }, '📱 ' + base + '.ktheme', h('small', null, (kt.length / 1024 / 1024).toFixed(2) + 'MB')));
+        outputs.push({ name: base + '.ktheme', data: kt, icon: '📱' });
         say('✓ 아이폰 테마 완성', 'ok');
       }
       if (platforms.and) {
@@ -585,11 +637,11 @@
         for (const p of KTM.TEMPLATE.pngs) if (!z.has(p)) throw new Error('APK 검사 실패: ' + p);
         const ax = KTM.axml.parse(await z.get('AndroidManifest.xml'));
         if (KTM.axml.readAttr(ax, 'manifest', 'package') !== st.meta.pkg) throw new Error('APK 검사 실패 (매니페스트)');
-        const url = download(apk, base + '.apk', 'application/vnd.android.package-archive');
-        results.append(h('a', { class: 'dl', href: url, download: base + '.apk' }, '🤖 ' + base + '.apk', h('small', null, (apk.length / 1024 / 1024).toFixed(2) + 'MB')));
+        outputs.push({ name: base + '.apk', data: apk, icon: '🤖', mime: 'application/vnd.android.package-archive' });
         say('✓ 갤럭시 테마 완성 (서명 완료)', 'ok');
       }
-      say('완료 · ' + ((performance.now() - t0) / 1000).toFixed(1) + '초. 파일이 내려받아지지 않았다면 아래 링크를 누르세요.', 'ok');
+      say('완료 · ' + ((performance.now() - t0) / 1000).toFixed(1) + '초', 'ok');
+      await offerOutputs(outputs, base, results, say);
     } catch (e) {
       console.error(e);
       say('✕ ' + e.message, 'err');
@@ -645,7 +697,7 @@
       $$('.pv-hover').forEach((x) => x.classList.remove('pv-hover'));
       if (t) { t.classList.add('pv-hover'); $('#hoverTip').textContent = describeKey(t.dataset.k); } else $('#hoverTip').textContent = '바꾸고 싶은 곳을 눌러 보세요';
     });
-    $('#btnNew').addEventListener('click', () => { if (confirm('지금 작업을 지우고 새로 시작할까요? (먼저 "프로젝트 저장"으로 백업할 수 있어요)')) { App.st = M.defaults(); KTM.preview.clear(); renderPanel(); schedulePreview(); scheduleSave(); toast('새 프로젝트를 시작했어요'); } });
+    $('#btnNew').addEventListener('click', async () => { if (await askConfirm('지금 작업을 지우고 새로 시작할까요? (먼저 "프로젝트 저장"으로 백업할 수 있어요)', '새로 시작')) { App.st = M.defaults(); KTM.preview.clear(); renderPanel(); schedulePreview(); scheduleSave(); toast('새 프로젝트를 시작했어요'); } });
     $('#btnOpen').addEventListener('click', () => pickFile('.json,.ktheme,.apk,application/json', async (f) => {
       try {
         toast('불러오는 중…');
@@ -654,9 +706,8 @@
         toast('"' + f.name + '" 을(를) 불러왔어요');
       } catch (e) { console.error(e); toast('불러오지 못했습니다: ' + e.message, 'err'); }
     }));
-    $('#btnSave').addEventListener('click', () => {
-      download(KTM.bytes.utf8(JSON.stringify({ app: 'kakao-theme-maker', version: 1, saved: new Date().toISOString(), state: App.st })), safeName(App.st.meta.iosId) + '.ktmproj.json', 'application/json');
-      toast('프로젝트 파일을 저장했어요');
+    $('#btnSave').addEventListener('click', async () => {
+      await download(KTM.bytes.utf8(JSON.stringify({ app: 'kakao-theme-maker', version: 1, saved: new Date().toISOString(), state: App.st })), safeName(App.st.meta.iosId) + '.ktmproj.json', 'application/json');
     });
     $('#btnBuild').addEventListener('click', () => { App.tab = 'export'; renderNav(); renderPanel(); setTimeout(() => { const b = $('.buildbtns .primary'); if (b) b.click(); }, 50); });
     const fit = () => {
