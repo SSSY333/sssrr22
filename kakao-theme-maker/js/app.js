@@ -290,6 +290,8 @@
           if (r.scaled) toast('큰 이미지는 4096px 로 줄여 저장했어요');
         } catch (e) { toast(e.message, 'err'); }
       }) }, im.src ? '이미지 바꾸기' : '이미지 올리기'),
+      a.kind !== 'bubble' && uploadedLibrary(a.id).length ? h('button', { class: 'btn sm ghost', onclick: () => pickFromLibrary(a) }, '올린 이미지에서 고르기') : null,
+      im.src ? h('button', { class: 'btn sm ghost', onclick: () => useAsIcon(im.src) }, '아이콘으로도 쓰기') : null,
       im.src ? h('button', { class: 'btn sm ghost', onclick: () => update((s) => { s.images[a.id] = M.blankImage(); }, { panel: true }) }, '기본 그림으로') : null);
     body.append(btns);
     if (im.src) {
@@ -307,10 +309,81 @@
     return h('div', { class: 'acard', id: 'i-' + a.id },
       h('div', { class: 'thumb ' + a.kind }, h('img', { 'data-thumb': a.id, alt: '' })), body);
   }
+  /* ---------- 올린 이미지 재사용 (아이콘으로 쓰기) ---------- */
+  /* 프로젝트에 올린 이미지 목록 (같은 이미지는 한 번만) */
+  function uploadedLibrary(exceptId) {
+    const seen = new Map();
+    for (const a of S.ASSETS) {
+      const im = App.st.images[a.id];
+      if (!im || !im.src) continue;
+      if (!seen.has(im.src)) seen.set(im.src, { src: im.src, used: [] });
+      seen.get(im.src).used.push(a.label);
+    }
+    let list = [...seen.values()];
+    if (exceptId) { const own = App.st.images[exceptId] && App.st.images[exceptId].src; list = list.filter((x) => x.src !== own); }
+    return list;
+  }
+  /* 아이콘으로 쓸 수 있는 칸 묶음 */
+  function iconTargets() {
+    const g = [];
+    g.push({ title: '테마', items: [['icon', '테마 아이콘 (테마 목록·앱 아이콘)'], ['profile', '기본 프로필 이미지']] });
+    g.push({ title: '탭 아이콘', all: true, items: S.TABS.flatMap((t) => [['tab_' + t.k, t.label + ' 탭'], ['tab_' + t.k + '_sel', t.label + ' 탭 (선택)']]) });
+    g.push({ title: '잠금화면', items: [1, 2, 3, 4].flatMap((n) => [['pass_' + n, n + '번째 칸 (빈 칸)'], ['pass_' + n + '_sel', n + '번째 칸 (입력됨)']]).concat([['keypad_pressed', '키패드 누름 이미지 (iOS)']]) });
+    g.push({ title: '기타', items: [['addfriend', '친구 추가 버튼 (갤럭시)'], ['addfriend_sel', '친구 추가 버튼 - 누를 때 (갤럭시)']] });
+    return g;
+  }
+  function sheet(title, body, actions) {
+    const wrap = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
+    const close = () => wrap.remove();
+    wrap.append(h('div', { class: 'modal-box wide' }, h('h3', null, title), h('div', { class: 'sheet-body' }, body),
+      h('div', { class: 'modal-btns' }, h('button', { class: 'btn', onclick: close }, '닫기'), ...(actions ? actions(close) : []))));
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.body.append(wrap);
+    const f = wrap.querySelector('button, input'); if (f) f.focus();
+    return close;
+  }
+  const iconFit = (src) => Object.assign(M.blankImage(), { src, fit: 'cover' });
+  function useAsIcon(src) {
+    const picked = new Set();
+    const boxes = [];
+    const body = h('div', null,
+      h('div', { class: 'sheet-prev' }, h('img', { src, alt: '' }), h('p', { class: 'desc' }, '이 이미지를 넣을 칸을 고르세요. 정사각형으로 꽉 채워 넣고, 넣은 뒤 이미지 탭에서 확대·위치를 조절할 수 있어요.')),
+      ...iconTargets().map((grp) => {
+        const list = grp.items.map(([id, label]) => {
+          const cb = h('input', { type: 'checkbox', onchange: (e) => { if (e.target.checked) picked.add(id); else picked.delete(id); } });
+          boxes.push([id, cb]);
+          const cur = App.st.images[id] && App.st.images[id].src;
+          return h('label', { class: 'check' }, cb, label, cur ? h('small', { class: 'help' }, ' · 지금 내 이미지 사용 중') : null);
+        });
+        const all = grp.all ? h('div', { class: 'acard-btns' },
+          h('button', { class: 'btn sm ghost', onclick: () => { for (const [id, cb] of boxes) if (/^tab_[a-z]+$/.test(id)) { cb.checked = true; picked.add(id); } } }, '일반 탭 모두'),
+          h('button', { class: 'btn sm ghost', onclick: () => { for (const [id, cb] of boxes) if (/^tab_[a-z]+_sel$/.test(id)) { cb.checked = true; picked.add(id); } } }, '선택 탭 모두')) : null;
+        return h('fieldset', { class: 'tgroup' }, h('legend', null, grp.title), all, h('div', { class: 'tgrid' }, list));
+      }));
+    sheet('아이콘으로 쓰기', body, (close) => [h('button', { class: 'btn primary', onclick: () => {
+      if (!picked.size) { toast('넣을 칸을 하나 이상 고르세요', 'err'); return; }
+      const n = picked.size;
+      update((s) => { for (const id of picked) s.images[id] = iconFit(src); }, { panel: true });
+      close(); toast(n + '개 칸에 넣었어요');
+    } }, '넣기')]);
+  }
+  function pickFromLibrary(a) {
+    const lib = uploadedLibrary(a.id);
+    const body = h('div', { class: 'libgrid' }, lib.map((it) => h('button', { class: 'libitem', title: it.used.join(', '), onclick: () => {
+      update((s) => { s.images[a.id] = a.kind === 'photo' ? Object.assign(M.blankImage(), { src: it.src, fit: 'cover' }) : iconFit(it.src); }, { panel: true });
+      closeFn(); toast('"' + a.label + '" 에 넣었어요');
+    } }, h('img', { src: it.src, alt: '' }), h('small', null, it.used[0] + (it.used.length > 1 ? ' 외 ' + (it.used.length - 1) : '')))));
+    const closeFn = sheet('"' + a.label + '" 에 넣을 이미지', body);
+  }
+
   function panelImages() {
     const g = App.st.gen;
     const wrap = h('div');
-    wrap.append(card(null, h('p', { class: 'desc' }, '이미지를 올리지 않은 칸은 팔레트 색으로 기본 그림을 자동으로 만들어 넣습니다. 한 장만 올리면 아이폰·갤럭시에 필요한 크기로 모두 자동 변환됩니다.')));
+    wrap.append(card(null, h('p', { class: 'desc' }, '이미지를 올리지 않은 칸은 팔레트 색으로 기본 그림을 자동으로 만들어 넣습니다. 한 장만 올리면 아이폰·갤럭시에 필요한 크기로 모두 자동 변환됩니다.'),
+      h('div', { class: 'acard-btns' }, h('button', { class: 'btn sm', onclick: () => pickFile('image/*', async (file) => {
+        try { const r = await readFileAsDataUrl(file, 2048); useAsIcon(r.src); } catch (e) { toast(e.message, 'err'); }
+      }) }, '이미지 하나로 아이콘 여러 칸 채우기'))));
     for (const sec in S.ASSET_SECTIONS) {
       if (sec === 'bubble') continue;
       const list = S.ASSETS.filter((a) => a.sec === sec);
