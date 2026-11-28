@@ -314,6 +314,17 @@ select { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; 
       if (st.bstyle === 'dots') {
         const r = bw * 0.9; ctx.lineWidth = r * 2; ctx.strokeStyle = paint;
         ctx.setLineDash([0.001, r * 2.6]); ctx.stroke(path);
+      } else if (st.bstyle === 'polka') {
+        // 도트(물방울 무늬): 테두리 띠를 바탕색으로 칠하고 그 위에 줄마다 엇갈린 동그란 점을 찍음
+        const off = document.createElement('canvas'); off.width = off.height = S;
+        const o = off.getContext('2d');
+        o.lineJoin = 'round'; o.lineWidth = bw * 2; o.strokeStyle = st.c1; o.stroke(path);
+        o.globalCompositeOperation = 'source-atop'; o.fillStyle = st.c2;
+        const sp = Math.max(4, bw * 0.78), r = sp * 0.17;
+        for (let y = 0, row = 0; y < S + sp; y += sp / 2, row++) {
+          for (let x = (row % 2) * (sp / 2); x < S + sp; x += sp) { o.beginPath(); o.arc(x, y, r, 0, Math.PI * 2); o.fill(); }
+        }
+        ctx.drawImage(off, 0, 0);
       } else if (st.bstyle === 'double') {
         ctx.lineWidth = bw * 2; ctx.strokeStyle = st.c1; ctx.stroke(path);
         ctx.lineWidth = bw * 0.7; ctx.strokeStyle = st.c2; ctx.stroke(path);
@@ -395,17 +406,17 @@ select { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; 
   /* ---------------- 예시 ---------------- */
   const PRESETS = [
     ['heart', 'heart', '#ffe3ec', 'solid', '#ff6f9c', '#ffffff'], ['star', 'star', '#fff2c4', 'dots', '#ffb84d', '#ffffff'],
-    ['cat', 'cat', '#fff2c4', 'solid', '#ffb84d', '#ffffff'], ['dog', 'circle', '#dceeff', 'double', '#5bb8ff', '#ffffff'],
-    ['bunny', 'rounded', '#ffe3ec', 'dots', '#ff6f9c', '#ffffff'], ['bear', 'bear', '#dff5e3', 'solid', '#6cdb7a', '#ffffff'],
+    ['cat', 'cat', '#fff2c4', 'solid', '#ffb84d', '#ffffff'], ['dog', 'circle', '#dceeff', 'polka', '#9fb4f2', '#ffffff'],
+    ['bunny', 'rounded', '#ffe3ec', 'polka', '#ff9dbb', '#ffffff'], ['bear', 'bear', '#dff5e3', 'solid', '#6cdb7a', '#ffffff'],
     ['planet', 'circle', '#2b2230', 'rainbow', '#9b7bff', '#ffffff'], ['rocket', 'rounded', '#dceeff', 'gradient', '#5bb8ff', '#9b7bff'],
-    ['moon', 'circle', '#2b2230', 'dots', '#ffd23f', '#ffffff'], ['cloud', 'flower', '#dceeff', 'solid', '#5bb8ff', '#ffffff'],
+    ['moon', 'circle', '#2b2230', 'dots', '#ffd23f', '#ffffff'], ['cloud', 'flower', '#ffffff', 'polka', '#b9e3d6', '#ffffff'],
   ];
   const ESHAPES = ['circle', 'rounded', 'heart', 'flower', 'cat', 'bear', 'star', 'circle'];
   const EFILLS = ['#ffe3ec', '#fff2c4', '#dff5e3', '#dceeff', '#ece3ff'];
   const ECOLORS = ['#ff6f9c', '#ffb84d', '#6cdb7a', '#5bb8ff', '#9b7bff'];
   const examples = [];
   PRESETS.forEach(([pix, shape, fill, bstyle, c1, c2]) => examples.push({ label: PIX[pix].label, set: { mode: 'pixel', pixel: pix, shape, fill, bstyle, c1, c2, bw: 5 }, file: 'dot-' + pix }));
-  EMOJI.forEach(([e, label], i) => examples.push({ label, set: { mode: 'emoji', emoji: e, shape: ESHAPES[i % ESHAPES.length], fill: EFILLS[i % 5], bstyle: i % 3 === 0 ? 'dots' : 'solid', c1: ECOLORS[i % 5], c2: '#ffffff', bw: 5 }, file: 'emoji-' + (i + 1) }));
+  EMOJI.forEach(([e, label], i) => examples.push({ label, set: { mode: 'emoji', emoji: e, shape: ESHAPES[i % ESHAPES.length], fill: EFILLS[i % 5], bstyle: i % 3 === 0 ? 'polka' : i % 3 === 1 ? 'solid' : 'dots', c1: ECOLORS[i % 5], c2: '#ffffff', bw: 5 }, file: 'emoji-' + (i + 1) }));
   function withState(patch, fn) {
     const saved = Object.assign({}, st);
     Object.assign(st, { zoom: 1, rot: 0, ox: 0, oy: 0, sticker: '' }, patch);
@@ -459,7 +470,7 @@ select { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; 
     }
     pick.addEventListener('input', () => { st[key] = pick.value; pressed(el, '', 'c'); draw(); });
   }
-  const BSTYLES = [['solid', '실선'], ['dots', '도트'], ['double', '이중선'], ['gradient', '그라데이션'], ['rainbow', '무지개'], ['none', '없음']];
+  const BSTYLES = [['solid', '실선'], ['polka', '도트'], ['dots', '구슬'], ['double', '이중선'], ['gradient', '그라데이션'], ['rainbow', '무지개'], ['none', '없음']];
   function styleChips() {
     for (const [k, l] of BSTYLES) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.k = k; b.textContent = l;
@@ -484,8 +495,8 @@ select { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; 
     $('fillPick').value = st.fill; pressed($('fillSw'), st.fill, 'c');
     $('borderPick').value = st.c1; pressed($('borderSw'), st.c1, 'c');
     $('border2Pick').value = st.c2; pressed($('border2Sw'), st.c2, 'c');
-    $('secondRow').hidden = !(st.bstyle === 'double' || st.bstyle === 'gradient');
-    $('secondLabel').textContent = st.bstyle === 'double' ? '안쪽 줄 색' : '끝 색';
+    $('secondRow').hidden = !(st.bstyle === 'double' || st.bstyle === 'gradient' || st.bstyle === 'polka');
+    $('secondLabel').textContent = st.bstyle === 'double' ? '안쪽 줄 색' : st.bstyle === 'polka' ? '도트 색' : '끝 색';
     $('bw').disabled = st.bstyle === 'none';
   }
   const bindRange = (id, fn) => $(id).addEventListener('input', (e) => { fn(+e.target.value); syncControls(); draw(); });
