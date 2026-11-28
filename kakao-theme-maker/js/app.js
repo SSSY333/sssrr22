@@ -127,7 +127,7 @@
 
   /* ---------- 패널 ---------- */
   const TABS = [
-    ['info', '기본 정보'], ['palette', '팔레트'], ['colors', '세부 색상'], ['images', '이미지'], ['bubbles', '말풍선'], ['export', '만들기'],
+    ['info', '기본 정보'], ['palette', '팔레트'], ['colors', '세부 색상'], ['images', '이미지'], ['face', '얼굴 아이콘'], ['bubbles', '말풍선'], ['export', '만들기'],
   ];
   function renderNav() {
     const nav = $('#nav'); nav.innerHTML = '';
@@ -136,7 +136,7 @@
   function renderPanel() {
     const p = $('#panel'); const top = p.scrollTop;
     p.innerHTML = '';
-    const f = { info: panelInfo, palette: panelPalette, colors: panelColors, images: panelImages, bubbles: panelBubbles, export: panelExport }[App.tab];
+    const f = { info: panelInfo, palette: panelPalette, colors: panelColors, images: panelImages, face: panelFace, bubbles: panelBubbles, export: panelExport }[App.tab];
     p.append(f());
     p.scrollTop = top;
     scheduleThumbs();
@@ -377,11 +377,24 @@
     const closeFn = sheet('"' + a.label + '" 에 넣을 이미지', body);
   }
 
+  function panelFace() {
+    const wrap = h('div');
+    wrap.append(card(null, h('p', { class: 'desc' }, '사진에서 얼굴을 하트·동그라미·고양이 같은 모양으로 오려 아이콘을 만들어요. "테마에 넣기"를 누르면 탭 아이콘·테마 아이콘·프로필 등 넣을 칸을 골라 바로 들어갑니다. 모양 바깥은 투명해요.')));
+    const box = h('div');
+    wrap.append(box);
+    KTM.faceIcon.mount(box, {
+      toast: (m) => toast(m),
+      save: (bytes, name) => download(bytes, name, name.endsWith('.zip') ? 'application/zip' : 'image/png'),
+      useAsIcon: (src) => useAsIcon(src),
+    });
+    return wrap;
+  }
+
   function panelImages() {
     const g = App.st.gen;
     const wrap = h('div');
     wrap.append(card(null, h('p', { class: 'desc' }, '이미지를 올리지 않은 칸은 팔레트 색으로 기본 그림을 자동으로 만들어 넣습니다. 한 장만 올리면 아이폰·갤럭시에 필요한 크기로 모두 자동 변환됩니다.'),
-      h('div', { class: 'acard-btns' }, h('button', { class: 'btn sm', onclick: () => pickFile('image/*', async (file) => {
+      h('div', { class: 'acard-btns' }, h('button', { class: 'btn sm primary', onclick: () => { App.tab = 'face'; renderNav(); renderPanel(); $('#panel').scrollTop = 0; } }, '얼굴 아이콘 만들기'), h('button', { class: 'btn sm', onclick: () => pickFile('image/*', async (file) => {
         try { const r = await readFileAsDataUrl(file, 2048); useAsIcon(r.src); } catch (e) { toast(e.message, 'err'); }
       }) }, '이미지 하나로 아이콘 여러 칸 채우기'))));
     for (const sec in S.ASSET_SECTIONS) {

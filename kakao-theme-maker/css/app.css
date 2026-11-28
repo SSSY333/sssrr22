@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 :root {
   --bg: #f4f5f8; --card: #ffffff; --ink: #1d1f24; --sub: #6b7080; --line: #e4e6ec; --soft: #f1f2f6;
   --pri: #ff5c8a; --pri-ink: #ffffff; --pri-soft: #fff0f4; --ios: #2f6fed; --and: #1f9d55; --err: #d9363e; --warn: #b7791f; --ok: #1f9d55;
@@ -242,3 +243,41 @@ input:focus, select:focus { outline: 2px solid rgba(255, 92, 138, .35); border-c
 .libitem:hover, .libitem:focus-visible { border-color: var(--pri); outline: none; }
 .libitem img { width: 90px; height: 90px; object-fit: contain; }
 .libitem small { color: var(--sub); font-size: 11.5px; text-align: center; overflow-wrap: anywhere; }
+
+/* ---------- 얼굴 아이콘 탭 ---------- */
+.fi { display: flex; flex-direction: column; gap: 12px; }
+.fi .studio { display: flex; flex-direction: column; gap: 12px; }
+.fi .board, .fi .group, .fi .gallery { background: var(--card); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.fi .fi-ctl { display: flex; flex-direction: column; gap: 12px; }
+.fi h2 { margin: 0; font-size: 15px; }
+.fi .stage { position: relative; width: 100%; max-width: 420px; align-self: center; aspect-ratio: 1; border-radius: 12px; overflow: hidden; touch-action: none; cursor: grab;
+  background: repeating-conic-gradient(#eceef3 0 25%, #fafbfc 0 50%) 0 0 / 20px 20px; }
+.fi .stage:active { cursor: grabbing; }
+.fi .stage:focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+.fi .stage.over { outline: 3px dashed var(--pri); outline-offset: -6px; }
+.fi .stage canvas { width: 100%; height: 100%; display: block; }
+.fi .drop { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--sub); pointer-events: none; }
+.fi .drop b { display: block; font-size: 17px; color: var(--ink); margin-bottom: 4px; }
+.fi .hint, .fi .sub { color: var(--sub); font-size: 12.5px; margin: 0; }
+.fi .btn.wide { flex: 1; }
+.fi .shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+.fi .shape { border: 1.5px solid var(--line); background: var(--soft); border-radius: 12px; padding: 8px 4px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--sub); }
+.fi .shape canvas { width: 34px; height: 34px; }
+.fi .shape[aria-pressed="true"] { border-color: var(--pri); background: var(--pri-soft); color: var(--ink); }
+.fi .ctrl { display: grid; grid-template-columns: 70px minmax(0, 1fr) 46px; gap: 10px; align-items: center; }
+.fi .ctrl label { font-size: 13px; color: var(--sub); }
+.fi .ctrl output { font-size: 12px; color: var(--sub); text-align: right; font-variant-numeric: tabular-nums; }
+.fi input[type=range] { width: 100%; accent-color: var(--pri); }
+.fi .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.fi .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.fi .swatches { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fi .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.fi .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--pri); }
+.fi input[type=color] { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; padding: 2px; background: #fff; cursor: pointer; }
+.fi select { width: auto; }
+.fi .exgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.fi .ex { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 6px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fi .ex:hover, .fi .ex:focus-visible { border-color: var(--pri); outline: none; }
+.fi .ex canvas { width: 72px; height: 72px; }
+.fi .ex span { font-size: 12px; color: var(--sub); }
+.fi .vis-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
