@@ -245,26 +245,14 @@
   }
 
   /* 이미지 */
-  function readFileAsDataUrl(file, maxSide) {
-    return new Promise((res, rej) => {
-      if (!/^image\/(png|jpeg|webp|gif|bmp)$/.test(file.type)) return rej(new Error('PNG · JPG · WEBP 이미지만 올릴 수 있습니다'));
-      const fr = new FileReader();
-      fr.onload = async () => {
-        try {
-          const im = await KTM.img.loadImage(fr.result);
-          const w = im.naturalWidth, hh = im.naturalHeight;
-          if (!w || !hh) throw new Error('이미지 크기를 읽을 수 없습니다');
-          if (maxSide && Math.max(w, hh) > maxSide) {
-            const s = maxSide / Math.max(w, hh);
-            const c = KTM.img.canvas(w * s, hh * s); const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(im, 0, 0, c.width, c.height);
-            res({ src: c.toDataURL('image/png'), w: c.width, h: c.height, scaled: true });
-          } else res({ src: fr.result, w, h: hh });
-        } catch (e) { rej(e); }
-      };
-      fr.onerror = () => rej(new Error('파일을 읽을 수 없습니다'));
-      fr.readAsDataURL(file);
-    });
+  /* 사진 읽기: 형식이 비어 있거나 낯선 파일도 일단 열어 보고, 안 되면 이유를 알려 줌 */
+  async function readFileAsDataUrl(file, maxSide) {
+    const im = await KTM.faceIcon.decodeFile(file, maxSide);
+    const w = im.naturalWidth, hh = im.naturalHeight;
+    if (!w || !hh) throw new Error('이미지 크기를 읽을 수 없습니다');
+    let src = im.src;
+    if (!/^data:/.test(src)) { const c = KTM.img.canvas(w, hh); c.getContext('2d').drawImage(im, 0, 0); src = c.toDataURL('image/png'); }
+    return { src, w, h: hh, scaled: false };
   }
   function pickFile(accept, cb) {
     const inp = h('input', { type: 'file', accept, style: { display: 'none' } });
@@ -281,7 +269,7 @@
     body.append(h('div', { class: 'acard-t' }, h('b', null, a.label), h('small', null, a.hint || ''), h('div', { class: 'outs' }, uniq),
       h('small', { class: 'state' }, im.src ? '내 이미지 사용 중' : fb ? '"' + M.asset(a.fallback).label + '" 이미지를 같이 씀' : '기본 그림 (자동 생성)')));
     const btns = h('div', { class: 'acard-btns' },
-      h('button', { class: 'btn sm', onclick: () => pickFile('image/*', async (file) => {
+      h('button', { class: 'btn sm', onclick: () => pickFile('image/*,.heic,.heif', async (file) => {
         try {
           const r = await readFileAsDataUrl(file, a.kind === 'photo' ? 4096 : 2048);
           update((s) => { s.images[a.id] = Object.assign(M.blankImage(), { src: r.src, fit: a.kind === 'photo' ? 'cover' : 'contain' }); }, { panel: true });
@@ -394,7 +382,7 @@
     const g = App.st.gen;
     const wrap = h('div');
     wrap.append(card(null, h('p', { class: 'desc' }, '이미지를 올리지 않은 칸은 팔레트 색으로 기본 그림을 자동으로 만들어 넣습니다. 한 장만 올리면 아이폰·갤럭시에 필요한 크기로 모두 자동 변환됩니다.'),
-      h('div', { class: 'acard-btns' }, h('button', { class: 'btn sm primary', onclick: () => { App.tab = 'face'; renderNav(); renderPanel(); $('#panel').scrollTop = 0; } }, '얼굴 아이콘 만들기'), h('button', { class: 'btn sm', onclick: () => pickFile('image/*', async (file) => {
+      h('div', { class: 'acard-btns' }, h('button', { class: 'btn sm primary', onclick: () => { App.tab = 'face'; renderNav(); renderPanel(); $('#panel').scrollTop = 0; } }, '얼굴 아이콘 만들기'), h('button', { class: 'btn sm', onclick: () => pickFile('image/*,.heic,.heif', async (file) => {
         try { const r = await readFileAsDataUrl(file, 2048); useAsIcon(r.src); } catch (e) { toast(e.message, 'err'); }
       }) }, '이미지 하나로 아이콘 여러 칸 채우기'))));
     for (const sec in S.ASSET_SECTIONS) {

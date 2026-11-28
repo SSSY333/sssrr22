@@ -25,9 +25,8 @@
     if (c && c.sig === sig) return c;
     const out = a.outs.find((o) => o.p === 'ios') || a.outs[0];
     const cv = await M.renderOut(st, a, out, PREVIEW_SCALE[id] || 1);
-    const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
-    const url = URL.createObjectURL(blob);
-    if (c) setTimeout(() => URL.revokeObjectURL(c.url), 3000);
+    // data: 주소 사용 (아티팩트 화면에서도 확실히 보이도록)
+    const url = cv.toDataURL('image/png');
     const ent = { sig, url, w: cv.width, h: cv.height };
     if (a.kind === 'bubble' && !a.selectedOf) ent.info = await M.bubbleInfo(st, a.bubble);
     cache.set(id, ent);
@@ -165,5 +164,5 @@
     root.innerHTML = `<div class="pv-phone ${and ? 'and' : 'ios'}">${html}</div>`;
   }
 
-  KTM.preview = { render, imageUrl, clear: () => { for (const v of cache.values()) URL.revokeObjectURL(v.url); cache.clear(); } };
+  KTM.preview = { render, imageUrl, clear: () => { cache.clear(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,7 +3,45 @@
   'use strict';
   const KTM = G.KTM = G.KTM || {};
   const FI = {};
-  const MARKUP = '<div class="studio">\n    <section class="board" aria-label="작업판">\n      <div class="stage" id="fi-stage">\n        <canvas id="fi-view" width="720" height="720" aria-label="미리보기"></canvas>\n        <div class="drop" id="fi-drop"><div><b>사진을 올려 주세요</b>여기에 끌어다 놓거나 아래 버튼을 누르세요.<br>아래 예시 아이콘을 눌러 바로 만들어 볼 수도 있어요.</div></div>\n      </div>\n      <p class="hint" id="fi-hint">사진을 끌어서 위치를, 마우스 휠이나 두 손가락으로 크기를 맞추세요.</p>\n      <div class="row">\n        <button class="btn wide" id="fi-btnPick" type="button">사진 올리기</button>\n        <button class="btn" id="fi-btnFace" type="button" hidden>얼굴 자동 맞추기</button>\n        <button class="btn" id="fi-btnReset" type="button">위치 처음으로</button>\n      </div>\n      <input type="file" id="fi-file" accept="image/*" class="vis-hidden">\n      <div class="row">\n        <label for="fi-outSize" class="sub">저장 크기</label>\n        <select id="fi-outSize">\n          <option value="132">132 px (비밀번호 칸)</option>\n          <option value="256">256 px</option>\n          <option value="512" selected>512 px (탭 아이콘·프로필)</option>\n          <option value="1024">1024 px (테마 아이콘·크게)</option>\n        </select>\n        <button class="btn wide" id="fi-btnSave" type="button">PNG 저장</button>\n        <button class="btn primary wide" id="fi-btnUse" type="button">테마에 넣기</button>\n      </div>\n    </section>\n\n    <div class="fi-ctl">\n      <section class="group" aria-labelledby="fi-h-shape">\n        <h2 id="fi-h-shape">모양</h2>\n        <div class="shapes" id="fi-shapes"></div>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-photo">\n        <h2 id="fi-h-photo">사진 맞추기</h2>\n        <div class="ctrl"><label for="fi-zoom">확대</label><input type="range" id="fi-zoom" min="20" max="500" value="100"><output id="fi-zoomOut">100%</output></div>\n        <div class="ctrl"><label for="fi-rot">회전</label><input type="range" id="fi-rot" min="-180" max="180" value="0"><output id="fi-rotOut">0°</output></div>\n        <div class="row"><span class="sub">모양 안 바탕색</span><div class="swatches" id="fi-fillSw"></div><input type="color" id="fi-fillPick" value="#ffe3ec" aria-label="바탕색 직접 고르기"></div>\n        <p class="sub">바탕색은 사진이 모양을 다 채우지 못할 때나 예시 아이콘 뒤에 보여요.</p>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-border">\n        <h2 id="fi-h-border">테두리</h2>\n        <div class="chips" id="fi-borderStyle" role="group" aria-label="테두리 종류"></div>\n        <div class="ctrl"><label for="fi-bw">두께</label><input type="range" id="fi-bw" min="0" max="16" step="0.5" value="5"><output id="fi-bwOut">5</output></div>\n        <div class="row"><span class="sub">색</span><div class="swatches" id="fi-borderSw"></div><input type="color" id="fi-borderPick" value="#ff6f9c" aria-label="테두리 색 직접 고르기"></div>\n        <div class="row" id="fi-secondRow"><span class="sub" id="fi-secondLabel">두 번째 색</span><div class="swatches" id="fi-border2Sw"></div><input type="color" id="fi-border2Pick" value="#ffffff" aria-label="두 번째 색 직접 고르기"></div>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-deco">\n        <h2 id="fi-h-deco">꾸미기 스티커</h2>\n        <div class="chips" id="fi-stickerSw" role="group" aria-label="스티커"></div>\n        <div class="row">\n          <label for="fi-stickerPos" class="sub">위치</label>\n          <select id="fi-stickerPos"><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option></select>\n        </div>\n        <div class="ctrl"><label for="fi-stickerSize">크기</label><input type="range" id="fi-stickerSize" min="10" max="45" value="26"><output id="fi-stickerSizeOut">26%</output></div>\n      </section>\n    </div>\n  </div>\n\n  <section class="gallery" aria-labelledby="fi-h-ex">\n    <div class="row">\n      <h2 id="fi-h-ex">귀여운 예시 아이콘</h2>\n      <button class="btn" id="fi-btnZip" type="button">예시 전부 zip 으로 저장</button>\n    </div>\n    <p class="sub">누르면 작업판으로 불러와요. 모양·테두리·바탕색을 바꿔 저장할 수 있어요. 도트 그림은 이 페이지에서 직접 그렸고, 이모지 모양은 쓰는 기기의 글꼴에 따라 조금 달라요.</p>\n    <div class="exgrid" id="fi-exDot"></div>\n    <div class="exgrid" id="fi-exEmoji"></div>\n  </section>';
+  const MARKUP = '<div class="studio">\n    <section class="board" aria-label="작업판">\n      <div class="stage" id="fi-stage">\n        <canvas id="fi-view" width="720" height="720" aria-label="미리보기"></canvas>\n        <div class="drop" id="fi-drop"><div><b>사진을 올려 주세요</b>여기에 끌어다 놓거나 아래 버튼을 누르세요.<br>아래 예시 아이콘을 눌러 바로 만들어 볼 수도 있어요.</div></div>\n      </div>\n      <p class="hint" id="fi-hint">사진을 끌어서 위치를, 마우스 휠이나 두 손가락으로 크기를 맞추세요.</p>\n      <div class="row">\n        <label class="btn wide filebtn" for="fi-file" id="fi-btnPick" tabindex="0" role="button">사진 올리기</label>\n        <button class="btn" id="fi-btnFace" type="button" hidden>얼굴 자동 맞추기</button>\n        <button class="btn" id="fi-btnReset" type="button">위치 처음으로</button>\n      </div>\n      <input type="file" id="fi-file" accept="image/*,.heic,.heif" class="vis-hidden">\n      <div class="row">\n        <label for="fi-outSize" class="sub">저장 크기</label>\n        <select id="fi-outSize">\n          <option value="132">132 px (비밀번호 칸)</option>\n          <option value="256">256 px</option>\n          <option value="512" selected>512 px (탭 아이콘·프로필)</option>\n          <option value="1024">1024 px (테마 아이콘·크게)</option>\n        </select>\n        <button class="btn wide" id="fi-btnSave" type="button">PNG 저장</button>\n        <button class="btn primary wide" id="fi-btnUse" type="button">테마에 넣기</button>\n      </div>\n    </section>\n\n    <div class="fi-ctl">\n      <section class="group" aria-labelledby="fi-h-shape">\n        <h2 id="fi-h-shape">모양</h2>\n        <div class="shapes" id="fi-shapes"></div>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-photo">\n        <h2 id="fi-h-photo">사진 맞추기</h2>\n        <div class="ctrl"><label for="fi-zoom">확대</label><input type="range" id="fi-zoom" min="20" max="500" value="100"><output id="fi-zoomOut">100%</output></div>\n        <div class="ctrl"><label for="fi-rot">회전</label><input type="range" id="fi-rot" min="-180" max="180" value="0"><output id="fi-rotOut">0°</output></div>\n        <label class="check"><input type="checkbox" id="fi-flip"> 좌우 뒤집기 (도트 고양이를 왼쪽으로 보게 할 때도)</label>\n        <div class="row"><span class="sub">모양 안 바탕색</span><div class="swatches" id="fi-fillSw"></div><input type="color" id="fi-fillPick" value="#ffe3ec" aria-label="바탕색 직접 고르기"></div>\n        <p class="sub">바탕색은 사진이 모양을 다 채우지 못할 때나 예시 아이콘 뒤에 보여요.</p>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-border">\n        <h2 id="fi-h-border">테두리</h2>\n        <div class="chips" id="fi-borderStyle" role="group" aria-label="테두리 종류"></div>\n        <div class="ctrl"><label for="fi-bw">두께</label><input type="range" id="fi-bw" min="0" max="16" step="0.5" value="5"><output id="fi-bwOut">5</output></div>\n        <div class="row"><span class="sub">색</span><div class="swatches" id="fi-borderSw"></div><input type="color" id="fi-borderPick" value="#ff6f9c" aria-label="테두리 색 직접 고르기"></div>\n        <div class="row" id="fi-secondRow"><span class="sub" id="fi-secondLabel">두 번째 색</span><div class="swatches" id="fi-border2Sw"></div><input type="color" id="fi-border2Pick" value="#ffffff" aria-label="두 번째 색 직접 고르기"></div>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-deco">\n        <h2 id="fi-h-deco">꾸미기 스티커</h2>\n        <div class="chips" id="fi-stickerSw" role="group" aria-label="스티커"></div>\n        <div class="row">\n          <label for="fi-stickerPos" class="sub">위치</label>\n          <select id="fi-stickerPos"><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option></select>\n        </div>\n        <div class="ctrl"><label for="fi-stickerSize">크기</label><input type="range" id="fi-stickerSize" min="10" max="45" value="26"><output id="fi-stickerSizeOut">26%</output></div>\n      </section>\n    </div>\n  </div>\n\n  <section class="gallery" aria-labelledby="fi-h-ex">\n    <div class="row">\n      <h2 id="fi-h-ex">귀여운 도트 예시</h2>\n      <button class="btn" id="fi-btnZip" type="button">예시 전부 zip 으로 저장</button>\n    </div>\n    <p class="sub">고양이·강아지 얼굴, 고양이 몸 전체(앉은·걷는 모습), 다른 동물을 도트로 그렸어요. 누르면 작업판으로 불러와 모양·테두리·바탕색을 바꿔 저장할 수 있어요.</p>\n    <div id="fi-exGroups"></div>\n  </section>';
+  /* 사진 파일 열기: data: 주소로 읽고, 안 되면 createImageBitmap 으로 다시 시도. 너무 크면 maxSide 로 줄임 */
+  function decodeFile(file, maxSide) {
+    const isHeic = /\.(heic|heif)$/i.test(file.name || '') || /heic|heif/i.test(file.type || '');
+    const fail = () => new Error(isHeic
+      ? '아이폰 HEIC 사진은 이 브라우저에서 열 수 없어요. 사진을 JPG 로 바꾸거나(설정 › 카메라 › 포맷 › 높은 호환성) 스크린샷으로 올려 주세요.'
+      : '이 사진을 열 수 없어요. JPG · PNG 사진으로 다시 시도해 주세요.');
+    const shrink = (src, w, h) => {
+      const s = maxSide && Math.max(w, h) > maxSide ? maxSide / Math.max(w, h) : 1;
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+      return c;
+    };
+    const viaReader = () => new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onerror = () => rej(fail());
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          if (!im.naturalWidth) return rej(fail());
+          if (maxSide && Math.max(im.naturalWidth, im.naturalHeight) > maxSide) {
+            const c = shrink(im, im.naturalWidth, im.naturalHeight);
+            const im2 = new Image(); im2.onload = () => res(im2); im2.onerror = () => res(im); im2.src = c.toDataURL('image/png');
+          } else res(im);
+        };
+        im.onerror = () => rej(fail());
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+    const viaBitmap = async () => {
+      if (!window.createImageBitmap) throw fail();
+      const bm = await createImageBitmap(file).catch(() => { throw fail(); });
+      const c = shrink(bm, bm.width, bm.height);
+      return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(fail()); im.src = c.toDataURL('image/png'); });
+    };
+    return viaReader().catch(() => viaBitmap());
+  }
+
   /* root: 담을 요소, api: { toast(msg), save(bytes, name), useAsIcon(dataUrl) } */
   function mount(root, api) {
   root.classList.add('fi');
@@ -12,41 +50,13 @@
   const $ = (id) => root.querySelector('#fi-' + id);
   const view = $('view'), vctx = view.getContext('2d');
 
-  /* ---------------- 도트 그림 (한 칸 = 한 점, '.' 은 빈칸) ---------------- */
-  const PIX = {
-    heart: { label: '하트', pal: { r: '#ff5c8a', w: '#ffd0de' }, line: '#7a2140', rows: [
-      '.rr...rr.', 'rrrr.rrrr', 'rwrrrrrrr', 'rwrrrrrrr', 'rrrrrrrrr', '.rrrrrrr.', '..rrrrr..', '...rrr...', '....r....'] },
-    star: { label: '별', pal: { y: '#ffd23f', w: '#fff3b8' }, line: '#8a5a00', rows: [
-      '.....y.....', '....yyy....', '....ywy....', 'yyyyyyyyyyy', '.yyyyyyyyy.', '..yyyyyyy..', '..yyyyyyy..', '.yyyy.yyyy.', '.yyy...yyy.', '.y.......y.'] },
-    cat: { label: '고양이', pal: { o: '#ffb35c', p: '#ff8fa8', k: '#3a2a20' }, line: '#6b3d12', rows: [
-      '.o.......o.', '.oo.....oo.', '.opo...opo.', '.ooooooooo.', 'ooooooooooo', 'ookoooookoo', 'ookoooookoo', 'opooopooopo', 'ooookokoooo', '.ooooooooo.', '..ooooooo..'] },
-    dog: { label: '강아지', pal: { b: '#d9a06b', d: '#8a5a3a', k: '#2e2018', w: '#fff1e0' }, line: '#4d2f1c', rows: [
-      'dd.......dd', 'ddbbbbbbbdd', 'ddbbbbbbbdd', 'dbbkbbbkbbd', '.bbkbbbkbb.', '.bbbwwwbbb.', '.bbwwkwwbb.', '.bbwkwkwbb.', '..bbwwwbb..', '...bbbbb...'] },
-    bunny: { label: '토끼', pal: { w: '#ffffff', p: '#ffb3c7', k: '#3a2a35' }, line: '#8c6a7c', rows: [
-      '.ww...ww.', '.wp...pw.', '.wp...pw.', '.ww...ww.', 'wwwwwwwww', 'wkwwwwwkw', 'wwwwpwwww', 'pwwwwwwwp', '.wwwwwww.', '..wwwww..'] },
-    bear: { label: '곰돌이', pal: { b: '#a8744f', t: '#e8c49a', k: '#2e1f15' }, line: '#4a2e1b', rows: [
-      'bb.....bb', 'bbbbbbbbb', 'bbbbbbbbb', 'bkbbbbbkb', 'bbbtttbbb', 'bbtkkktbb', '.bbtttbb.', '..bbbbb..'] },
-    planet: { label: '우주 행성', pal: { v: '#9b7bff', w: '#d8ccff', y: '#ffd23f' }, line: '#3d2a80', rows: [
-      '.........yy', '...vvvv.yy.', '..vvvvvvy..', '.vvwvvvyvv.', '.vvvvvyvvv.', '.vvvvyvvvv.', '.vvvyvvvvv.', '..vyvvvvv..', '.yyvvvv....', 'yy.........'] },
-    rocket: { label: '로켓', pal: { w: '#ffffff', r: '#ff5b5b', b: '#5bb8ff', o: '#ffb84d' }, line: '#2d3550', rows: [
-      '.....r.....', '....rrr....', '...wwwww...', '...wwbww...', '...wbbbw...', '...wwbww...', '...wwwww...', '..rwwwwwr..', '.rrwwwwwrr.', '.r.wwwww.r.', '....ooo....', '.....o.....'] },
-    moon: { label: '달', pal: { y: '#ffe27a' }, line: '#8a6a00', rows: [
-      '...yyyy..', '.yyyy....', '.yyy.....', 'yyy......', 'yyy......', 'yyy......', '.yyy.....', '.yyyy..y.', '...yyyyy.'] },
-    cloud: { label: '구름', pal: { w: '#ffffff', b: '#d6ecff' }, line: '#6a8fb3', rows: [
-      '...www.....', '..wwwww.ww.', '.wwwwwwwwww', 'wwwwwwwwwww', 'wwwwwwwwwww', '.bbbbbbbbb.'] },
-  };
-  const EMOJI = [
-    ['🐱', '고양이'], ['🐶', '강아지'], ['🐰', '토끼'], ['🐻', '곰'], ['🐼', '판다'], ['🦄', '유니콘'],
-    ['💖', '하트'], ['⭐', '별'], ['🌙', '달'], ['🚀', '로켓'], ['🪐', '행성'], ['🌈', '무지개'],
-    ['🌸', '벚꽃'], ['🍓', '딸기'], ['🎀', '리본'], ['🐥', '병아리'],
-  ];
   const STICKERS = ['', '💖', '⭐', '🎀', '🌸', '👑', '✨', '🐾', '🍓', '🌙'];
   const SWATCH = ['#ff6f9c', '#ffb84d', '#ffd23f', '#6cdb7a', '#5bb8ff', '#9b7bff', '#ffffff', '#2b2230'];
   const FILLS = ['#ffe3ec', '#fff2c4', '#dff5e3', '#dceeff', '#ece3ff', '#ffffff', '#2b2230'];
 
   /* ---------------- 상태 ---------------- */
   const st = FI.state || (FI.state = {
-    mode: 'none', img: null, pixel: 'cat', emoji: '🐱',
+    mode: 'none', img: null, pixel: 'catface_cheese', emoji: '🐱', flip: false,
     shape: 'circle', zoom: 1, rot: 0, ox: 0, oy: 0, fill: '#ffe3ec',
     bstyle: 'solid', bw: 5, c1: '#ff6f9c', c2: '#ffffff',
     sticker: '', spos: 'br', ssize: 26,
@@ -102,19 +112,11 @@
 
   /* ---------------- 그리기 ---------------- */
   function drawPixel(ctx, name, cx, cy, size) {
-    const d = PIX[name]; const rows = d.rows; const H = rows.length; const W = Math.max(...rows.map((r) => r.length));
-    const cell = Math.floor(size / (Math.max(W, H) + 2)) || 1;
-    const x0 = Math.round(cx - (W * cell) / 2), y0 = Math.round(cy - (H * cell) / 2);
-    const at = (x, y) => (y >= 0 && y < H && x >= 0 && x < rows[y].length ? rows[y][x] : '.');
-    ctx.fillStyle = d.line; // 바깥 외곽선 한 칸
-    for (let y = -1; y <= H; y++) for (let x = -1; x <= W; x++) {
-      if (at(x, y) !== '.') continue;
-      if (at(x - 1, y) !== '.' || at(x + 1, y) !== '.' || at(x, y - 1) !== '.' || at(x, y + 1) !== '.') ctx.fillRect(x0 + x * cell, y0 + y * cell, cell, cell);
-    }
-    for (let y = 0; y < H; y++) for (let x = 0; x < rows[y].length; x++) {
-      const ch = rows[y][x]; if (ch === '.') continue;
-      ctx.fillStyle = d.pal[ch] || '#000'; ctx.fillRect(x0 + x * cell, y0 + y * cell, cell, cell);
-    }
+    const spr = KTM.pets.get(name);
+    const cell = Math.max(1, Math.floor(size / Math.max(spr.width, spr.height)));
+    const w = spr.width * cell, hh = spr.height * cell;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(spr, Math.round(cx - w / 2), Math.round(cy - hh / 2), w, hh);
   }
   function borderPaint(ctx, S) {
     if (st.bstyle === 'rainbow') {
@@ -139,13 +141,13 @@
     if (st.mode === 'photo' && st.img) {
       const iw = st.img.naturalWidth, ih = st.img.naturalHeight;
       const sc = Math.max(box / iw, box / ih) * st.zoom;
-      ctx.translate(S / 2 + st.ox * S, S / 2 + st.oy * S); ctx.rotate((st.rot * Math.PI) / 180);
+      ctx.translate(S / 2 + st.ox * S, S / 2 + st.oy * S); ctx.rotate((st.rot * Math.PI) / 180); if (st.flip) ctx.scale(-1, 1);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(st.img, (-iw * sc) / 2, (-ih * sc) / 2, iw * sc, ih * sc);
     } else if (st.mode === 'pixel') {
       ctx.imageSmoothingEnabled = false;
-      const sc = box * 0.62 * st.zoom;
-      ctx.translate(S / 2 + st.ox * S, S / 2 + st.oy * S); ctx.rotate((st.rot * Math.PI) / 180);
+      const sc = box * 0.74 * st.zoom;
+      ctx.translate(S / 2 + st.ox * S, S / 2 + st.oy * S); ctx.rotate((st.rot * Math.PI) / 180); if (st.flip) ctx.scale(-1, 1);
       drawPixel(ctx, st.pixel, 0, 0, sc);
     } else if (st.mode === 'emoji') {
       ctx.translate(S / 2 + st.ox * S, S / 2 + st.oy * S); ctx.rotate((st.rot * Math.PI) / 180);
@@ -202,7 +204,7 @@
   async function saveBlob(blob, name) { await api.save(new Uint8Array(await blob.arrayBuffer()), name); }
   const pngOf = (c) => new Promise((res) => c.toBlob(res, 'image/png'));
   function nameFor() {
-    const base = st.mode === 'photo' ? 'face' : st.mode === 'pixel' ? 'dot-' + st.pixel : 'emoji';
+    const base = st.mode === 'photo' ? 'face' : st.mode === 'pixel' ? 'dot-' + st.pixel.replace(/_/g, '-') : 'emoji';
     return `${base}-${st.shape}-${$('outSize').value}.png`;
   }
   $('btnSave').addEventListener('click', async () => {
@@ -234,25 +236,35 @@
   }
 
   /* ---------------- 예시 ---------------- */
-  const PRESETS = [
-    ['heart', 'heart', '#ffe3ec', 'solid', '#ff6f9c', '#ffffff'], ['star', 'star', '#fff2c4', 'dots', '#ffb84d', '#ffffff'],
-    ['cat', 'cat', '#fff2c4', 'solid', '#ffb84d', '#ffffff'], ['dog', 'circle', '#dceeff', 'polka', '#9fb4f2', '#ffffff'],
-    ['bunny', 'rounded', '#ffe3ec', 'polka', '#ff9dbb', '#ffffff'], ['bear', 'bear', '#dff5e3', 'solid', '#6cdb7a', '#ffffff'],
-    ['planet', 'circle', '#2b2230', 'rainbow', '#9b7bff', '#ffffff'], ['rocket', 'rounded', '#dceeff', 'gradient', '#5bb8ff', '#9b7bff'],
-    ['moon', 'circle', '#2b2230', 'dots', '#ffd23f', '#ffffff'], ['cloud', 'flower', '#ffffff', 'polka', '#b9e3d6', '#ffffff'],
+  /* 예시마다 다른 모양·테두리를 돌려 가며 입힘 */
+  const LOOKS = [
+    ['circle', '#ffe3ec', 'polka', '#ff9dbb', '#ffffff'], ['rounded', '#fff2c4', 'solid', '#ffb84d', '#ffffff'],
+    ['heart', '#ffe3ec', 'solid', '#ff6f9c', '#ffffff'], ['circle', '#dceeff', 'polka', '#9fb4f2', '#ffffff'],
+    ['flower', '#dff5e3', 'solid', '#6cdb7a', '#ffffff'], ['rounded', '#ffffff', 'polka', '#b9e3d6', '#ffffff'],
+    ['circle', '#ece3ff', 'dots', '#9b7bff', '#ffffff'], ['bear', '#fff2c4', 'polka', '#ffb84d', '#ffffff'],
+    ['cat', '#ffe3ec', 'solid', '#ff9dbb', '#ffffff'], ['circle', '#ffffff', 'double', '#5bb8ff', '#ffffff'],
   ];
-  const ESHAPES = ['circle', 'rounded', 'heart', 'flower', 'cat', 'bear', 'star', 'circle'];
-  const EFILLS = ['#ffe3ec', '#fff2c4', '#dff5e3', '#dceeff', '#ece3ff'];
-  const ECOLORS = ['#ff6f9c', '#ffb84d', '#6cdb7a', '#5bb8ff', '#9b7bff'];
-  const examples = [];
-  PRESETS.forEach(([pix, shape, fill, bstyle, c1, c2]) => examples.push({ label: PIX[pix].label, set: { mode: 'pixel', pixel: pix, shape, fill, bstyle, c1, c2, bw: 5 }, file: 'dot-' + pix }));
-  EMOJI.forEach(([e, label], i) => examples.push({ label, set: { mode: 'emoji', emoji: e, shape: ESHAPES[i % ESHAPES.length], fill: EFILLS[i % 5], bstyle: i % 3 === 0 ? 'polka' : i % 3 === 1 ? 'solid' : 'dots', c1: ECOLORS[i % 5], c2: '#ffffff', bw: 5 }, file: 'emoji-' + (i + 1) }));
+  const examples = KTM.pets.LIST.map((it, i) => {
+    const [shape, fill, bstyle, c1, c2] = LOOKS[i % LOOKS.length];
+    return { label: it.label, group: it.group, set: { mode: 'pixel', pixel: it.key, shape, fill, bstyle, c1, c2, bw: 5, flip: false }, file: it.key };
+  });
   function withState(patch, fn) {
     const saved = Object.assign({}, st);
     Object.assign(st, { zoom: 1, rot: 0, ox: 0, oy: 0, sticker: '' }, patch);
     try { return fn(); } finally { Object.assign(st, saved); }
   }
+  function groupBox(g) {
+    let grid = root.querySelector('.exgrid[data-g="' + g + '"]');
+    if (!grid) {
+      const meta = KTM.pets.GROUPS.find((x) => x[0] === g);
+      const h3 = document.createElement('h3'); h3.className = 'exhead'; h3.textContent = meta ? meta[1] : g;
+      grid = document.createElement('div'); grid.className = 'exgrid'; grid.dataset.g = g;
+      $('exGroups').append(h3, grid);
+    }
+    return grid;
+  }
   function buildGallery() {
+    for (const g of KTM.pets.GROUPS) groupBox(g[0]);
     for (const ex of examples) {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ex';
       const c = document.createElement('canvas'); c.width = c.height = 176;
@@ -261,11 +273,10 @@
       btn.append(c, sp); btn.setAttribute('aria-label', ex.label + ' 예시 불러오기');
       btn.addEventListener('click', () => {
         Object.assign(st, { zoom: 1, rot: 0, ox: 0, oy: 0 }, ex.set);
-        if (ex.set.mode === 'pixel' || ex.set.mode === 'emoji') st.img = st.img; // 올린 사진은 그대로 둠
         syncControls(); draw(); $('stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
         toast(ex.label + ' 예시를 불러왔어요');
       });
-      (ex.set.mode === 'pixel' ? $('exDot') : $('exEmoji')).append(btn);
+      groupBox(ex.group).append(btn);
     }
   }
   $('btnZip').addEventListener('click', async () => {
@@ -273,9 +284,9 @@
     for (const ex of examples) {
       const c = document.createElement('canvas'); c.width = c.height = S;
       withState(ex.set, () => render(c.getContext('2d'), S));
-      files.push({ name: ex.file + '.png', data: new Uint8Array(await (await pngOf(c)).arrayBuffer()) });
+      files.push({ name: ex.group + '/' + ex.file + '.png', data: new Uint8Array(await (await pngOf(c)).arrayBuffer()) });
     }
-    saveBlob(zip(files), 'cute-icons-' + S + '.zip');
+    saveBlob(zip(files), 'dot-icons-' + S + '.zip');
   });
 
   /* ---------------- 조절판 ---------------- */
@@ -337,22 +348,23 @@
   $('stickerPos').addEventListener('change', (e) => { st.spos = e.target.value; draw(); });
 
   /* ---------------- 사진 올리기 ---------------- */
-  function loadFile(f) {
-    if (!f || !/^image\//.test(f.type)) { toast('사진 파일(JPG·PNG 등)을 올려 주세요'); return; }
-    const url = URL.createObjectURL(f);
-    const im = new Image();
-    im.onload = () => {
-      st.img = im; st.mode = 'photo'; Object.assign(st, { zoom: 1, rot: 0, ox: 0, oy: 0 });
+  async function loadFile(f) {
+    if (!f) return;
+    $('hint').textContent = '사진을 여는 중…';
+    try {
+      const im = await decodeFile(f, 2400);
+      st.img = im; st.mode = 'photo'; Object.assign(st, { zoom: 1, rot: 0, ox: 0, oy: 0, flip: false });
       if (st.fill === '#2b2230') st.fill = '#ffffff';
       syncControls(); draw();
       $('hint').textContent = '사진을 끌어서 얼굴을 가운데로, 휠·두 손가락·확대 막대로 얼굴이 꽉 차게 맞추세요.';
       if ('FaceDetector' in window) autoFace(true);
-    };
-    im.onerror = () => toast('이 사진은 열 수 없어요. 다른 형식(JPG·PNG)으로 시도해 주세요');
-    im.src = url;
+    } catch (e) {
+      $('hint').textContent = e.message;
+      toast(e.message);
+    }
   }
-  $('btnPick').addEventListener('click', () => $('file').click());
   $('file').addEventListener('change', (e) => { loadFile(e.target.files[0]); e.target.value = ''; });
+  $('btnPick').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
   const stage = $('stage');
   stage.addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('over'); });
   stage.addEventListener('dragleave', () => stage.classList.remove('over'));
@@ -411,17 +423,20 @@
   swatchRow($('borderSw'), SWATCH, 'c1', $('borderPick'));
   swatchRow($('border2Sw'), SWATCH, 'c2', $('border2Pick'));
   buildGallery();
+  if (!api.useAsIcon) $('btnUse').hidden = true;
+  $('flip').checked = !!st.flip;
+  $('flip').addEventListener('change', (e) => { st.flip = e.target.checked; draw(); });
   $('btnUse').addEventListener('click', () => {
     if (st.mode === 'none') { toast('먼저 사진을 올리거나 예시를 골라 주세요'); return; }
     const c = document.createElement('canvas'); c.width = c.height = 512;
     render(c.getContext('2d'), 512);
     api.useAsIcon(c.toDataURL('image/png'));
   });
-  if (!FI.started) { FI.started = true; Object.assign(st, examples[2].set); }
+  if (!FI.started) { FI.started = true; Object.assign(st, examples[0].set); }
   syncControls(); draw();
   $('stickerSize').value = st.ssize; $('stickerSizeOut').textContent = st.ssize + '%'; $('stickerPos').value = st.spos;
   $('hint').textContent = st.mode === 'photo' ? '사진을 끌어서 얼굴을 가운데로, 휠·두 손가락·확대 막대로 얼굴이 꽉 차게 맞추세요.' : '지금은 예시 그림이에요. "사진 올리기"로 사진을 넣어 보세요.';
 
   }
-  KTM.faceIcon = { mount };
+  KTM.faceIcon = { mount, decodeFile };
 })(typeof window !== 'undefined' ? window : globalThis);
