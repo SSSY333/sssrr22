@@ -254,10 +254,13 @@
     if (!/^data:/.test(src)) { const c = KTM.img.canvas(w, hh); c.getContext('2d').drawImage(im, 0, 0); src = c.toDataURL('image/png'); }
     return { src, w, h: hh, scaled: false };
   }
+  /* 파일 고르기: 화면에 '있는'(보이지만 아주 작은) 입력 칸을 눌러 열어야 일부 휴대폰에서도 열림 */
   function pickFile(accept, cb) {
-    const inp = h('input', { type: 'file', accept, style: { display: 'none' } });
-    inp.addEventListener('change', () => { if (inp.files[0]) cb(inp.files[0]); inp.remove(); });
-    document.body.append(inp); inp.click();
+    const inp = h('input', { type: 'file', accept, style: { position: 'fixed', left: '0', top: '0', width: '1px', height: '1px', opacity: '0.01' } });
+    inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (f) cb(f); else toast('선택된 파일이 없어요'); inp.remove(); });
+    document.body.append(inp);
+    inp.click();
+    setTimeout(() => { if (document.body.contains(inp) && !inp.files.length) inp.remove(); }, 120000);
   }
   function assetCard(a) {
     const st = App.st; const im = st.images[a.id];
@@ -269,7 +272,7 @@
     body.append(h('div', { class: 'acard-t' }, h('b', null, a.label), h('small', null, a.hint || ''), h('div', { class: 'outs' }, uniq),
       h('small', { class: 'state' }, im.src ? '내 이미지 사용 중' : fb ? '"' + M.asset(a.fallback).label + '" 이미지를 같이 씀' : '기본 그림 (자동 생성)')));
     const btns = h('div', { class: 'acard-btns' },
-      h('button', { class: 'btn sm', onclick: () => pickFile('image/*,.heic,.heif', async (file) => {
+      h('button', { class: 'btn sm', onclick: () => pickFile('image/*', async (file) => {
         try {
           const r = await readFileAsDataUrl(file, a.kind === 'photo' ? 4096 : 2048);
           update((s) => { s.images[a.id] = Object.assign(M.blankImage(), { src: r.src, fit: a.kind === 'photo' ? 'cover' : 'contain' }); }, { panel: true });
@@ -382,7 +385,7 @@
     const g = App.st.gen;
     const wrap = h('div');
     wrap.append(card(null, h('p', { class: 'desc' }, '이미지를 올리지 않은 칸은 팔레트 색으로 기본 그림을 자동으로 만들어 넣습니다. 한 장만 올리면 아이폰·갤럭시에 필요한 크기로 모두 자동 변환됩니다.'),
-      h('div', { class: 'acard-btns' }, h('button', { class: 'btn sm primary', onclick: () => { App.tab = 'face'; renderNav(); renderPanel(); $('#panel').scrollTop = 0; } }, '얼굴 아이콘 만들기'), h('button', { class: 'btn sm', onclick: () => pickFile('image/*,.heic,.heif', async (file) => {
+      h('div', { class: 'acard-btns' }, h('button', { class: 'btn sm primary', onclick: () => { App.tab = 'face'; renderNav(); renderPanel(); $('#panel').scrollTop = 0; } }, '얼굴 아이콘 만들기'), h('button', { class: 'btn sm', onclick: () => pickFile('image/*', async (file) => {
         try { const r = await readFileAsDataUrl(file, 2048); useAsIcon(r.src); } catch (e) { toast(e.message, 'err'); }
       }) }, '이미지 하나로 아이콘 여러 칸 채우기'))));
     for (const sec in S.ASSET_SECTIONS) {
