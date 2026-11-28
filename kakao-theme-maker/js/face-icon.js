@@ -38,7 +38,7 @@
   const EMOJI = [
     ['🐱', '고양이'], ['🐶', '강아지'], ['🐰', '토끼'], ['🐻', '곰'], ['🐼', '판다'], ['🦄', '유니콘'],
     ['💖', '하트'], ['⭐', '별'], ['🌙', '달'], ['🚀', '로켓'], ['🪐', '행성'], ['🌈', '무지개'],
-    ['🌸', '벚꽃'], ['🍓', '딸기'], ['🎀', '리본'], ['👶', '아기'],
+    ['🌸', '벚꽃'], ['🍓', '딸기'], ['🎀', '리본'], ['🐥', '병아리'],
   ];
   const STICKERS = ['', '💖', '⭐', '🎀', '🌸', '👑', '✨', '🐾', '🍓', '🌙'];
   const SWATCH = ['#ff6f9c', '#ffb84d', '#ffd23f', '#6cdb7a', '#5bb8ff', '#9b7bff', '#ffffff', '#2b2230'];
@@ -409,7 +409,7 @@
   if (!FI.started) { FI.started = true; Object.assign(st, examples[2].set); }
   syncControls(); draw();
   $('stickerSize').value = st.ssize; $('stickerSizeOut').textContent = st.ssize + '%'; $('stickerPos').value = st.spos;
-  $('hint').textContent = st.mode === 'photo' ? '사진을 끌어서 얼굴을 가운데로, 휠·두 손가락·확대 막대로 얼굴이 꽉 차게 맞추세요.' : '지금은 예시 그림이에요. "사진 올리기"로 아이 사진을 넣어 보세요.';
+  $('hint').textContent = st.mode === 'photo' ? '사진을 끌어서 얼굴을 가운데로, 휠·두 손가락·확대 막대로 얼굴이 꽉 차게 맞추세요.' : '지금은 예시 그림이에요. "사진 올리기"로 사진을 넣어 보세요.';
 
   }
   KTM.faceIcon = { mount };
