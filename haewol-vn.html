@@ -289,6 +289,7 @@ const IMG = {
   61: { d: '해 질 녘 집 앞에 찾아온 형사님', file: 'haewol-img/cg-61.webp' },
   67: { d: '고백을 받아 주자 볼 빨개진 채 웃는 형사님', file: 'haewol-img/cg-67.webp' },
   62: { d: '두 팔을 벌리고 웃는 형사님', file: 'haewol-img/cg-62.webp' },
+  71: { d: '등대 아래 언덕의 결혼식장', file: 'haewol-img/bg-71.webp' },
   66: { d: '해월도의 결혼식', file: 'haewol-img/cg-66.webp' },
   37: { d: '귤 한 봉지', file: 'haewol-img/item-37.webp' }, 38: { d: '캔커피', file: 'haewol-img/item-38.webp' }, 39: { d: '우산', file: 'haewol-img/item-39.webp' }, 40: { d: '나무 고양이 열쇠고리', file: 'haewol-img/item-40.webp' },
   41: { d: '귤 타르트', file: 'haewol-img/item-41.webp' }, 42: { d: '들꽃 다발', file: 'haewol-img/item-42.webp' }, 43: { d: '면 손수건', file: 'haewol-img/item-43.webp' }, 44: { d: '등대 열쇠', file: 'haewol-img/item-44.webp' },
@@ -660,7 +661,7 @@ const CONDS = {
 const LABELS = {}; SCRIPT.forEach((c, i) => { if (c.label) LABELS[c.label] = i; });
 let st = null, typing = null, busy = false;
 function fresh(name, det) { return { name, det, i: 0, q: [], aff: 0, flags: {}, gifts: [], bg: null, spr: null, cg: null, ch: null, cur: null, log: [], seen: {}, endLines: null }; }
-function save() { try { localStorage.setItem('haewolVN', JSON.stringify(st)); } catch (e) {} }
+function save() { if (st && st.noSave) return; try { localStorage.setItem('haewolVN', JSON.stringify(st)); } catch (e) {} }
 function loadSave() { try { const v = localStorage.getItem('haewolVN'); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function memGot() { try { return JSON.parse(localStorage.getItem('haewolVNmem') || '[]'); } catch (e) { return []; } }
 function remember(n) { try { const a = memGot(); if (!a.includes(n)) { a.push(n); localStorage.setItem('haewolVNmem', JSON.stringify(a)); } } catch (e) {} }
@@ -863,7 +864,12 @@ function stepEnd() {
   const c = st.q.shift();
   if (!c) return;
   if (c.endScreen) { finalScreen(c.endScreen); return; }
-  if ('cg' in c && !('n' in c || 'd' in c)) { st.cg = c.cg; drawStage(); stepEnd(); return; }
+  if (c.hiddenDone) { hiddenFinal(); return; }
+  if (('cg' in c || 'bg' in c) && !('n' in c || 'd' in c || 't' in c || 'm' in c)) {
+    if ('bg' in c) { st.bg = c.bg; st.spr = null; }
+    if ('cg' in c) st.cg = c.cg;
+    drawStage(); stepEnd(); return;
+  }
   st.cur = c; show(c); save();
 }
 const _step = step;
@@ -897,6 +903,68 @@ const MEM = [
   [36, '엔딩 · 해월도의 연인'], [62, '엔딩 · 이리 와'], [70, '엔딩 · 문 앞의 택배'], [57, '엔딩 · 다음 여름에'],
 ];
 const HIDDEN = [66, '히든 · 해월도의 결혼식'];
+/* 히든 스토리: 모든 기억과 엔딩을 모은 뒤 기억 목록의 히든 사진을 누르면 재생 */
+const HIDDEN_STORY = [
+  { bg: 'black' },
+  N('섬에 온 지 일 년째 되는 여름'),
+  N('해월도에서 처음으로 결혼식이 열렸다'),
+  { bg: 71 },
+  N('등대 아래 언덕에 꽃 아치가 세워졌다. 아침부터 온 마을이 들썩였다.'),
+  S('어부 아저씨', '어이, 의자 더 가져와! 횟집 사장님네 친척까지 다 온대!'),
+  S('하늘이', '언니! 언니 진짜 공주님 같아요! 저 꽃 뿌리는 거 연습 백 번 했어요!'),
+  S('순덕 할머니', '아이고, 네 할미가 이걸 봤어야 하는디. 저 형사 양반 아침부터 넥타이를 세 번이나 다시 맸어. 손이 덜덜 떨려서.'),
+  M('그 사람이요? 설마요.'),
+  S('순덕 할머니', '설마는 무슨. 가 봐라. 저기서 기다린다.'),
+  N('사람들이 길을 비켜 주었다. 꽃 아치 아래에서 검은 정장을 입은 그가 돌아섰다.'),
+  N('늘 떠들던 사람이 나를 보자마자 한참 아무 말도 하지 못했다.'),
+  D('…아 씨, 반칙이다. 이렇게 예쁘면 나 할 말 다 까먹잖아.'),
+  S('어부 아저씨', '형사 양반 얼굴 빨개진 거 봐라! 사진 찍어, 사진!'),
+  { cg: 66 },
+  N('그가 내 쪽으로 손을 내밀었다. 처음 부두에서 캐리어를 번쩍 들어 주던 그 손이었다.'),
+  D('여보.'),
+  M('…방금 뭐라고 했어요?'),
+  D('여보라고. 연습 엄청 했다. 거울 보고.'),
+  D('한 달만 있다 간다던 사람이 이렇게 내 옆에 서 있네. 고맙다, 남아 줘서.'),
+  D('그러니까 이 손 잡아. 오늘은 놓으라고 해도 안 놓는다.'),
+  N('손을 잡자, 언덕 위로 박수와 환호가 쏟아졌다. 하늘이가 바구니 가득 꽃잎을 하늘로 뿌렸다.'),
+  S('하늘이', '축하해요! 형사님, 언니 울리면 신고할 거예요!'),
+  D('걱정 마라, 하늘아. 그럴 일 없어.'),
+  N('그가 내 손을 꼭 쥐고 나를 내려다보며 웃었다.'),
+  D('여보, 우리 진짜 잘 살자.'),
+  N('해월도의 여름은 그렇게 계속되었다.'),
+  { hiddenDone: true },
+];
+let hiddenPrev = null;
+function playHidden() {
+  closePanel();
+  hiddenPrev = st;
+  const sv = loadSave();
+  const name = (st && st.name) || (sv && sv.name) || $('nameIn').value.trim() || '나';
+  const det = (st && st.det) || (sv && sv.det) || $('detIn').value.trim() || '';
+  st = fresh(name, det); st.noSave = true; st.endLines = { k: 'hidden' };
+  st.q = HIDDEN_STORY.slice();
+  $('title').hidden = true; $('ending').hidden = true; $('card').hidden = true;
+  $('chap').innerHTML = '<small>HIDDEN</small>해월도의 결혼식';
+  clearTimeout(toastT); $('toast').hidden = true;
+  stepEnd();
+}
+function hiddenFinal() {
+  $('endInner').innerHTML = `
+    <div class="ph has" style="position:relative">${memArt(HIDDEN[0])}</div>
+    <p class="lede" style="font-family:var(--mono);font-size:12px;color:var(--heart);text-align:center">HIDDEN</p>
+    <h1 class="logo">해월도의 결혼식</h1>
+    <p class="lede" style="text-align:center">모든 기억과 엔딩을 모아 준 당신에게</p>
+    <button class="big" id="hidBack">형사님과의 기억으로</button>
+    <button class="big alt" id="hidTitle">타이틀로</button>`;
+  $('ending').hidden = false; clearTimeout(toastT); $('toast').hidden = true;
+  const back = (mem) => {
+    $('ending').hidden = true; st = hiddenPrev; hiddenPrev = null;
+    document.body.classList.remove('intro'); $('intro').hidden = true;
+    showTitle(); if (mem) openMemories();
+  };
+  $('hidBack').onclick = () => back(true);
+  $('hidTitle').onclick = () => back(false);
+}
 const hiddenOpen = () => { const g = memGot(), e = endsGot(); return MEM.every(([n]) => g.includes(n)) && END_KEYS.every((k) => e.includes(k)); };
 function memArt(n) {
   const im = IMG[n];
@@ -910,7 +978,7 @@ function openMemories() {
     ? `<button class="mcard hid" data-h="1"><div class="ph">${memArt(HIDDEN[0])}</div><span>${HIDDEN[1]}</span></button>`
     : `<div class="mcard lock hid"><div class="ph"><b>♥</b></div><span>모든 기억과 엔딩을 모으면 열려요</span></div>`}</div>`);
   const hb = $('pBody').querySelector('button.mcard.hid');
-  if (hb) hb.addEventListener('click', () => openPanel('히든 사진', `<div class="mview"><div class="ph">${memArt(HIDDEN[0])}</div><h3>${HIDDEN[1].replace('히든 · ', '')}</h3><div class="mnav"><span></span><button class="big alt" id="mAll">목록</button><span></span></div></div>`) || ($('mAll').onclick = openMemories));
+  if (hb) hb.addEventListener('click', playHidden);
   $('pBody').querySelectorAll('button.mcard:not(.hid)').forEach((b) => b.addEventListener('click', () => viewMemory(+b.dataset.i)));
 }
 function viewMemory(i) {
