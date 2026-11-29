@@ -284,13 +284,13 @@ const M = (t) => ({ m: t });
 const S = (s, t) => ({ s, t });
 
 const SCRIPT = [
-  { ch: 'PROLOGUE', title: '통통배에서 내린 날', days: '1일째' },
   { bg: 'black' },
   N('외할머니가 돌아가신 지 석 달'),
   N('유품을 정리하러 와 달라는 전화를 받고서야 알았다\n할머니가 평생 사신 섬, 해월도에 아직 그 집이 남아 있다는 걸'),
   N('회사는 그만둔 지 얼마 안 됐고, 서울의 원룸은 숨이 막혔다'),
   N('「딱 한 달만」 그렇게 생각하며 통통배에 올랐다'),
   { bg: 2 },
+  { ch: 'PROLOGUE', title: '통통배에서 내린 날', days: '1일째' },
   N('여객선에서 내리자마자 돌길에 캐리어 바퀴가 걸렸다\n툭, 하는 소리와 함께 바퀴 하나가 떨어져 나갔다'),
   M('아… 진짜?'),
   N('등 뒤에서 누군가 푸하하 웃음을 터뜨렸다'),
@@ -670,7 +670,9 @@ function setLine(who, cls, narr) {
 function typeText(t) {
   clearInterval(typing); const el = textEl(); el.textContent = ''; let k = 0;
   $('nextMark').hidden = true;
-  typing = setInterval(() => { k += 2; el.textContent = t.slice(0, k); if (k >= t.length) finishType(t); }, 22);
+  const intro = document.body.classList.contains('intro'), narr = $('text').classList.contains('narr');
+  const ms = intro ? 85 : narr ? 50 : 40;
+  typing = setInterval(() => { k += 1; el.textContent = t.slice(0, k); if (k >= t.length) finishType(t); }, ms);
   el.dataset.full = t;
 }
 function finishType(t) { clearInterval(typing); typing = null; const el = textEl(); el.textContent = t ?? el.dataset.full; $('nextMark').hidden = false; }
