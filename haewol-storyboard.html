@@ -70,6 +70,7 @@ header p { margin: 8px 0 0; color: var(--ink2); max-width: 62ch; }
 .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px; }
 .body h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
 .body h3 small { font-weight: 400; color: var(--ink2); font-size: 12px; margin-left: 4px; }
+.narr { margin: 0; font-size: 13.5px; line-height: 1.7; }
 .desc { margin: 0; color: var(--ink2); font-size: 13px; }
 .line { margin: 0; font-size: 13.5px; padding-left: 9px; border-left: 2px solid var(--ink); }
 .line b { font-weight: 500; font-size: 12px; color: var(--ink2); display: block; }
@@ -82,7 +83,7 @@ header p { margin: 8px 0 0; color: var(--ink2); max-width: 62ch; }
 /* 엔딩 */
 .endings h2, .side h2 { font-family: var(--display); font-weight: 400; font-size: 26px; margin: 0 0 4px; }
 .endings > p, .side p.sub { margin: 0 0 14px; color: var(--ink2); }
-.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 @media (max-width: 1100px) { .flow { grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); } }
 .end { background: var(--sheet); border: 1px solid var(--line); display: flex; flex-direction: column; }
 .end.hidden-end { border: 1.5px dashed var(--tangerine); }
@@ -107,13 +108,14 @@ a:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
   <header>
     <div>
       <h1>해월도 다이어리 <span>스토리보드</span></h1>
-      <p>연애 시뮬레이션 버전 전체 흐름. 섬에 온 한 달(28일), 6개 장, 28컷, 엔딩 5개. 매일 아침 집 앞에 놓이는 귤 한 봉지가 처음부터 끝까지 이어지는 수수께끼예요.</p>
+      <p>연애 시뮬레이션 버전 전체 흐름. 섬에 온 한 달(28일), 6개 장, 28컷, 엔딩 4개. 매일 아침 집 앞에 놓이는 귤 한 봉지가 처음부터 끝까지 이어지는 수수께끼예요.</p>
     </div>
     <div class="legend">
       <span><b style="color:var(--heart)">♥ +n</b> 호감도</span>
       <span><b style="color:var(--tangerine)">선물</b> 주고받기</span>
       <span><b style="color:var(--tangerine)">떡밥</b> 귤 수수께끼 · 과거</span>
       <span><b style="color:var(--heart)">분기</b> 엔딩에 영향</span>
+      <span><b>IMG</b> 만들 그림 번호</span>
     </div>
   </header>
 
@@ -122,7 +124,7 @@ a:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
 
   <section class="endings">
     <h2>엔딩 분기</h2>
-    <p>5장 마지막 컷 「대답」에서 갈라져요. 숨겨진 엔딩은 아래 체크리스트를 모두 채워야 열려요.</p>
+    <p>5장 마지막 컷 「대답」과 그동안 쌓인 호감도로 갈라져요.</p>
     <div class="flow" id="flow"></div>
   </section>
 
@@ -136,9 +138,12 @@ a:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
       </table></div>
     </div>
     <div>
-      <h2>숨겨진 엔딩 체크리스트</h2>
-      <p class="sub">「함께 육지로」 조건. 과거 이야기 3개와 선물 3개, 마지막 수락.</p>
-      <ul class="check" id="check"></ul>
+      <h2>만들 이미지 목록</h2>
+      <p class="sub">GPT로 만들 그림. 여성 주인공은 그리지 않고, 1인칭 시점으로 형사님 얼굴 위주.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>번호</th><th>그림</th><th>쓰는 곳</th></tr></thead>
+        <tbody id="imgs"></tbody>
+      </table></div>
     </div>
   </section>
 </div>
@@ -147,7 +152,8 @@ a:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
 'use strict';
 const CH = [
   { id: 'p', no: 'PROLOGUE', title: '통통배에서 내린 날', days: '1일', stage: '처음 만난 사이', fill: 4,
-    note: '외할머니의 빈집을 정리하러 섬에 도착. 형사님과의 첫 만남.' },
+    note: '외할머니의 빈집을 정리하러 섬에 도착. 형사님과의 첫 만남.',
+    narr: '외할머니가 돌아가신 지 석 달. 유품을 정리하러 와 달라는 전화를 받고서야 알았다. 할머니가 평생 사신 섬, 해월도에 아직 그 집이 남아 있다는 걸. 회사는 그만둔 지 얼마 안 됐고, 서울의 원룸은 숨이 막혔다. 「딱 한 달만.」 그렇게 생각하며 통통배에 올랐다.' },
   { id: 'c1', no: 'CH.1', title: '짠 바람', days: '1~7일', stage: '처음 만난 사이 → 아는 사이', fill: 20,
     note: '섬 생활 적응. 빌린 우산과 첫 답례.' },
   { id: 'c2', no: 'CH.2', title: '동백숲 오솔길', days: '8~14일', stage: '아는 사이 → 친한 사이', fill: 40,
@@ -168,7 +174,7 @@ const CUTS = {
       line: ['형사님', '…윗동네 빈집 가시죠. 순덕 할머니가 오늘 누가 온다고 하셔서.'],
       choices: [['"감사합니다! 혹시 섬 분이세요?"', '♥ +2'], ['"괜찮아요, 제가 들게요."', '♥ +1'], ['"제 주소를 어떻게 아세요?"', '♥ 0']] },
     { bg: 'house', t: 'dusk', who: [['me', .36], ['det', .62]], title: '빈집 앞', line: ['형사님', '밤엔 등대 쪽 길 어두우니까, 혼자 다니지 마요.'],
-      desc: '캐리어를 내려놓고 경례하듯 손을 들고 돌아가요.' },
+      desc: '캐리어를 내려놓고 짧게 고개를 끄덕인 뒤 돌아가요.' },
     { bg: 'house', t: 'day', who: [['me', .3]], props: ['bag'], title: '다음 날 아침', tag: '떡밥',
       desc: '문 앞에 귤 한 봉지. 쪽지도 이름도 없어요. 이날부터 매일 아침 놓여 있어요.' },
   ],
@@ -230,11 +236,10 @@ const CUTS = {
 };
 
 const ENDS = [
-  { bg: 'house', t: 'day', who: [['me', .36], ['det', .6]], props: ['bag'], title: '해월도의 연인', cond: '고백 수락', desc: '육지행 배표를 찢고 섬에 남아요. 다음 날 아침 귤 봉지 대신 형사님이 직접 문을 두드려요.' },
+  { bg: 'house', t: 'day', who: [['det', .6]], props: ['bag'], title: '해월도의 연인', cond: '고백 수락', desc: '한 달이 지나도 섬에 남기로 해요. 다음 날 아침, 귤 봉지를 든 형사님이 직접 문을 두드려요.' },
   { bg: 'road', t: 'day', who: [['me', .5]], props: ['bag'], title: '다음 여름에', cond: '대답 보류', desc: '일단 육지로. 한 달 뒤 택배 상자 속 귤과 손편지.' },
   { bg: 'pier', t: 'dusk', who: [['me', .38], ['det', .6]], props: ['boat'], title: '좋은 이웃', cond: '썸 미만', desc: '부두에서 "연락해요. 진짜로." 하고 웃으며 헤어져요.' },
-  { bg: 'pier', t: 'dusk', who: [['det', .3]], props: ['boat'], title: '스쳐 간 바람', cond: '호감도 낮음 · 거절', desc: '배에 오른 나를 형사님이 멀리서 경례로 배웅해요.' },
-  { bg: 'pier', t: 'day', who: [['me', .5], ['det', .62]], props: ['boat', 'heart'], title: '함께 육지로', cond: '숨겨진 엔딩 · 체크리스트 전부', hidden: true, desc: '서울 복직 제안을 받아들인 형사님. "이번엔 지켜낼 사람이 생겼으니까." 같은 배에 올라요.' },
+  { bg: 'pier', t: 'dusk', who: [['det', .3]], props: ['boat'], title: '스쳐 간 바람', cond: '호감도 낮음 · 거절', desc: '배가 멀어질 때 부두 끝에 선 형사님이 잠깐 손을 들어요.' },
 ];
 
 const GIFTS = [
@@ -245,11 +250,69 @@ const GIFTS = [
   ['3-4', '줌', '컵라면 / 귤 / 떡', '정전 속 야식. 자기 몫은 늘 적게.'],
   ['4-4', '받음', '면 손수건', '축제 경품. "너한테 어울려."'],
   ['5-2', '받음', '등대 열쇠', '혼자 버티던 장소를 내어 줘요.'],
-  ['엔딩', '받음', '반지 · 편지 · 배표', '엔딩마다 마지막 선물이 달라요.'],
+  ['엔딩', '받음', '귤 봉지 · 손편지', '엔딩마다 마지막 선물이 달라요.'],
 ];
-const CHECK = [
-  ['1-4 우산 답례로 캔커피', '선물'], ['2-3 숲 벤치 이야기 듣기', '과거 ①'], ['2-4 나무 열쇠고리 받기', '선물'],
-  ['3-3 어깨를 내준다 (②)', '과거 ②'], ['4-4 손수건 받기', '선물'], ['5-2 등대 열쇠 받기', '과거 ③'], ['5-4 고백 수락', '대답'],
+const IMGS = [
+  ['배경 · 사람 없음 · 16:9'],
+  ['1', '해월도 바다 전경. 맑은 여름 낮, 멀리 섬과 등대', '타이틀 · P-0'],
+  ['2', '부두 · 낮. 여객선이 들어오는 작은 항구', 'P-1 · P-2 · 1-1 · 1-2'],
+  ['3', '부두 · 노을', '엔딩 3 · 4'],
+  ['4', '외할머니의 빈집 · 낮. 돌담과 귤나무가 있는 낡은 단층집', 'P-4 · 1-5'],
+  ['5', '빈집 · 해 질 녘', 'P-3'],
+  ['6', '빈집 · 밤, 창에 불 켜짐', '4-5'],
+  ['7', '비 오는 마을 골목, 처마 밑', '1-3'],
+  ['8', '해월 파출소 외관 · 낮', '1-4 · 2-5'],
+  ['9', '파출소 안 · 정전된 밤, 책상 위 촛불', '3-3 · 3-4'],
+  ['10', '마을 길 · 낮', '2-1 · 5-1'],
+  ['11', '동백숲 오솔길', '2-2'],
+  ['12', '동백숲 벤치 · 해 질 녘', '2-3 · 2-4'],
+  ['13', '태풍 치는 부두', '3-1'],
+  ['14', '태풍 치는 밤, 빈집 현관', '3-2'],
+  ['15', '태풍이 갠 아침 바다와 무지개', '3-5'],
+  ['16', '귤꽃 축제 거리. 삼각 깃발과 현수막', '4-1 · 4-2 · 4-4'],
+  ['17', '네컷사진 부스 안', '4-3'],
+  ['18', '등대 · 노을', '5-2'],
+  ['19', '등대 꼭대기 · 별이 가득한 밤', '5-3 · 5-4'],
+  ['형사님 대화용 상반신 · 투명 배경 · 같은 구도'],
+  ['20', '근무복 · 기본(무표정)', '전체'],
+  ['21', '근무복 · 살짝 웃음', '전체'],
+  ['22', '근무복 · 당황', '1-1 · 4-1'],
+  ['23', '근무복 · 귀가 빨개진 수줍음', '2장~'],
+  ['24', '근무복 · 진지하고 어두운 표정', '1-2 · 2-3 · 3-3'],
+  ['25', '근무복 · 걱정', '3-2 · 5-1'],
+  ['26', '사복(하늘색 셔츠) · 기본', '3-5~'],
+  ['27', '사복 · 웃음', '3-5~'],
+  ['28', '사복 · 수줍음', '4장~'],
+  ['29', '비옷 · 걱정', '3-1 · 3-2'],
+  ['이벤트 CG · 1인칭 시점 · 16:9'],
+  ['30', '캐리어를 번쩍 들며 내려다보는 형사님', 'P-2'],
+  ['31', '빈집 앞에서 돌아보며 말하는 형사님', 'P-3'],
+  ['32', '현관 앞에 놓인 귤 한 봉지 (사람 없음)', 'P-4'],
+  ['33', '빗속에서 우산을 내밀고 자기는 젖는 형사님', '1-3'],
+  ['34', '캔커피를 받아 들고 처음 웃는 형사님', '1-4'],
+  ['35', '고양이를 안고 수풀에서 나오는 형사님', '2-2'],
+  ['36', '숲 벤치에 앉아 먼 곳을 보는 옆모습', '2-3'],
+  ['37', '리본 달린 나무 고양이 열쇠고리를 내미는 형사님', '2-4'],
+  ['38', '파출소 창가에 몰래 꽂힌 들꽃 (사람 없음)', '2-5'],
+  ['39', '비바람 속 손전등을 들고 문 앞에 선 형사님', '3-2'],
+  ['40', '촛불 아래 과거를 털어놓는 형사님', '3-3'],
+  ['41', '컵라면을 나눠 주는 형사님, 촛불', '3-4'],
+  ['42', '무지개 아래 쑥스럽게 "말 편하게 해도 돼?"', '3-5'],
+  ['43', '사다리에서 떨어지는 나를 받으며 올려다보는 형사님', '4-1'],
+  ['44', '팔짱 끼고 다가오는 형사님 (질투)', '4-2'],
+  ['45', '네컷사진. 형사님 쪽만 보이는 네 컷', '4-3'],
+  ['46', '손수건을 건네는 형사님, 축제 저녁', '4-4'],
+  ['47', '등대 열쇠를 손바닥에 올려 주는 형사님', '5-2'],
+  ['48', '별밤 등대에서 고백에 대답하는 형사님', '5-3'],
+  ['49', '귤 봉지 속 쪽지 클로즈업 (사람 없음)', '5-3'],
+  ['엔딩 CG · 16:9'],
+  ['50', '귤 봉지를 들고 현관으로 다가오는 형사님 · 아침', '엔딩 1'],
+  ['51', '택배 상자 속 귤과 손편지 (사람 없음)', '엔딩 2'],
+  ['52', '부두에서 웃으며 "연락해요" 하는 형사님', '엔딩 3'],
+  ['53', '떠나는 배에서 본 부두 끝의 형사님, 멀리 작게', '엔딩 4'],
+  ['아이템 아이콘 · 투명 배경 · 정사각형'],
+  ['54', '귤 한 봉지', '선물'], ['55', '캔커피', '선물'], ['56', '우산', '선물'], ['57', '나무 고양이 열쇠고리', '선물'],
+  ['58', '귤 타르트', '선물'], ['59', '들꽃 다발', '선물'], ['60', '면 손수건', '선물'], ['61', '등대 열쇠', '선물'],
 ];
 
 /* ---------- 콘티 그림 ---------- */
@@ -277,6 +340,7 @@ function draw(cv, c) {
 
   /* 배경 */
   const ground = { pier: 112, house: 140, road: 140, police: 140, forest: 146, village: 142, festival: 142, lighthouse: 140 }[c.bg] || 140;
+  if (c.bg === 'sea') { sea(110); L([[20, 110], [60, 86], [110, 80], [150, 110]]); L([[78, 82], [80, 60], [88, 60], [90, 81]], 1.4); }
   if (c.bg === 'pier') { sea(100); R(130, 112, 190, 10, sheet); for (let x = 140; x < 320; x += 14) L([[x, 112], [x, 122]], 1); L([[150, 122], [150, 150]]); L([[300, 122], [300, 150]]); }
   if (c.bg === 'house') { L([[0, ground], [W, ground]]); house(170, 70, 92, 70); L([[20, ground], [20, 110], [60, 110]], 1.1); }
   if (c.bg === 'road') { L([[0, 140], [W, 140]]); L([[0, 120], [W, 120]], 1); R(10, 60, 80, 60, sheet); L([[0, 60], [100, 60]], 3); house(220, 82, 70, 58); }
@@ -334,11 +398,11 @@ function cutHTML(c, code) {
 const $ = (id) => document.getElementById(id);
 $('track').innerHTML = CH.map((c) => `<a href="#${c.id}"><small>${c.no} · ${c.days}</small><b>${c.title}</b><span>${c.stage}</span><i style="width:${c.fill}%"></i></a>`).join('');
 $('chapters').innerHTML = CH.map((c, ci) => `<section class="chapter" id="${c.id}"><div class="chead"><small>${c.no} · ${c.days}</small><h2>${c.title}</h2><p>${c.note}</p><span class="stage">${c.stage}</span></div>
-  <div class="cuts">${CUTS[c.id].map((k, i) => { all.push(k); return cutHTML(k, (ci === 0 ? 'P' : ci) + '-' + (i + 1)); }).join('')}</div></section>`).join('');
+  <div class="cuts">${c.narr ? (all.push({ bg: 'sea', t: 'day', props: ['boat'] }), `<article class="cut"><div class="frame"><canvas aria-hidden="true"></canvas><span class="no">P-0</span><span class="tag">나레이션</span></div><div class="body"><h3>왜 해월도에 왔을까</h3><p class="narr">${c.narr}</p></div></article>`) : ''}${CUTS[c.id].map((k, i) => { all.push(k); return cutHTML(k, (ci === 0 ? 'P' : ci) + '-' + (i + 1)); }).join('')}</div></section>`).join('');
 $('flow').innerHTML = ENDS.map((e, i) => { all.push(e); return `<article class="end ${e.hidden ? 'hidden-end' : ''}"><div class="frame"><canvas aria-hidden="true"></canvas><span class="no">END ${i + 1}</span></div>
   <div class="body"><small>${e.hidden ? '숨겨진 엔딩' : '엔딩 ' + (i + 1)}</small><h3>${e.title}</h3><p class="cond">조건 · ${e.cond}</p><p class="desc">${e.desc}</p></div></article>`; }).join('');
 $('gifts').innerHTML = GIFTS.map((r) => `<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
-$('check').innerHTML = CHECK.map(([t, k]) => `<li><span></span><span>${t}</span><code>${k}</code></li>`).join('');
+$('imgs').innerHTML = IMGS.map((r) => r.length === 1 ? `<tr><th colspan="3" style="padding-top:14px;color:var(--ink)">${r[0]}</th></tr>` : `<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('');
 
 function paint() { document.querySelectorAll('.frame canvas').forEach((cv, i) => draw(cv, all[i])); }
 paint();
