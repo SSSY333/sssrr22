@@ -218,16 +218,16 @@ const $ = (id) => document.getElementById(id);
  * 그 자리에 그림이 나오고, 비어 있으면 설명문이 나와요.
  * ========================================================= */
 const IMG = {
-  1: { d: '해월도 바다 전경 · 맑은 여름 낮, 멀리 섬과 등대' },
-  2: { d: '부두 · 낮. 여객선이 들어오는 작은 항구' },
-  3: { d: '부두 · 노을' },
-  4: { d: '외할머니의 빈집 · 낮. 돌담과 귤나무가 있는 낡은 단층집' },
-  5: { d: '빈집 · 해 질 녘' },
-  6: { d: '빈집 · 밤, 창에 불 켜짐' },
+  1: { d: '해월도 바다 전경 · 맑은 여름 낮, 멀리 섬과 등대', file: 'haewol-img/bg-01.webp' },
+  2: { d: '부두 · 낮. 여객선이 들어오는 작은 항구', file: 'haewol-img/bg-02.webp' },
+  3: { d: '부두 · 노을', file: 'haewol-img/bg-03.webp' },
+  4: { d: '외할머니의 빈집 · 낮. 돌담과 귤나무가 있는 낡은 단층집', file: 'haewol-img/bg-04.webp' },
+  5: { d: '빈집 · 해 질 녘', file: 'haewol-img/bg-05.webp' },
+  6: { d: '빈집 · 밤, 창에 불 켜짐', file: 'haewol-img/bg-06.webp' },
   7: { d: '비 오는 마을 골목, 처마 밑' },
   8: { d: '해월 파출소 외관 · 낮' },
   9: { d: '파출소 안 · 정전된 밤, 책상 위 촛불' },
-  10: { d: '마을 길 · 낮' },
+  10: { d: '마을 길 · 낮', file: 'haewol-img/bg-01.webp' },
   11: { d: '동백숲 오솔길' },
   12: { d: '동백숲 벤치 · 해 질 녘' },
   13: { d: '태풍 치는 부두' },
@@ -769,7 +769,7 @@ function resume(s) {
 }
 function showTitle() {
   $('title').hidden = false;
-  const t = $('titleArt'); t.innerHTML = `<b>IMG 01</b><span>(${IMG[1].d})</span><small>타이틀 화면</small>`;
+  const t = $('titleArt'); t.classList.toggle('has', !!IMG[1].file); t.innerHTML = memArt(1);
   const sv = loadSave();
   $('btnCont').hidden = !sv;
   if (sv) $('btnCont').textContent = `이어하기 · ${sv.ch ? sv.ch.ch + ' ' + sv.ch.title : '프롤로그'}`;
