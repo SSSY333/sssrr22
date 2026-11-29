@@ -102,10 +102,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--tangerine);
 .choice kbd { font-family: var(--mono); font-size: 11px; color: #fff; background: var(--tangerine); border-radius: 99px; padding: 1px 7px; margin-right: 10px; }
 @media (max-width: 560px) { .text { font-size: 16px; } .box { padding: 16px 16px 18px; min-height: 122px; } }
 
-.toast { position: fixed; left: 50%; top: calc(58px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 10px;
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 10px;
   background: var(--paper); color: var(--ink); padding: 8px 16px 8px 10px; border-radius: 99px; font-size: 14px; box-shadow: 0 8px 22px rgba(74,106,147,.2); animation: drop .25s ease; max-width: calc(100% - 32px); }
 .toast .ico { font-family: var(--mono); font-size: 10px; color: var(--tangerine); background: var(--tang-soft); border-radius: 99px; padding: 4px 8px; line-height: 1.2; text-align: center; flex: none; }
-@keyframes drop { from { transform: translate(-50%, -8px); opacity: 0; } }
+@keyframes drop { from { transform: translate(-50%, 8px); opacity: 0; } }
 
 /* 덮는 화면 */
 .screen { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; overflow-y: auto;
