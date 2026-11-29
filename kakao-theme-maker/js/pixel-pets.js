@@ -305,9 +305,7 @@
   /* ---------- 발바닥 ---------- */
   const PAWS = {
     pink: { label: '젤리 발바닥 (분홍)', fur: '#fff7f0', pad: '#ff9db3' },
-    cheese: { label: '젤리 발바닥 (치즈)', fur: '#f2b84b', pad: '#ffb3c1' },
     gray: { label: '젤리 발바닥 (회색)', fur: '#a9b0bb', pad: '#f4a3a3' },
-    black: { label: '젤리 발바닥 (까망)', fur: '#2f2c33', pad: '#5a4a52' },
   };
   function paw(o) {
     return make(16, 15, (P) => {
@@ -318,12 +316,13 @@
     });
   }
   function pawPrint(col, two) {
+    // 동그란 발가락 4개(4×4 둥근 점)와 가운데 큰 볼록살
+    const toe = (P, x, y) => { P(col, x + 1, y, 2, 1); P(col, x, y + 1, 4, 2); P(col, x + 1, y + 3, 2, 1); };
     const one = (P, ox, oy) => {
-      // 발가락 4개는 한 칸씩 띄워서, 가운데 큰 볼록살
-      for (const [x, y] of [[0, 4], [4, 0], [9, 0], [13, 4]]) { P(col, ox + x, oy + y + 1, 3, 2); P(col, ox + x + 1, oy + y, 1, 3); }
-      P(col, ox + 5, oy + 6, 6, 1); P(col, ox + 4, oy + 7, 8, 3); P(col, ox + 5, oy + 10, 6, 1);
+      for (const [x, y] of [[0, 5], [5, 1], [10, 1], [15, 5]]) toe(P, ox + x, oy + y);
+      P(col, ox + 7, oy + 7, 5, 1); P(col, ox + 6, oy + 8, 7, 1); P(col, ox + 5, oy + 9, 9, 3); P(col, ox + 6, oy + 12, 7, 1); P(col, ox + 7, oy + 13, 5, 1);
     };
-    return make(two ? 34 : 16, two ? 26 : 11, (P) => { one(P, 0, two ? 14 : 0); if (two) one(P, 18, 0); }, 'none');
+    return make(two ? 42 : 19, two ? 32 : 14, (P) => { one(P, 0, two ? 17 : 0); if (two) one(P, 22, 0); }, 'none');
   }
 
   /* ---------- 기본 도트 아이콘 (한 줄 문자열 그림) ---------- */

@@ -3,7 +3,7 @@
   'use strict';
   const KTM = G.KTM = G.KTM || {};
   const FI = {};
-  const MARKUP = '<div class="studio">\n    <section class="board" aria-label="작업판">\n      <div class="stage" id="fi-stage">\n        <canvas id="fi-view" width="720" height="720" aria-label="미리보기"></canvas>\n        <div class="drop" id="fi-drop"><div><b>사진을 올려 주세요</b>여기에 끌어다 놓거나 아래 버튼을 누르세요.<br>아래 예시 아이콘을 눌러 바로 만들어 볼 수도 있어요.</div></div>\n      </div>\n      <p class="hint" id="fi-hint">사진을 끌어서 위치를, 마우스 휠이나 두 손가락으로 크기를 맞추세요.</p>\n      <div class="row">\n        <label class="btn wide filebtn" for="fi-file" id="fi-btnPick" tabindex="0" role="button">사진 올리기</label>\n        <button class="btn" id="fi-btnFace" type="button" hidden>얼굴 자동 맞추기</button>\n        <button class="btn" id="fi-btnReset" type="button">위치 처음으로</button>\n      </div>\n      <input type="file" id="fi-file" accept="image/*" class="vis-hidden">\n      <textarea id="fi-pasteBox" class="pastebox" rows="1" placeholder="선택 창이 안 열리면 사진 복사 후 여기에 붙여넣기" aria-label="사진 붙여넣기 칸"></textarea>\n      <div class="row">\n        <label for="fi-outSize" class="sub">저장 크기</label>\n        <select id="fi-outSize">\n          <option value="132">132 px (비밀번호 칸)</option>\n          <option value="256">256 px</option>\n          <option value="512" selected>512 px (탭 아이콘·프로필)</option>\n          <option value="1024">1024 px (테마 아이콘·크게)</option>\n        </select>\n        <button class="btn wide" id="fi-btnSave" type="button">PNG 저장</button>\n        <button class="btn primary wide" id="fi-btnUse" type="button">테마에 넣기</button>\n      </div>\n    </section>\n\n    <div class="fi-ctl">\n      <section class="group" aria-labelledby="fi-h-shape">\n        <h2 id="fi-h-shape">모양</h2>\n        <div class="shapes" id="fi-shapes"></div>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-photo">\n        <h2 id="fi-h-photo">사진 맞추기</h2>\n        <div class="ctrl"><label for="fi-zoom">확대</label><input type="range" id="fi-zoom" min="20" max="500" value="100"><output id="fi-zoomOut">100%</output></div>\n        <div class="ctrl"><label for="fi-rot">회전</label><input type="range" id="fi-rot" min="-180" max="180" value="0"><output id="fi-rotOut">0°</output></div>\n        <label class="check"><input type="checkbox" id="fi-flip"> 좌우 뒤집기 (도트 고양이를 왼쪽으로 보게 할 때도)</label>\n        <div class="row"><span class="sub">모양 안 바탕색</span><div class="swatches" id="fi-fillSw"></div><input type="color" id="fi-fillPick" value="#ffe3ec" aria-label="바탕색 직접 고르기"></div>\n        <p class="sub">바탕색은 사진이 모양을 다 채우지 못할 때나 예시 아이콘 뒤에 보여요.</p>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-border">\n        <h2 id="fi-h-border">테두리</h2>\n        <div class="chips" id="fi-borderStyle" role="group" aria-label="테두리 종류"></div>\n        <div class="ctrl"><label for="fi-bw">두께</label><input type="range" id="fi-bw" min="0" max="16" step="0.5" value="5"><output id="fi-bwOut">5</output></div>\n        <div class="row"><span class="sub">색</span><div class="swatches" id="fi-borderSw"></div><input type="color" id="fi-borderPick" value="#ff6f9c" aria-label="테두리 색 직접 고르기"></div>\n        <div class="row" id="fi-secondRow"><span class="sub" id="fi-secondLabel">두 번째 색</span><div class="swatches" id="fi-border2Sw"></div><input type="color" id="fi-border2Pick" value="#ffffff" aria-label="두 번째 색 직접 고르기"></div>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-deco">\n        <h2 id="fi-h-deco">꾸미기 스티커</h2>\n        <div class="chips" id="fi-stickerSw" role="group" aria-label="스티커"></div>\n        <div class="row">\n          <label for="fi-stickerPos" class="sub">위치</label>\n          <select id="fi-stickerPos"><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option></select>\n        </div>\n        <div class="ctrl"><label for="fi-stickerSize">크기</label><input type="range" id="fi-stickerSize" min="10" max="45" value="26"><output id="fi-stickerSizeOut">26%</output></div>\n      </section>\n    </div>\n  </div>\n\n  <section class="gallery" aria-labelledby="fi-h-ex">\n    <div class="row">\n      <h2 id="fi-h-ex">귀여운 도트 예시</h2>\n      <button class="btn" id="fi-btnZip" type="button">예시 전부 zip 으로 저장</button>\n    </div>\n    <p class="sub">동물 얼굴·몸 전체, 발바닥, 식물, 소품을 도트로 그렸어요. 누르면 작업판으로 불러와 모양·테두리·바탕색을 바꿔 저장할 수 있어요.</p>\n    <div id="fi-exGroups"></div>\n  </section>';
+  const MARKUP = '<div class="studio">\n    <section class="board" aria-label="작업판">\n      <div class="stage" id="fi-stage">\n        <canvas id="fi-view" width="720" height="720" aria-label="미리보기"></canvas>\n        <div class="drop" id="fi-drop"><div><b>사진을 올려 주세요</b>여기에 끌어다 놓거나 아래 버튼을 누르세요.<br>아래 예시 아이콘을 눌러 바로 만들어 볼 수도 있어요.</div></div>\n      </div>\n      <p class="hint" id="fi-hint">사진을 끌어서 위치를, 마우스 휠이나 두 손가락으로 크기를 맞추세요.</p>\n      <div class="row">\n        <label class="btn wide filebtn" for="fi-file" id="fi-btnPick" tabindex="0" role="button">사진 올리기</label>\n        <button class="btn" id="fi-btnFace" type="button" hidden>얼굴 자동 맞추기</button>\n        <button class="btn" id="fi-btnReset" type="button">위치 처음으로</button>\n      </div>\n      <input type="file" id="fi-file" accept="image/*" class="vis-hidden">\n      <div class="row">\n        <label for="fi-outSize" class="sub">저장 크기</label>\n        <select id="fi-outSize">\n          <option value="132">132 px (비밀번호 칸)</option>\n          <option value="256">256 px</option>\n          <option value="512" selected>512 px (탭 아이콘·프로필)</option>\n          <option value="1024">1024 px (테마 아이콘·크게)</option>\n        </select>\n        <button class="btn wide" id="fi-btnSave" type="button">PNG 저장</button>\n        <button class="btn primary wide" id="fi-btnUse" type="button">테마에 넣기</button>\n      </div>\n    </section>\n\n    <div class="fi-ctl">\n      <section class="group" aria-labelledby="fi-h-shape">\n        <h2 id="fi-h-shape">모양</h2>\n        <div class="shapes" id="fi-shapes"></div>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-photo">\n        <h2 id="fi-h-photo">사진 맞추기</h2>\n        <div class="ctrl"><label for="fi-zoom">확대</label><input type="range" id="fi-zoom" min="20" max="500" value="100"><output id="fi-zoomOut">100%</output></div>\n        <div class="ctrl"><label for="fi-rot">회전</label><input type="range" id="fi-rot" min="-180" max="180" value="0"><output id="fi-rotOut">0°</output></div>\n        <label class="check"><input type="checkbox" id="fi-flip"> 좌우 뒤집기</label>\n        <div class="row"><span class="sub">모양 안 바탕색</span><div class="swatches" id="fi-fillSw"></div><input type="color" id="fi-fillPick" value="#ffe3ec" aria-label="바탕색 직접 고르기"></div>\n        <p class="sub">바탕색은 사진이 모양을 다 채우지 못할 때나 예시 아이콘 뒤에 보여요.</p>\n      </section>\n\n      <section class="group" aria-labelledby="fi-h-border">\n        <h2 id="fi-h-border">테두리</h2>\n        <div class="chips" id="fi-borderStyle" role="group" aria-label="테두리 종류"></div>\n        <div class="ctrl"><label for="fi-bw">두께</label><input type="range" id="fi-bw" min="0" max="16" step="0.5" value="5"><output id="fi-bwOut">5</output></div>\n        <div class="row"><span class="sub">색</span><div class="swatches" id="fi-borderSw"></div><input type="color" id="fi-borderPick" value="#ff6f9c" aria-label="테두리 색 직접 고르기"></div>\n        <div class="row" id="fi-secondRow"><span class="sub" id="fi-secondLabel">두 번째 색</span><div class="swatches" id="fi-border2Sw"></div><input type="color" id="fi-border2Pick" value="#ffffff" aria-label="두 번째 색 직접 고르기"></div>\n      </section>\n    </div>\n  </div>\n\n  <section class="gallery" aria-labelledby="fi-h-ex">\n    <div class="row">\n      <h2 id="fi-h-ex">귀여운 도트 예시</h2>\n      <button class="btn" id="fi-btnZip" type="button">예시 전부 zip 으로 저장</button>\n    </div>\n    <p class="sub">동물 얼굴·몸 전체, 발바닥, 식물, 소품을 도트로 그렸어요. 누르면 작업판으로 불러와 모양·테두리·바탕색을 바꿔 저장할 수 있어요.</p>\n    <div id="fi-exGroups"></div>\n  </section>';
   /* 사진 파일 열기: data: 주소로 읽고, 안 되면 createImageBitmap 으로 다시 시도. 너무 크면 maxSide 로 줄임 */
   function decodeFile(file, maxSide) {
     const isHeic = /\.(heic|heif)$/i.test(file.name || '') || /heic|heif/i.test(file.type || '');
@@ -185,18 +185,6 @@
       }
       ctx.restore();
     }
-    // 스티커
-    if (st.sticker) {
-      const s = (st.ssize / 100) * S;
-      const px = st.spos.includes('r') ? S - s * 0.62 : s * 0.62;
-      const py = st.spos.includes('b') ? S - s * 0.6 : s * 0.62;
-      ctx.save();
-      ctx.font = `${Math.round(s)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = s * 0.08;
-      ctx.fillText(st.sticker, px, py);
-      ctx.restore();
-    }
   }
   let raf = 0;
   function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { render(vctx, view.width); $('drop').hidden = st.mode !== 'none'; }); }
@@ -243,7 +231,7 @@
     ['circle', '#ffe3ec', 'polka', '#ff9dbb', '#ffffff'], ['rounded', '#fff2c4', 'solid', '#ffb84d', '#ffffff'],
     ['heart', '#ffe3ec', 'solid', '#ff6f9c', '#ffffff'], ['circle', '#dceeff', 'polka', '#9fb4f2', '#ffffff'],
     ['flower', '#dff5e3', 'solid', '#6cdb7a', '#ffffff'], ['rounded', '#ffffff', 'polka', '#b9e3d6', '#ffffff'],
-    ['circle', '#ece3ff', 'dots', '#9b7bff', '#ffffff'], ['bear', '#fff2c4', 'polka', '#ffb84d', '#ffffff'],
+    ['circle', '#ece3ff', 'solid', '#9b7bff', '#ffffff'], ['bear', '#fff2c4', 'polka', '#ffb84d', '#ffffff'],
     ['cat', '#ffe3ec', 'solid', '#ff9dbb', '#ffffff'], ['circle', '#ffffff', 'double', '#5bb8ff', '#ffffff'],
   ];
   const examples = KTM.pets.LIST.map((it) => ({ label: it.label, group: it.group, file: it.key,
@@ -314,7 +302,7 @@
     }
     pick.addEventListener('input', () => { st[key] = pick.value; pressed(el, '', 'c'); draw(); });
   }
-  const BSTYLES = [['solid', '실선'], ['polka', '도트'], ['dots', '구슬'], ['double', '이중선'], ['gradient', '그라데이션'], ['rainbow', '무지개'], ['none', '없음']];
+  const BSTYLES = [['solid', '실선'], ['polka', '도트'], ['double', '이중선'], ['gradient', '그라데이션'], ['none', '없음']];
   function styleChips() {
     for (const [k, l] of BSTYLES) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.k = k; b.textContent = l;
@@ -322,17 +310,9 @@
       $('borderStyle').append(b);
     }
   }
-  function stickerChips() {
-    for (const s of STICKERS) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.k = s; b.textContent = s || '없음';
-      b.addEventListener('click', () => { st.sticker = s; pressed($('stickerSw'), s, 'k'); draw(); });
-      $('stickerSw').append(b);
-    }
-  }
   function syncControls() {
     pressed($('shapes'), st.shape, 'shape');
     pressed($('borderStyle'), st.bstyle, 'k');
-    pressed($('stickerSw'), st.sticker, 'k');
     $('zoom').value = Math.round(st.zoom * 100); $('zoomOut').textContent = Math.round(st.zoom * 100) + '%';
     $('rot').value = st.rot; $('rotOut').textContent = st.rot + '°';
     $('bw').value = st.bw; $('bwOut').textContent = st.bw;
@@ -347,8 +327,6 @@
   bindRange('zoom', (v) => { st.zoom = v / 100; });
   bindRange('rot', (v) => { st.rot = v; });
   bindRange('bw', (v) => { st.bw = v; });
-  bindRange('stickerSize', (v) => { st.ssize = v; $('stickerSizeOut').textContent = v + '%'; });
-  $('stickerPos').addEventListener('change', (e) => { st.spos = e.target.value; draw(); });
 
   /* ---------------- 사진 올리기 ---------------- */
   async function loadFile(f) {
@@ -368,15 +346,6 @@
     }
   }
   $('file').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; loadFile(f); e.target.value = ''; });
-  $('btnPick').addEventListener('click', () => { $('hint').textContent = '사진 고르는 창을 여는 중… 창이 뜨지 않으면 아래 "붙여넣기 칸"이나 끌어다 놓기를 써 주세요.'; });
-  const pasteBox = $('pasteBox');
-  pasteBox.addEventListener('paste', (e) => {
-    const items = [...((e.clipboardData && e.clipboardData.items) || [])];
-    const it = items.find((x) => x.kind === 'file' && /^image\//.test(x.type)) || items.find((x) => x.kind === 'file');
-    const f = it && it.getAsFile();
-    e.preventDefault(); pasteBox.value = '';
-    if (f) loadFile(f); else $('hint').textContent = '붙여넣은 것 중에 사진이 없어요. 사진을 "복사"한 뒤 붙여넣어 주세요.';
-  });
   $('btnPick').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
   const stage = $('stage');
   stage.addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('over'); });
@@ -431,11 +400,13 @@
   stage.tabIndex = 0;
 
   /* ---------------- 시작 ---------------- */
-  shapeButtons(); styleChips(); stickerChips();
+  shapeButtons(); styleChips(); 
   swatchRow($('fillSw'), FILLS, 'fill', $('fillPick'));
   swatchRow($('borderSw'), SWATCH, 'c1', $('borderPick'));
   swatchRow($('border2Sw'), SWATCH, 'c2', $('border2Pick'));
   buildGallery();
+  if (st.bstyle === 'dots' || st.bstyle === 'rainbow') st.bstyle = 'solid';
+  st.sticker = '';
   if (!api.useAsIcon) $('btnUse').hidden = true;
   $('flip').checked = !!st.flip;
   $('flip').addEventListener('change', (e) => { st.flip = e.target.checked; draw(); });
@@ -447,7 +418,6 @@
   });
   if (!FI.started || st.v !== 2) { FI.started = true; st.v = 2; Object.assign(st, examples[0].set); }
   syncControls(); draw();
-  $('stickerSize').value = st.ssize; $('stickerSizeOut').textContent = st.ssize + '%'; $('stickerPos').value = st.spos;
   $('hint').textContent = st.mode === 'photo' ? '사진을 끌어서 얼굴을 가운데로, 휠·두 손가락·확대 막대로 얼굴이 꽉 차게 맞추세요.' : '지금은 예시 그림이에요. "사진 올리기"로 사진을 넣어 보세요.';
 
   }
