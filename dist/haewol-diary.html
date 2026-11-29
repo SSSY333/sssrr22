@@ -172,6 +172,12 @@ body.intro .stage { background: #000; box-shadow: none; }
 button.mcard:hover .ph { border-color: var(--tangerine); }
 .mcard.lock { color: var(--ink2); }
 .mcard.hid .ph { border-color: var(--heart); }
+.mcard .ph.hstory { display: grid; place-items: center; background: linear-gradient(135deg, #f7ab62, var(--tangerine)); border-color: var(--tangerine); }
+.mcard .ph.hstory b { background: none; color: #fff; font-family: var(--story); font-weight: 700; font-size: 17px; text-shadow: 0 1px 2px rgba(160,80,20,.35); letter-spacing: .04em; box-shadow: none; padding: 0; }
+.mcard.hid.fresh span { color: var(--tangerine); }
+.hnote { display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.hnote .hbadge { align-self: center; padding: 18px 30px; border-radius: 14px; color: #fff; font-family: var(--story); font-weight: 700; font-size: 20px; background: linear-gradient(135deg, #f7ab62, var(--tangerine)); }
+.hnote p { margin: 4px 0 6px; color: var(--ink2); }
 .mcard.lock.hid .ph b { background: var(--heart-soft); color: var(--heart); }
 .mcard.lock .ph { background: #f4f1ee; border-color: #ece6e0; }
 .mcard.lock .ph b { background: #e4ddd6; color: #fff; font-size: 14px; }
@@ -895,6 +901,7 @@ function finalScreen(k) {
   try { localStorage.removeItem('haewolVN'); } catch (e) {}
   $('again').onclick = () => { $('ending').hidden = true; newGame(st.name, st.det); };
   $('toTitle').onclick = () => { $('ending').hidden = true; showTitle(); };
+  setTimeout(checkHiddenNotice, 600);
 }
 
 /* ---------- 패널 ---------- */
@@ -956,6 +963,7 @@ function playHidden() {
   stepEnd();
 }
 function hiddenFinal() {
+  setHid('seen');
   $('endInner').innerHTML = `
     <div class="ph has" style="position:relative">${memArt(HIDDEN[0])}</div>
     <p class="lede" style="font-family:var(--mono);font-size:12px;color:var(--heart);text-align:center">HIDDEN</p>
@@ -972,6 +980,18 @@ function hiddenFinal() {
   $('hidBack').onclick = () => back(true);
   $('hidTitle').onclick = () => back(false);
 }
+function hidState() { try { return JSON.parse(localStorage.getItem('haewolVNhidden') || '{}'); } catch (e) { return {}; } }
+function setHid(k) { try { const h = hidState(); h[k] = true; localStorage.setItem('haewolVNhidden', JSON.stringify(h)); } catch (e) {} }
+/* 히든이 처음 열렸을 때 한 번만 알림 */
+function checkHiddenNotice() {
+  if (!hiddenOpen() || hidState().notified) return;
+  setHid('notified');
+  openPanel('히든 스토리가 열렸어요', `<div class="hnote"><div class="hbadge">히든 스토리</div>
+    <p>모든 엔딩과 형사님과의 기억을 모았어요.<br>히든 스토리를 확인하세요.</p>
+    <button class="big" id="hsGo">지금 보기</button><button class="big alt" id="hsLater">나중에 보기</button></div>`);
+  $('hsGo').onclick = () => { $('ending').hidden = true; playHidden(); };
+  $('hsLater').onclick = closePanel;
+}
 const hiddenOpen = () => { const g = memGot(), e = endsGot(); return MEM.every(([n]) => g.includes(n)) && END_KEYS.every((k) => e.includes(k)); };
 function memArt(n) {
   const im = IMG[n];
@@ -982,10 +1002,17 @@ function openMemories() {
   openPanel(`형사님과의 기억 · ${MEM.filter(([n]) => got.includes(n)).length} / ${MEM.length}`, `<div class="mem">${MEM.map(([n, t], i) => got.includes(n)
     ? `<button class="mcard" data-i="${i}"><div class="ph">${memArt(n)}</div><span>${t}</span></button>`
     : `<div class="mcard lock"><div class="ph"><b>?</b></div><span>아직 보지 못한 기억</span></div>`).join('')}${hiddenOpen()
-    ? `<button class="mcard hid" data-h="1"><div class="ph">${memArt(HIDDEN[0])}</div><span>${HIDDEN[1]}</span></button>`
+    ? (hidState().seen
+      ? `<button class="mcard hid" data-h="1"><div class="ph">${memArt(HIDDEN[0])}</div><span>${HIDDEN[1]}</span></button>`
+      : `<button class="mcard hid fresh" data-h="1"><div class="ph hstory"><b>[히든 스토리]</b></div><span>눌러서 히든 스토리 보기</span></button>`)
     : `<div class="mcard lock hid"><div class="ph"><b>♥</b></div><span>모든 기억과 엔딩을 모으면 열려요</span></div>`}</div>`);
   const hb = $('pBody').querySelector('button.mcard.hid');
-  if (hb) hb.addEventListener('click', playHidden);
+  if (hb) hb.addEventListener('click', () => {
+    if (!hidState().seen) { playHidden(); return; }
+    openPanel('히든 · 해월도의 결혼식', `<div class="mview"><div class="ph">${memArt(HIDDEN[0])}</div><h3>해월도의 결혼식</h3>
+      <div class="mnav"><span></span><button class="big alt" id="mAll">목록</button><button class="big alt" id="hReplay">스토리 다시 보기</button></div></div>`);
+    $('mAll').onclick = openMemories; $('hReplay').onclick = playHidden;
+  });
   $('pBody').querySelectorAll('button.mcard:not(.hid)').forEach((b) => b.addEventListener('click', () => viewMemory(+b.dataset.i)));
 }
 function viewMemory(i) {
@@ -1037,6 +1064,7 @@ function resume(s) {
 function showTitle() {
   $('title').hidden = false;
   const t = $('titleArt'); t.classList.toggle('has', !!IMG[1].file); t.innerHTML = memArt(1);
+  setTimeout(checkHiddenNotice, 400);
   const sv = loadSave();
   $('btnCont').hidden = !sv;
   if (sv) $('btnCont').textContent = `이어하기 · ${sv.ch ? sv.ch.ch + ' ' + sv.ch.title : '프롤로그'}`;
