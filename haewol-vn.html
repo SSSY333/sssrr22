@@ -65,7 +65,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--tangerine);
 #spr b { color: var(--navy); }
 #spr img { object-fit: contain; object-position: bottom; }
 #spr.has { border: 0; background: none; width: 40%; height: 100%; right: 4%; }
-#spr.has img { filter: drop-shadow(0 6px 18px rgba(54,64,78,.25)); }
 #cg.has, .ph.has { border: 0; background: none; padding: 0; }
 #cg { inset: 0; border: 3px solid var(--tangerine); border-radius: 16px; color: #9a6232;
   background: repeating-linear-gradient(135deg, #fff4e8 0 16px, #ffe9d4 16px 17px); }
@@ -81,9 +80,11 @@ body.intro .stage { background: #000; box-shadow: none; }
   padding: 6% 10%; color: #f1ece2; font-family: var(--story); font-size: clamp(15px, 2.3vw, 22px); line-height: 1.9; word-break: keep-all; }
 .stage .ph { transition: opacity .45s ease; will-change: opacity; }
 .stage .ph.off { opacity: 0; }
-.stage .ph img.layer { opacity: 0; transition: opacity .6s ease; will-change: opacity; backface-visibility: hidden; transform: translateZ(0); }
+.stage .ph img.layer { opacity: 0; transition: opacity .55s ease; backface-visibility: hidden; transform: translateZ(0); }
+.stage .ph img.layer.now { transition: none; }
 .stage .ph img.layer.in { opacity: 1; }
-#spr img.layer { transition-duration: .35s; }
+#spr img.layer { transition-duration: .18s; }
+#spr { transition-duration: .3s !important; }
 
 /* 장 제목 카드 */
 #card { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(220,240,246,.96), rgba(255,241,228,.96)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 16px; z-index: 3; }
@@ -285,6 +286,7 @@ const IMG = {
   57: { d: '귤 택배 상자와 손편지', file: 'haewol-img/cg-57.webp' },
   58: { d: '등대 꼭대기 난간에 기대 웃는 형사님', file: 'haewol-img/cg-58.webp' },
   61: { d: '해 질 녘 집 앞에 찾아온 형사님', file: 'haewol-img/cg-61.webp' },
+  67: { d: '고백을 받아 주자 볼 빨개진 채 웃는 형사님', file: 'haewol-img/cg-67.webp' },
   62: { d: '두 팔을 벌리고 웃는 형사님', file: 'haewol-img/cg-62.webp' },
   66: { d: '해월도의 결혼식', file: 'haewol-img/cg-66.webp' },
   37: { d: '귤 한 봉지', file: 'haewol-img/item-37.webp' }, 38: { d: '캔커피', file: 'haewol-img/item-38.webp' }, 39: { d: '우산', file: 'haewol-img/item-39.webp' }, 40: { d: '나무 고양이 열쇠고리', file: 'haewol-img/item-40.webp' },
@@ -585,7 +587,17 @@ const SCRIPT = [
   D('처음엔 그냥 잘 챙겨 주려고 그랬는데, 요즘은 눈 뜨면 네 생각부터 나더라.', 20),
   D('서울로 돌아가도 상관없어. 내가 보러 가면 되니까.', 20),
   D('나랑 만나자.', 20),
-  { go: 'answer' },
+  { c: [
+    ['나도 좋아해요.', { then: [
+      { cg: 67 },
+      N('대답을 듣자마자, 그가 귀까지 빨개진 얼굴로 웃음을 터뜨렸다.'),
+      N('그날 밤, 서울행 배표를 한참 들여다봤다.'),
+      N('누가 붙잡아서가 아니었다. 내가 이 섬에, 이 사람 곁에 조금 더 있고 싶었다.'),
+      N('다음 날 아침, 배표 날짜를 한 달 뒤로 미뤘다.'),
+      { end: 1 }] }],
+    ['조금만… 생각할 시간을 주세요.', { then: [D('오케이. 기다리는 건 잠복으로 단련됐어. 대신 너무 오래는 말고.', 20), { end: 2 }] }],
+    ['…미안해요.', { then: [D('…그래. 솔직하게 말해 줘서 고맙다.', 20), D('야, 그래도 귤은 맛있었지?', 20), { bg: 3 }, N('스무여드레째. 떠나는 배가 부두에 들어왔다.'), { end: 4 }] }],
+  ] },
   { label: 'confessHigh' },
   { cg: 35 },
   N('형사님이 뒷목을 문지르며 괜히 바다 쪽으로 시선을 돌렸다.'),
@@ -607,7 +619,7 @@ const SCRIPT = [
 const ENDS = {
   1: { title: '해월도의 연인', bg: 4, cg: null, art: 62, lines: [
     N('평소처럼 현관문을 열었다. 그런데 오늘은 문 앞에 귤 봉지가 놓여 있지 않았다. 대신 노란 대문 너머로 익숙한 목소리가 들려왔다.'),
-    D('자기야, 일어났어?', 20),
+    D('자기야, 일어났어?'),
     { cg: 36 },
     N('한 손에 귤 봉지를 든 형사님이 대문을 열고 들어왔다.'),
     N('형사님이 귤 봉지를 내려놓고 두 팔을 벌렸다.'),
@@ -663,21 +675,23 @@ function getImg(src) {
   return IMGC[src];
 }
 function preloadAll() { Object.values(IMG).forEach((v) => { if (v.file) getImg(v.file); }); }
-function slot(el, n) {
+/* instant: 효과 없이 바로 바꿈 (CG에 가려진 배경을 바꿀 때) */
+function slot(el, n, instant) {
   const cur = el.dataset.n || '';
   if (n == null) {
     if (!cur) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } return; }
-    el.dataset.n = ''; el.classList.add('off');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => { if (!el.dataset.n) { el.hidden = true; el.innerHTML = ''; } }, 500);
+    el.dataset.n = ''; clearTimeout(el._t);
+    if (instant) { el.hidden = true; el.innerHTML = ''; el.classList.remove('off'); return; }
+    el.classList.add('off');
+    el._t = setTimeout(() => { if (!el.dataset.n) { el.hidden = true; el.innerHTML = ''; el.classList.remove('off'); } }, 520);
     return;
   }
-  if (cur === String(n)) { if (el.classList.contains('off')) el.classList.remove('off'); return; }
+  if (cur === String(n)) { el.classList.remove('off'); return; }
   const im = IMG[n]; st.seen[n] = 1; if (MEM.some(([m]) => m === n)) remember(n);
   clearTimeout(el._t);
   const fresh = el.hidden || !cur;
   el.dataset.n = n;
-  if (fresh) { el.innerHTML = ''; el.classList.add('off'); el.hidden = false; }
+  if (fresh) { el.innerHTML = ''; el.hidden = false; if (!instant) el.classList.add('off'); }
   el.classList.toggle('has', !!im.file);
   if (!im.file) {
     el.innerHTML = `<b>IMG ${String(n).padStart(2, '0')}</b><span>(${im.d})</span><small>${KIND(n)}</small>`;
@@ -686,22 +700,40 @@ function slot(el, n) {
   }
   el.querySelectorAll(':scope > :not(img)').forEach((x) => x.remove());
   const c = getImg(im.file);
-  c.ready.then(() => {
+  const put = () => {
     if (el.dataset.n !== String(n)) return;
+    const olds = [...el.querySelectorAll('img.layer')];
     const img = c.img.cloneNode(); img.className = 'layer'; img.alt = im.d;
+    if (instant || fresh) {
+      // 처음 나타날 때는 칸 전체가 서서히, 그림은 바로 보이게 (겹침 없음)
+      img.classList.add('in', 'now');
+      el.appendChild(img); olds.forEach((x) => x.remove());
+      if (instant) el.classList.remove('off');
+      else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('off')));
+      return;
+    }
+    // 그림끼리 바뀔 때: 새 그림을 위에 올려 서서히, 끝나면 이전 그림 즉시 제거
+    // 빠르게 넘겨서 여러 장이 쌓이지 않도록, 직전 한 장만 남기고 나머지는 바로 치움
+    olds.slice(0, -1).forEach((x) => x.remove()); olds.splice(0, olds.length - 1);
+    if (olds[0]) { olds[0].classList.add('in', 'now'); }
     el.appendChild(img);
-    const olds = [...el.querySelectorAll('img.layer')].filter((x) => x !== img);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       img.classList.add('in'); el.classList.remove('off');
-      setTimeout(() => olds.forEach((x) => x.remove()), 750);
+      const done = () => { img.removeEventListener('transitionend', done); olds.forEach((x) => x.remove()); };
+      img.addEventListener('transitionend', done);
+      setTimeout(done, 700);
     }));
-  });
+  };
+  if (c.done) put(); else c.ready.then(() => { c.done = true; put(); });
 }
 function drawStage() {
   const black = st.bg === 'black';
   document.body.classList.toggle('intro', black); $('intro').hidden = !black;
   if (!black) $('intro').textContent = '';
-  slot($('bg'), black ? null : st.bg); slot($('spr'), st.cg ? null : st.spr); slot($('cg'), st.cg);
+  const cgUp = !!$('cg').dataset.n; // CG가 화면을 덮고 있으면 그 아래 배경은 효과 없이 바꿈
+  slot($('bg'), black ? null : st.bg, cgUp);
+  slot($('spr'), st.cg ? null : st.spr, cgUp && !!st.cg);
+  slot($('cg'), st.cg);
 }
 const textEl = () => (document.body.classList.contains('intro') ? $('intro') : $('text'));
 function drawTop() {
@@ -851,7 +883,7 @@ const MEM = [
   [25, '부두에서 처음 만난 날'], [26, '빈집 마당에서'], [27, '현관 앞 귤 한 봉지'], [47, '언덕 벤치에서'], [28, '소나기와 우산'],
   [29, '캔커피 한 캔'], [55, '하늘이의 부탁'], [30, '고양이 실종 사건'], [45, '동백숲 벤치'], [56, '리본 달린 열쇠고리'],
   [53, '태풍 치던 밤'], [32, '꺼진 촛불'], [33, '사다리 위에서'], [46, '경찰 승인 사항'], [34, '네컷사진'], [48, '축제의 밤'],
-  [61, '짐은 다 쌌냐'], [58, '등대 위 밤바다'], [54, '바닷가의 고백'], [35, '별밤의 대답'],
+  [61, '짐은 다 쌌냐'], [58, '등대 위 밤바다'], [54, '바닷가의 고백'], [67, '그날 밤의 웃음'], [35, '별밤의 대답'],
   [36, '엔딩 · 해월도의 연인'], [62, '엔딩 · 이리 와'], [57, '엔딩 · 다음 여름에'],
 ];
 const HIDDEN = [66, '히든 · 해월도의 결혼식'];
