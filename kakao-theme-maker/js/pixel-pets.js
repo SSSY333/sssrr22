@@ -351,10 +351,6 @@
       '..r.r.r..', '..rrrrr..', '.rrwrrrr.', '.rrrrrrr.', '..rrrrr..', '....g....', '.gg.g....', '..ggg.gg.', '....ggg..', '....g....'] },
     sunflower: { group: 'plant', label: '해바라기', pal: { y: '#ffd23f', b: '#9a5a2a', k: '#5a3416', g: '#4fae5d' }, line: '#6b4a10', rows: [
       '...y.y.y...', '..yyyyyyy..', '.yyybbbyyy.', 'yyybbbbbyyy', '.yybbkbbyy.', 'yyybbbbbyyy', '.yyybbbyyy.', '..yyyyyyy..', '...y.y.y...', '.....g.....', '..gg.g.....', '...ggg.gg..', '.....ggg...', '.....g.....'] },
-    daisy: { group: 'plant', label: '데이지', pal: { w: '#ffffff', y: '#ffd23f' }, line: '#8a8a6a', rows: [
-      '...www...', '..wwwww..', '.w.www.w.', 'wwwyyywww', 'wwwyyywww', 'wwwyyywww', '.w.www.w.', '..wwwww..', '...www...'] },
-    blossom: { group: 'plant', label: '벚꽃', pal: { w: '#ffc2d6', y: '#ff6f9c' }, line: '#b5577a', rows: [
-      '...www...', '..wwwww..', '.w.www.w.', 'wwwyyywww', 'wwwyyywww', 'wwwyyywww', '.w.www.w.', '..wwwww..', '...www...'] },
     clover: { group: 'plant', label: '네잎클로버', pal: { g: '#5cc16b', l: '#9be3a4' }, line: '#2f5a35', rows: [
       '.gg...gg.', 'glgg.gglg', 'gggg.gggg', '.ggg.ggg.', '....g....', '.ggg.ggg.', 'gggg.gggg', 'glgg.gglg', '.gg...gg.', '...g.....', '..g......'] },
     mushroom: { group: 'plant', label: '버섯', pal: { r: '#ff6b6b', w: '#ffffff', s: '#fff1dc', k: '#3a2a26' }, line: '#6b2a2a', rows: [
