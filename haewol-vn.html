@@ -73,6 +73,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--tangerine);
 #cg small { color: #d9a173; }
 #spr span { font-size: 13px; }
 @media (max-width: 560px) { .ph span { font-size: 12.5px; } #spr span { font-size: 11px; } .ph small { display: none; } }
+/* 첫 나레이션: 검은 화면 */
+body.intro { background: #000; }
+body.intro .top, body.intro .box { visibility: hidden; }
+body.intro .stage { background: #000; box-shadow: none; }
+#intro { position: fixed; inset: 0; margin: 0; z-index: 25; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 6% 10%; color: #f1ece2; font-family: var(--story); font-size: clamp(15px, 2.3vw, 22px); line-height: 1.9; word-break: keep-all; }
 .fade { animation: fade .35s ease; }
 @keyframes fade { from { opacity: 0; } }
 
@@ -173,6 +179,7 @@ button.mcard:hover .ph { border-color: var(--tangerine); }
       <div class="ph" id="spr" hidden></div>
       <div class="ph" id="cg" hidden></div>
       <div id="card" hidden></div>
+      <p id="intro" hidden></p>
     </div>
   </div>
   <div class="box" id="box" role="button" tabindex="0" aria-label="다음 대사">
@@ -275,7 +282,7 @@ const S = (s, t) => ({ s, t });
 
 const SCRIPT = [
   { ch: 'PROLOGUE', title: '통통배에서 내린 날', days: '1일째' },
-  { bg: 1 },
+  { bg: 'black' },
   N('외할머니가 돌아가신 지 석 달.'),
   N('유품을 정리하러 와 달라는 전화를 받고서야 알았다. 할머니가 평생 사신 섬, 해월도에 아직 그 집이 남아 있다는 걸.'),
   N('회사는 그만둔 지 얼마 안 됐고, 서울의 원룸은 숨이 막혔다.'),
@@ -579,7 +586,13 @@ function slot(el, n) {
     : `<b>IMG ${String(n).padStart(2, '0')}</b><span>(${im.d})</span><small>${KIND(n)}</small>`;
   el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade');
 }
-function drawStage() { slot($('bg'), st.bg); slot($('spr'), st.cg ? null : st.spr); slot($('cg'), st.cg); }
+function drawStage() {
+  const black = st.bg === 'black';
+  document.body.classList.toggle('intro', black); $('intro').hidden = !black;
+  if (!black) $('intro').textContent = '';
+  slot($('bg'), black ? null : st.bg); slot($('spr'), st.cg ? null : st.spr); slot($('cg'), st.cg);
+}
+const textEl = () => (document.body.classList.contains('intro') ? $('intro') : $('text'));
 function drawTop() {
   if (st.ch) $('chap').innerHTML = `<small>${st.ch.ch}</small>${st.ch.title}`;
 }
@@ -624,12 +637,12 @@ function setLine(who, cls, narr) {
   $('text').className = 'text' + (narr ? ' narr' : '');
 }
 function typeText(t) {
-  clearInterval(typing); const el = $('text'); el.textContent = ''; let k = 0;
+  clearInterval(typing); const el = textEl(); el.textContent = ''; let k = 0;
   $('nextMark').hidden = true;
   typing = setInterval(() => { k += 2; el.textContent = t.slice(0, k); if (k >= t.length) finishType(t); }, 22);
   el.dataset.full = t;
 }
-function finishType(t) { clearInterval(typing); typing = null; $('text').textContent = t ?? $('text').dataset.full; $('nextMark').hidden = false; }
+function finishType(t) { clearInterval(typing); typing = null; const el = textEl(); el.textContent = t ?? el.dataset.full; $('nextMark').hidden = false; }
 function logLine(who, t) { st.log.push([who, t]); if (st.log.length > 200) st.log.shift(); }
 
 function show(c) {
@@ -672,6 +685,7 @@ function advance() {
 }
 $('box').addEventListener('click', advance);
 $('stageEl').addEventListener('click', advance);
+document.querySelector('.app').addEventListener('click', (e) => { if (document.body.classList.contains('intro') && !e.target.closest('#stageEl')) advance(); });
 document.addEventListener('keydown', (e) => {
   if (!$('panel').hidden) { if (e.key === 'Escape') closePanel(); return; }
   if (!st || !$('title').hidden || !$('ending').hidden) return;
