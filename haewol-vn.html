@@ -79,9 +79,9 @@ body.intro .top, body.intro .box { visibility: hidden; }
 body.intro .stage { background: #000; box-shadow: none; }
 #intro { white-space: pre-line; position: fixed; inset: 0; margin: 0; z-index: 25; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center;
   padding: 6% 10%; color: #f1ece2; font-family: var(--story); font-size: clamp(15px, 2.3vw, 22px); line-height: 1.9; word-break: keep-all; }
-.stage .ph { transition: opacity .45s ease; }
+.stage .ph { transition: opacity .45s ease; will-change: opacity; }
 .stage .ph.off { opacity: 0; }
-.stage .ph img.layer { opacity: 0; transition: opacity .7s ease; }
+.stage .ph img.layer { opacity: 0; transition: opacity .6s ease; will-change: opacity; backface-visibility: hidden; transform: translateZ(0); }
 .stage .ph img.layer.in { opacity: 1; }
 #spr img.layer { transition-duration: .35s; }
 
@@ -165,6 +165,8 @@ body.intro .stage { background: #000; box-shadow: none; }
 .mcard .ph b { font-size: 10px; background: var(--tangerine); color: #fff; }
 button.mcard:hover .ph { border-color: var(--tangerine); }
 .mcard.lock { color: var(--ink2); }
+.mcard.hid .ph { border-color: var(--heart); }
+.mcard.lock.hid .ph b { background: var(--heart-soft); color: var(--heart); }
 .mcard.lock .ph { background: #f4f1ee; border-color: #ece6e0; }
 .mcard.lock .ph b { background: #e4ddd6; color: #fff; font-size: 14px; }
 .mview { display: flex; flex-direction: column; gap: 10px; }
@@ -258,10 +260,11 @@ const IMG = {
   20: { d: '형사님 · 근무복 · 능글맞은 웃음', file: 'haewol-img/det-20.webp' },
   21: { d: '형사님 · 근무복 · 볼이 살짝 빨개진 능글 웃음', file: 'haewol-img/det-21.webp' },
   22: { d: '형사님 · 편한 복장 · 당황', file: 'haewol-img/det-22.webp' },
-  23: { d: '형사님 · 편한 복장 · 잔잔한 능글 미소', file: 'haewol-img/det-23.webp' },
+  23: { d: '형사님 · 편한 복장 · 웃는 얼굴', file: 'haewol-img/det-23.webp' },
+  59: { d: '형사님 · 편한 복장 · 볼 빨개진 웃음', file: 'haewol-img/det-59.webp' },
   24: { d: '형사님 · 비옷 · 걱정', file: 'haewol-img/det-24.webp' },
   25: { d: '부두에서 캐리어를 번쩍 들어 주는 형사님', file: 'haewol-img/cg-25.webp' },
-  26: { d: '빈집 대문 앞에서 돌아보며 웃는 형사님', file: 'haewol-img/cg-26.webp' },
+  26: { d: '빈집 마당에서 돌아보며 웃는 형사님', file: 'haewol-img/cg-26.webp' },
   27: { d: '현관 앞에 놓인 귤 한 봉지', file: 'haewol-img/cg-27.webp' },
   28: { d: '비 오는 골목에서 우산을 내미는 형사님', file: 'haewol-img/cg-28.webp' },
   29: { d: '파출소에서 캔커피를 들고 웃는 형사님', file: 'haewol-img/cg-29.webp' },
@@ -275,10 +278,19 @@ const IMG = {
   46: { d: '축제 거리에서 팔짱 끼고 능청스럽게 웃는 형사님 (질투)', file: 'haewol-img/cg-46.webp' },
   47: { d: '부두가 내려다보이는 언덕 벤치에서 이야기하는 형사님', file: 'haewol-img/cg-47.webp' },
   48: { d: '밤 축제 거리에서 팔짱 끼고 웃는 형사님', file: 'haewol-img/cg-48.webp' },
+  53: { d: '빗속에서 뒤돌아보며 파출소로 앞장서는 비옷 형사님', file: 'haewol-img/cg-53.webp' },
+  54: { d: '등대 아래 바닷가에서 나를 바라보는 형사님', file: 'haewol-img/cg-54.webp' },
+  55: { d: '고양이 그림을 들고 파출소 앞에서 우는 하늘이', file: 'haewol-img/cg-55.webp' },
+  56: { d: '손바닥 위 리본 달린 나무 고양이 열쇠고리', file: 'haewol-img/cg-56.webp' },
+  57: { d: '귤 택배 상자와 손편지', file: 'haewol-img/cg-57.webp' },
+  58: { d: '등대 꼭대기 난간에 기대 웃는 형사님', file: 'haewol-img/cg-58.webp' },
+  61: { d: '해 질 녘 집 앞에 찾아온 형사님', file: 'haewol-img/cg-61.webp' },
+  62: { d: '두 팔을 벌리고 웃는 형사님', file: 'haewol-img/cg-62.webp' },
+  66: { d: '해월도의 결혼식', file: 'haewol-img/cg-66.webp' },
   37: { d: '귤 한 봉지', file: 'haewol-img/item-37.webp' }, 38: { d: '캔커피', file: 'haewol-img/item-38.webp' }, 39: { d: '우산', file: 'haewol-img/item-39.webp' }, 40: { d: '나무 고양이 열쇠고리', file: 'haewol-img/item-40.webp' },
   41: { d: '귤 타르트', file: 'haewol-img/item-41.webp' }, 42: { d: '들꽃 다발', file: 'haewol-img/item-42.webp' }, 43: { d: '면 손수건', file: 'haewol-img/item-43.webp' }, 44: { d: '등대 열쇠', file: 'haewol-img/item-44.webp' },
 };
-const KIND = (n) => n <= 19 ? '배경' : n <= 24 ? '형사님 상반신' : (n <= 35 || n >= 45) ? '이벤트 CG' : n === 36 ? '엔딩 CG' : '아이템';
+const KIND = (n) => n <= 19 ? '배경' : (n <= 24 || n === 59) ? '형사님 상반신' : (n <= 35 || n >= 45) ? '이벤트 CG' : n === 36 ? '엔딩 CG' : '아이템';
 
 /* =========================================================
  * 대본
@@ -372,12 +384,15 @@ const SCRIPT = [
   N('할머니는 끝까지 모른 척했다. 수상했다.'),
 
   { ch: 'CH.2', title: '동백숲 오솔길', days: '8~14일째' },
-  { bg: 10 },
-  N('여드레째. 꼬마 하늘이가 울면서 달려왔다.'),
-  S('하늘이', '누나! 우리 귤이가 없어졌어요! 어제부터 안 와요!'),
-  N('하늘이네 고양이 이름이 귤이였다. 이 섬은 정말 귤 천지다.'),
-  D('하늘아, 뚝! 형사 아저씨가 찾아 줄게. 고양이 실종 사건, 이거 큰 사건이야.', 20),
-  N('그는 하늘이 앞에 쭈그려 앉아 진지하게 수첩까지 꺼냈다. 지나가던 나도 어느새 탐문 수사에 끌려 들어가 있었다.'),
+  { bg: 8 },
+  N('여드레째. 파출소 앞을 지나는데, 노란 점퍼를 입은 여자아이가 엉엉 울면서 파출소 문을 두드리고 있었다.'),
+  { cg: 55 },
+  S('하늘이', '형사님! 우리 귤이가 없어졌어요! 어제부터 집에 안 와요!'),
+  N('아이가 내민 스케치북에는 크레파스로 그린 삼색 고양이가 웃고 있었다. 하늘이네 고양이 이름이 귤이였다. 이 섬은 정말 귤 천지다.'),
+  S('하늘이', '언니도… 언니도 같이 찾아 주세요. 네?'),
+  { cg: null },
+  D('하늘아, 뚝! 형사님이 꼭 찾아 줄게. 고양이 실종 사건, 이거 큰 사건이야.', 20),
+  N('그는 하늘이 앞에 쭈그려 앉아 고양이 그림을 진지하게 수첩에 끼웠다. 옆에 서 있던 나도 어느새 탐문 수사에 끌려 들어가 있었다.'),
   { bg: 11 },
   D('자, 조수. 어디부터 털까?', 20),
   { c: [
@@ -399,7 +414,9 @@ const SCRIPT = [
   D('생각보다가 뭐야, 엄청 좋아해. 비밀이야. 서울 놈들이 알면 배 아파해.', 20),
   { cg: null },
   D('아, 맞다. 조수 수당.', 20),
-  N('그가 주머니에서 작은 나무 고양이를 꺼냈다. 열쇠고리였다.'),
+  N('그가 주머니에서 무언가를 꺼내 손바닥에 올려 내밀었다.'),
+  { cg: 56 },
+  N('작은 나무 고양이 열쇠고리였다.'),
   D('하늘이 주려고 깎다가 하나 남아서. 똑같은 거야.', 20),
   N('똑같다면서, 내 것에만 빨간 리본이 묶여 있었다. 물어보니 그는 리본은 서비스라며 뻔뻔하게 웃었다.'),
   { gift: 40, name: '나무 고양이 열쇠고리', dir: '받음' },
@@ -421,10 +438,12 @@ const SCRIPT = [
   N('문을 열자, 비옷 후드를 뒤집어쓴 형사님이 흠뻑 젖은 채 서 있었다.'),
   D('야! 괜찮아? 다친 데 없어?', 24),
   M('형사님? 이 시간에 어떻게…'),
-  D('섬 한 바퀴 돌던 중이었어. 낮에 이 집 창문 덜렁거리는 거 봤거든. 아 씨, 판자라도 대 놓을걸.', 24),
-  D('여기 있으면 안 돼. 파출소로 가자. 빨리.', 24),
+  D('…몰라. 비 오는 거 보는데 갑자기 네 생각이 나서. 이 바람에 혼자 있을 것 같아서 그냥 왔어.', 24),
+  D('잘 왔네. 창문 꼴 봐라. 여기 있으면 안 돼. 파출소로 가자. 빨리.', 24),
+  { cg: 53 },
+  N('그가 내 손목을 잡고 빗속을 앞장섰다. 흠뻑 젖은 얼굴로 몇 번이나 뒤를 돌아보며 내가 잘 따라오는지 확인했다.'),
   { cg: null, bg: 9 },
-  N('파출소에도 전기는 없었다. 그는 젖은 점퍼를 벗어 던지고, 담요부터 내 어깨에 둘렀다.'),
+  N('파출소에도 전기는 없었다. 그는 젖은 비옷을 벗어 던지고, 담요부터 내 어깨에 둘렀다.'),
   D('라디오 들어 보니까 새벽 세 시면 지나간대. 무서우면 무섭다고 해. 내가 무서운 얘기 해 줄게.', 23),
   M('그게 무슨 위로예요.'),
   N('바람이 거세지자 창문이 덜컹거렸다. 나도 모르게 몸이 움찔했다.'),
@@ -438,18 +457,20 @@ const SCRIPT = [
   { cg: 32 },
   N('그때 훅, 바람이 들이쳐 촛불이 꺼졌다. 깜깜한 어둠 속에서 그의 목소리가 아주 가까이서 들렸다.'),
   D('…야. 너 이 태풍에 혼자 있었으면 어쩔 뻔했냐.', 23),
-  D('창문 깨지는 소리 듣자마자 그냥 뛰었어. 무전도 안 치고. 형사가 이러면 안 되는데.', 23),
+  D('순찰 돌다가도 자꾸 네 생각이 나더라. 그래서 그냥 왔어. 무전도 안 치고. 형사가 이러면 안 되는데.', 23),
   N('라이터가 탁 켜졌다. 다시 밝아진 촛불 너머로, 생각보다 훨씬 가까운 얼굴이 있었다.'),
   { c: [
-    ['…왜 저한테만 그렇게 뛰어와요?', { aff: 6, then: [D('그걸 몰라서 물어?', 23), N('그는 대답 대신 씩 웃으며 촛불을 내 쪽으로 밀어 주었다. 그런데 귀 끝이 빨갰다.')] }],
-    ['말없이 담요 한쪽을 그에게 내민다.', { aff: 8, flag: 'shoulder', then: [N('그는 잠깐 나를 보더니, 순순히 담요 안으로 들어와 앉았다.'), N('넓은 어깨가 닿았다. 빗소리보다 그 사람 심장 소리가 더 크게 들리는 것 같았다.'), D('…이러면 내가 곤란한데. 태풍보다 이게 더 위험해.', 22)] }],
-    ['형사님, 지금 얼굴 엄청 가까운 거 알아요?', { aff: 3, then: [D('알아. 일부러야.', 23), N('그가 한 박자 늦게 물러났다. 늘 능청스럽던 사람의 귀가 빨갛게 달아올라 있었다.'), D('…아 씨, 촛불 탓이야. 촛불이 빨개서 그래.', 22)] }],
+    ['…왜 저한테만 그렇게 와요?', { aff: 6, then: [D('그걸 몰라서 물어?', 23), N('그는 대답 대신 씩 웃으며 촛불을 내 쪽으로 밀어 주었다. 그런데 귀 끝이 빨갰다.')] }],
+    ['말없이 담요 한쪽을 그에게 내민다.', { aff: 8, then: [N('그는 잠깐 나를 보더니, 순순히 담요 안으로 들어와 앉았다.'), N('넓은 어깨가 닿았다. 빗소리보다 그 사람 심장 소리가 더 크게 들리는 것 같았다.'), D('…이러면 내가 곤란한데. 태풍보다 이게 더 위험해.', 59)] }],
+    ['형사님, 지금 얼굴 엄청 가까운 거 알아요?', { aff: 3, then: [D('알아. 일부러야.', 23), N('그가 한 박자 늦게 물러났다. 늘 능청스럽던 사람의 귀가 빨갛게 달아올라 있었다.'), D('…아 씨, 촛불 탓이야. 촛불이 빨개서 그래.', 59)] }],
+    ['괜찮으니까 조금만 떨어져 앉아 주세요.', { aff: -2, then: [D('어, 어. 그래. 미안.', 22), N('그는 의자를 끌고 한 걸음 물러났다. 촛불만 조용히 흔들렸다.')] }],
   ] },
   { cg: null },
   D('배고프지? 내 비상식량 공개한다.', 23),
   { c: [
-    ['컵라면', { aff: 2, then: [N('그는 컵라면 하나를 둘로 나누면서 자기 쪽엔 국물만 잔뜩 떴다.'), D('난 원래 국물파야. 진짜야.', 23), { cg: null }] }],
+    ['컵라면', { aff: 2, then: [N('그는 컵라면 하나를 둘로 나누면서 자기 쪽엔 국물만 잔뜩 떴다.'), D('난 원래 국물파야. 진짜야.', 23)] }],
     ['귤', { aff: 3, then: [N('같이 귤을 깠다. 그는 껍질을 한 줄로 이어 까더니 이게 형사의 집중력이라며 자랑했다.')] }],
+    ['괜찮아요, 배 안 고파요.', { aff: 0, then: [D('그래? 그럼 나 혼자 먹는다. 나중에 달라고 하지 마라.', 23)] }],
     ['할머니가 싸 준 떡', { aff: 3, then: [N('순덕 할머니의 쑥떡을 나눠 먹었다. 그는 세 개 먹고 배부르다며 나머지를 전부 내 쪽으로 밀었다.'), N('그 순간 그의 배에서 꼬르륵 소리가 났다.')] }],
   ] },
   { bg: 15 },
@@ -458,9 +479,9 @@ const SCRIPT = [
   D('그러니까 우리 사이도 이참에 한 단계 넘어간 걸로 하자. 어때?', 23),
   { c: [
     ['무슨 단계요?', { aff: 2, then: [D('그건 차차 알려 줄게. 형사는 증거 다 모일 때까지 기다리거든.', 23)] }],
-    ['…좋아요.', { aff: 3, then: [N('농담인 줄 알았던 그가 잠깐 멈칫했다.'), D('어? 진짜? 좋다고? …아 씨, 무지개 덕 제대로 봤네.', 23)] }],
+    ['…좋아요.', { aff: 3, then: [N('농담인 줄 알았던 그가 잠깐 멈칫했다.'), D('어? 진짜? 좋다고? …아 씨, 무지개 덕 제대로 봤네.', 59)] }],
+    ['그런 농담은 별로예요.', { aff: -2, then: [D('…농담 맞아. 농담. 무지개나 봐.', 23), N('그는 멋쩍게 웃으며 먼저 바다 쪽으로 걸어갔다.')] }],
   ] },
-  { cg: null },
 
   { ch: 'CH.4', title: '귤꽃 축제', days: '20~25일째' },
   { bg: 16 },
@@ -472,7 +493,7 @@ const SCRIPT = [
   D('와, 심장 떨어지는 줄 알았네. 내 수명 3년 줄었다. 책임져.', 20),
   D('…내려 주긴 할 건데. 조금만 있다가.', 21),
   { aff: 2 },
-  { cg: null },
+  { cg: null, spr: null },
   N('축제 날. 귤 주스 부스를 지키고 있는데, 육지에서 온 여행객이 말을 걸었다.'),
   S('여행객', '혹시 여기 사세요? 번호 좀 알려 주실 수 있어요?'),
   N('대답하기도 전에 커다란 그림자가 끼어들었다.'),
@@ -484,11 +505,12 @@ const SCRIPT = [
   D('어. 질투 맞는데? 뭐 어때.', 20),
   { cg: null, bg: 17 },
   N('저녁에는 카페 옆 네컷사진 부스에 같이 들어갔다.'),
-  D('포즈 뭐 할 거야? 난 다 잘해.', 20),
+  D('포즈 뭐 할 거야? 난 다 잘해.', 59),
   { c: [
     ['브이', { aff: 2, then: [N('브이를 하자고 했더니 그는 양손으로 브이 네 개를 만들었다. 왜 그렇게까지.')] }],
     ['손하트', { aff: 3, then: [N('그는 손하트를 크게, 머리 위로 하트를 더 크게 만들었다. 부스가 비좁았다.')] }],
-    ['마지막 컷은 형사님이 골라요.', { aff: 4, then: [N('마지막 컷에서 그는 장난을 멈추고, 카메라 대신 나를 보고 있었다.')] }],
+    ['조금 떨어져서 얌전히 찍는다.', { aff: 0, then: [N('나란히 서서 얌전히 찍었다. 그래도 그는 네 컷 내내 혼자 시끄러웠다.')] }],
+    ['형사님을 가까이 껴안는다.', { aff: 4, then: [N('마지막 컷 직전, 그의 허리를 와락 끌어안았다. 브이를 하던 손이 허공에서 멈췄다.'), N('마지막 컷에서 그는 장난을 멈추고, 카메라 대신 나를 보고 있었다.')] }],
   ] },
   { cg: 34 },
   N('인화된 사진 속 그는 네 컷 내내 시끄럽게 웃고 있었다.'),
@@ -510,57 +532,92 @@ const SCRIPT = [
 
   { ch: 'CH.5', title: '등대의 밤', days: '26~28일째' },
   { bg: 10 },
-  N('스무엿새째. 마을 사람들이 하나둘 물었다. 언제 가냐고, 배표는 끊었냐고.'),
-  N('형사님만 묻지 않았다. 그 말 많은 사람이 그 얘기만 나오면 딴청을 피웠다.'),
-  { if: 'notClose', go: 'parting' },
-  { bg: 18 },
-  N('해 질 녘, 형사님이 등대 앞에서 열쇠 꾸러미를 짤랑거리며 기다리고 있었다.'),
+  N('스무엿새째. 마을 사람들이 하나둘 떠나는 날짜를 묻기 시작했다. 언제 가냐고, 배표는 끊었냐고.'),
+  N('형사님은 그 이야기가 나올 때마다 슬쩍 화제를 돌렸다.'),
+  { bg: 5 },
+  N('해 질 녘, 집 앞에 익숙한 그림자가 서 있었다.'),
+  { cg: 61 },
+  D('짐은 다 쌌냐? …아직이면 천천히 싸. 뭐가 그렇게 급해.', 20),
+  { if: 'low', go: 'lastNight' },
+  { cg: null, bg: 18 },
+  N('다음 날 저녁, 형사님이 등대 앞에서 열쇠 꾸러미를 짤랑거리며 기다리고 있었다.'),
   D('이거. 등대 열쇠. 관리인 할아버지가 나한테 맡겼거든.', 20),
   D('나 처음 섬에 왔을 때 말이야. 다들 나 피하지, 할 일도 없지. 그때 여기 꼭대기 올라와서 바다 보면서 욕을 엄청 했어. 속이 시원하더라.', 20),
-  D('꼭대기에서 보는 게 제일 예뻐. 근데 혼자 오지 마. 계단에서 넘어지면 또 내가 출동해야 돼.', 20),
+  D('이거 네가 갖고 있어. 다음에 올 때도 쓰게.', 20),
+  D('……다음에도 올 거지?', 21),
   { gift: 44, name: '등대 열쇠', dir: '받음' },
+  { bg: 19 },
+  N('둘이 나란히 등대 계단을 올랐다. 꼭대기 난간 너머로 해월도의 밤바다가 펼쳐졌다.'),
+  { cg: 58 },
+  N('그는 난간에 기대 한참 바다를 보다가, 내 쪽을 보며 작게 웃었다. 별이 쏟아질 듯 가득했다.'),
+  { label: 'lastNight' },
   { cg: null, bg: 19 },
-  N('계단을 끝까지 올랐다. 별이 쏟아질 듯 가득했다.'),
-  { if: 'detFirst', go: 'detFirst' },
-  N('말해야 했다. 지금 아니면 못 할 것 같았다.'),
-  M('아침마다 귤, 형사님이었죠.'),
-  D('아 씨, 순덕 할머니… 입 무겁다고 그렇게 약속하시더니.', 21),
-  M('저, 형사님 좋아해요.'),
-  { cg: 35 },
-  N('늘 말이 먼저 나오던 사람이, 한참 아무 말도 하지 않았다.'),
-  D('…야, 그건 내가 먼저 하려고 했는데. 선수 뺏겼네.', 20),
-  D('나도 좋아해. 귤 처음 놓던 날부터.', 21),
-  { go: 'answer' },
-  { label: 'detFirst' },
-  N('그가 주머니에서 귤 봉지를 꺼냈다. 매일 아침 보던 그 봉지였다.'),
-  D('오늘 아침엔 일부러 안 놨어. 직접 주려고.', 20),
-  N('봉지 안, 귤 사이에 처음으로 쪽지가 들어 있었다.'),
-  N('「한 달 말고, 계속 있어. 귤은 내가 평생 책임질게」'),
-  { cg: 35 },
-  D('말로 하려니까 이상하게 떨려서. 나 원래 안 이런 사람인데.', 21),
-  D('좋아해. 귤 처음 놓던 날부터.', 21),
-  { label: 'answer' },
+  N('떠나기 전날 밤. 평소와 달리 형사님은 말수가 부쩍 줄어 있었다.'),
+  N('나란히 서서 밤바다를 바라보다가, 그가 조용히 물었다.'),
+  D('한 달 동안 어땠어? 여기서 지내는 거.', 20),
   { c: [
-    ['나도 좋아해요. 여기 있을게요.', { then: [{ end: 1 }] }],
-    ['조금만… 생각할 시간을 주세요.', { then: [D('오케이. 기다리는 건 잠복으로 단련됐어. 대신 너무 오래는 말고.', 20), { end: 2 }] }],
-    ['…미안해요.', { then: [D('…그래. 솔직하게 말해 줘서 고맙다.', 20), D('야, 그래도 귤은 맛있었지?', 20), { end: 4 }] }],
+    ['나, 조금 더 있고 싶어요.', { bonus: 3 }],
+    ['형사님이 많이 보고 싶을 것 같아요.', { bonus: 3 }],
+    ['다음에 또 놀러 올게요.', { bonus: 1 }],
+    ['좋은 추억이 될 것 같아요.', { bonus: 0 }],
   ] },
-  { label: 'parting' },
+  { if: 'top', go: 'confessTop' },
+  { if: 'high', go: 'confessHigh' },
+  { if: 'mid', go: 'tierMid' },
+  D('한 달 금방 간다, 그치?', 20),
+  D('서울 가서 밥 잘 챙겨 먹고. 여기 생각나면 또 와.', 20),
+  D('귤은 언제든 줄 테니까.', 20),
   { bg: 3 },
   N('스무여드레째. 떠나는 배가 부두에 들어왔다.'),
-  { if: 'friend', go: 'friendEnd' },
   { end: 4 },
-  { label: 'friendEnd' },
+  { label: 'tierMid' },
+  D('너 가고 나면 좀 심심하겠다.', 20),
+  D('연락해도 되냐? 귤 핑계 말고 그냥.', 21),
+  D('다음에 만날 땐 우리 둘이 어디 좀 놀러 가자.', 20),
+  { bg: 3 },
+  N('스무여드레째. 떠나는 배가 부두에 들어왔다.'),
   { end: 3 },
+  { label: 'confessTop' },
+  N('등대 아래 바닷가로 내려왔다. 파도 소리만 들렸다.'),
+  { cg: 54 },
+  N('형사님이 한참 동안 나를 바라보다가 작게 웃었다.'),
+  D('나 너 좋아해.', 20),
+  D('처음엔 그냥 잘 챙겨 주려고 그랬는데, 요즘은 눈 뜨면 네 생각부터 나더라.', 20),
+  D('서울로 돌아가도 상관없어. 내가 보러 가면 되니까.', 20),
+  D('나랑 만나자.', 20),
+  { go: 'answer' },
+  { label: 'confessHigh' },
+  { cg: 35 },
+  N('형사님이 뒷목을 문지르며 괜히 바다 쪽으로 시선을 돌렸다.'),
+  D('이런 건 좀 잘할 줄 알았는데. 막상 하려니까 어렵네.', 21),
+  D('나 너 좋아한다. 그냥 이대로 보내면 후회할 것 같아서.', 21),
+  D('너는 나 어때?', 21),
+  { label: 'answer' },
+  { c: [
+    ['나도 좋아해요.', { then: [
+      N('그날 밤, 서울행 배표를 한참 들여다봤다.'),
+      N('누가 붙잡아서가 아니었다. 내가 이 섬에, 이 사람 곁에 조금 더 있고 싶었다.'),
+      N('다음 날 아침, 배표 날짜를 한 달 뒤로 미뤘다.'),
+      { end: 1 }] }],
+    ['조금만… 생각할 시간을 주세요.', { then: [D('오케이. 기다리는 건 잠복으로 단련됐어. 대신 너무 오래는 말고.', 20), { end: 2 }] }],
+    ['…미안해요.', { then: [D('…그래. 솔직하게 말해 줘서 고맙다.', 20), D('야, 그래도 귤은 맛있었지?', 20), { bg: 3 }, N('스무여드레째. 떠나는 배가 부두에 들어왔다.'), { end: 4 }] }],
+  ] },
 ];
 
 const ENDS = {
-  1: { title: '해월도의 연인', bg: 4, cg: 36, lines: [
-    N('한 달이 지나도, 나는 섬에 남았다.'),
-    N('다음 날 아침. 현관 앞에 귤 봉지는 없었다. 대신 누군가 문을 쾅쾅 두드렸다.'),
-    D('좋은 아침! 오늘부턴 몰래 배달 말고 직접 배달이다.', 21)] },
-  2: { title: '다음 여름에', bg: 1, cg: null, lines: [
+  1: { title: '해월도의 연인', bg: 4, cg: null, art: 62, lines: [
+    N('평소처럼 현관문을 열었다. 그런데 오늘은 문 앞에 귤 봉지가 놓여 있지 않았다. 대신 노란 대문 너머로 익숙한 목소리가 들려왔다.'),
+    D('자기야, 일어났어?', 20),
+    { cg: 36 },
+    N('한 손에 귤 봉지를 든 형사님이 대문을 열고 들어왔다.'),
+    N('형사님이 귤 봉지를 내려놓고 두 팔을 벌렸다.'),
+    { cg: 62 },
+    D('이리 와. 남자친구 왔는데 안아 줘야지.', 20),
+    N('나를 품에 안은 형사님이 웃으며 말했다.'),
+    D('이제 문 앞에 두고 안 가도 되네. 방에서 같이 먹자.', 20)] },
+  2: { title: '다음 여름에', bg: 1, cg: null, art: 57, lines: [
     N('일단은 육지로 돌아왔다. 한 달 뒤, 택배 상자가 도착했다.'),
+    { cg: 57 },
     N('귤 사이에 삐뚤빼뚤한 손편지가 끼워져 있었다.'),
     N('「귤 잘 먹고 있냐. 천천히 생각해. 귤은 계속 보낸다. 다음 여름에 부두에서 기다릴게. 안 오면 출동한다」')] },
   3: { title: '좋은 이웃', bg: 3, cg: null, lines: [
@@ -571,10 +628,14 @@ const ENDS = {
     N('「또 와라! 귤 남겨 놓는다!」 바닷바람 속에서 그 목소리가 오래 남았다.')] },
 };
 const STAGES = [[0, '처음 만난 사이'], [6, '아는 사이'], [13, '친한 사이'], [20, '썸']];
+/* 마지막 밤 점수 = 쌓인 호감도 + 마지막 선택 (호감도 범위 8~43, 선택 0~3)
+ * 39 이상 확신 고백 · 31~38 긴장한 고백 · 20~30 고백 없이 좋은 이웃 · 19 이하 담백한 작별 */
+const score = (s) => s.aff + (s.bonus || 0);
 const CONDS = {
-  notClose: (s) => s.aff < 20,
-  friend: (s) => s.aff >= 10,
-  detFirst: (s) => s.flags.shoulder && s.aff >= 32,
+  low: (s) => s.aff < 20,
+  top: (s) => score(s) >= 39,
+  high: (s) => score(s) >= 31,
+  mid: (s) => score(s) >= 20,
 };
 
 /* ---------- 엔진 ---------- */
@@ -590,42 +651,52 @@ function addEnd(k) { try { const a = endsGot(); if (!a.includes(k)) a.push(k); l
 const sub = (t) => t.replaceAll('{n}', st.name).replaceAll('{d}', st.det || '형사');
 const detName = () => st.det || '형사님';
 
-/* 그림 바꾸기: 같은 그림이면 그대로 두고, 새 그림은 다 불러온 뒤 위에 겹쳐 서서히 나타나게 */
+/* 그림 바꾸기
+ * - 모든 그림은 처음에 한 번 불러와 디코딩해 두고(IMGC) 같은 걸 계속 씀 → 전환 때 디코딩으로 멈칫하지 않음
+ * - 칸마다 그림 두 장을 겹쳐 놓고 투명도만 바꿔 교차로 전환(GPU 합성) */
+const IMGC = {};
+function getImg(src) {
+  if (!IMGC[src]) {
+    const i = new Image(); i.decoding = 'async'; i.src = src;
+    IMGC[src] = { img: i, ready: (i.decode ? i.decode() : new Promise((r) => { i.onload = r; })).catch(() => {}) };
+  }
+  return IMGC[src];
+}
+function preloadAll() { Object.values(IMG).forEach((v) => { if (v.file) getImg(v.file); }); }
 function slot(el, n) {
   const cur = el.dataset.n || '';
   if (n == null) {
-    if (!cur) { el.hidden = true; el.innerHTML = ''; return; }
-    el.dataset.n = '';
-    el.classList.add('off');
+    if (!cur) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } return; }
+    el.dataset.n = ''; el.classList.add('off');
     clearTimeout(el._t);
-    el._t = setTimeout(() => { if (!el.dataset.n) { el.hidden = true; el.innerHTML = ''; } }, 450);
+    el._t = setTimeout(() => { if (!el.dataset.n) { el.hidden = true; el.innerHTML = ''; } }, 500);
     return;
   }
-  if (cur === String(n) && !el.hidden) return;
+  if (cur === String(n)) { if (el.classList.contains('off')) el.classList.remove('off'); return; }
   const im = IMG[n]; st.seen[n] = 1; if (MEM.some(([m]) => m === n)) remember(n);
   clearTimeout(el._t);
-  const wasHidden = el.hidden || el.classList.contains('off');
+  const fresh = el.hidden || !cur;
   el.dataset.n = n;
-  if (wasHidden) { el.innerHTML = ''; el.classList.add('off'); el.hidden = false; }
+  if (fresh) { el.innerHTML = ''; el.classList.add('off'); el.hidden = false; }
   el.classList.toggle('has', !!im.file);
-  if (im.file) {
-    el.querySelectorAll(':scope > :not(img)').forEach((x) => x.remove());
-    const img = new Image(); img.className = 'layer'; img.alt = im.d; img.src = im.file;
-    el.appendChild(img);
-    const show = () => {
-      if (el.dataset.n !== String(n)) return;
-      requestAnimationFrame(() => {
-        img.classList.add('in'); el.classList.remove('off');
-        setTimeout(() => { [...el.querySelectorAll('img')].forEach((x) => { if (x !== img && el.dataset.n === String(n)) x.remove(); }); }, 700);
-      });
-    };
-    (img.decode ? img.decode() : Promise.resolve()).then(show, show);
-  } else {
+  if (!im.file) {
     el.innerHTML = `<b>IMG ${String(n).padStart(2, '0')}</b><span>(${im.d})</span><small>${KIND(n)}</small>`;
     requestAnimationFrame(() => el.classList.remove('off'));
+    return;
   }
+  el.querySelectorAll(':scope > :not(img)').forEach((x) => x.remove());
+  const c = getImg(im.file);
+  c.ready.then(() => {
+    if (el.dataset.n !== String(n)) return;
+    const img = c.img.cloneNode(); img.className = 'layer'; img.alt = im.d;
+    el.appendChild(img);
+    const olds = [...el.querySelectorAll('img.layer')].filter((x) => x !== img);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      img.classList.add('in'); el.classList.remove('off');
+      setTimeout(() => olds.forEach((x) => x.remove()), 750);
+    }));
+  });
 }
-function preloadAll() { Object.values(IMG).forEach((v) => { if (v.file) { const i = new Image(); i.src = v.file; } }); }
 function drawStage() {
   const black = st.bg === 'black';
   document.body.classList.toggle('intro', black); $('intro').hidden = !black;
@@ -696,7 +767,7 @@ function show(c) {
     if (c.f && !st.cg) { st.spr = c.f; drawStage(); } else if (c.f) st.spr = c.f;
     setLine(detName(), 'det'); typeText(sub(c.d)); logLine(detName(), sub(c.d));
   }
-  else if ('s' in c) { setLine(c.s, ''); typeText(sub(c.t)); logLine(c.s, sub(c.t)); }
+  else if ('s' in c) { if (st.spr) { st.spr = null; drawStage(); } setLine(c.s, ''); typeText(sub(c.t)); logLine(c.s, sub(c.t)); }
   else if (c.c) showChoices(c);
 }
 function showChoices(c) {
@@ -713,6 +784,7 @@ function choose(c, k) {
   logLine('▸ 선택', sub(t));
   $('choices').hidden = true;
   if (o.flag) st.flags[o.flag] = true;
+  if ('bonus' in o) st.bonus = o.bonus;
   if (o.gift) giveGift(...o.gift);
   addAff(o.aff || 0);
   st.q = (o.then || []).slice();
@@ -749,18 +821,19 @@ function stepEnd() {
   const c = st.q.shift();
   if (!c) return;
   if (c.endScreen) { finalScreen(c.endScreen); return; }
+  if ('cg' in c && !('n' in c || 'd' in c)) { st.cg = c.cg; drawStage(); stepEnd(); return; }
   st.cur = c; show(c); save();
 }
 const _step = step;
 step = function () { if (st && st.endLines) { stepEnd(); return; } _step(); };
 function finalScreen(k) {
-  addEnd(k); if (ENDS[k].cg) remember(ENDS[k].cg);
+  addEnd(k); if (ENDS[k].art) remember(ENDS[k].art);
   const E = ENDS[k], got = endsGot();
   $('endInner').innerHTML = `
-    <div class="ph${IMG[E.cg || E.bg].file ? ' has' : ''}" style="position:relative">${memArt(E.cg || E.bg)}</div>
+    <div class="ph${IMG[E.art || E.bg].file ? ' has' : ''}" style="position:relative">${memArt(E.art || E.bg)}</div>
     <p class="lede" style="font-family:var(--mono);font-size:12px;color:var(--tangerine);text-align:center">ENDING ${k} / 4</p>
     <h1 class="logo">${E.title}</h1>
-    <p class="lede" style="text-align:center">찾은 엔딩 ${got.length} / 4 · 형사님과의 기억 ${memGot().length} / ${MEM.length}</p>
+    <p class="lede" style="text-align:center">찾은 엔딩 ${got.length} / 4 · 형사님과의 기억 ${MEM.filter(([n]) => memGot().includes(n)).length} / ${MEM.length}${hiddenOpen() ? ' · 히든 사진이 열렸어요' : ''}</p>
     <button class="big" id="again">처음부터 다시</button>
     <button class="big alt" id="toTitle">타이틀로</button>`;
   $('ending').hidden = false;
@@ -775,20 +848,28 @@ function closePanel() { $('panel').hidden = true; }
 $('pClose').addEventListener('click', closePanel);
 $('panel').addEventListener('click', (e) => { if (e.target === $('panel')) closePanel(); });
 const MEM = [
-  [25, '부두에서 처음 만난 날'], [26, '빈집 대문 앞'], [27, '현관 앞 귤 한 봉지'], [47, '언덕 벤치에서'], [28, '소나기와 우산'],
-  [29, '캔커피 한 캔'], [30, '고양이 실종 사건'], [45, '동백숲 벤치'], [32, '꺼진 촛불'],
-  [33, '사다리 위에서'], [46, '경찰 승인 사항'], [34, '네컷사진'], [48, '축제의 밤'], [35, '별밤의 대답'], [36, '엔딩 · 해월도의 연인'],
+  [25, '부두에서 처음 만난 날'], [26, '빈집 마당에서'], [27, '현관 앞 귤 한 봉지'], [47, '언덕 벤치에서'], [28, '소나기와 우산'],
+  [29, '캔커피 한 캔'], [55, '하늘이의 부탁'], [30, '고양이 실종 사건'], [45, '동백숲 벤치'], [56, '리본 달린 열쇠고리'],
+  [53, '태풍 치던 밤'], [32, '꺼진 촛불'], [33, '사다리 위에서'], [46, '경찰 승인 사항'], [34, '네컷사진'], [48, '축제의 밤'],
+  [61, '짐은 다 쌌냐'], [58, '등대 위 밤바다'], [54, '바닷가의 고백'], [35, '별밤의 대답'],
+  [36, '엔딩 · 해월도의 연인'], [62, '엔딩 · 이리 와'], [57, '엔딩 · 다음 여름에'],
 ];
+const HIDDEN = [66, '히든 · 해월도의 결혼식'];
+const hiddenOpen = () => { const g = memGot(), e = endsGot(); return MEM.every(([n]) => g.includes(n)) && [1, 2, 3, 4].every((k) => e.includes(k)); };
 function memArt(n) {
   const im = IMG[n];
   return im.file ? `<img src="${im.file}" alt="${im.d}">` : `<b>IMG ${n}</b><span>(${im.d})</span>`;
 }
 function openMemories() {
   const got = memGot();
-  openPanel(`형사님과의 기억 · ${got.length} / ${MEM.length}`, `<div class="mem">${MEM.map(([n, t], i) => got.includes(n)
+  openPanel(`형사님과의 기억 · ${MEM.filter(([n]) => got.includes(n)).length} / ${MEM.length}`, `<div class="mem">${MEM.map(([n, t], i) => got.includes(n)
     ? `<button class="mcard" data-i="${i}"><div class="ph">${memArt(n)}</div><span>${t}</span></button>`
-    : `<div class="mcard lock"><div class="ph"><b>?</b></div><span>아직 보지 못한 기억</span></div>`).join('')}</div>`);
-  $('pBody').querySelectorAll('button.mcard').forEach((b) => b.addEventListener('click', () => viewMemory(+b.dataset.i)));
+    : `<div class="mcard lock"><div class="ph"><b>?</b></div><span>아직 보지 못한 기억</span></div>`).join('')}${hiddenOpen()
+    ? `<button class="mcard hid" data-h="1"><div class="ph">${memArt(HIDDEN[0])}</div><span>${HIDDEN[1]}</span></button>`
+    : `<div class="mcard lock hid"><div class="ph"><b>♥</b></div><span>모든 기억과 엔딩을 모으면 열려요</span></div>`}</div>`);
+  const hb = $('pBody').querySelector('button.mcard.hid');
+  if (hb) hb.addEventListener('click', () => openPanel('히든 사진', `<div class="mview"><div class="ph">${memArt(HIDDEN[0])}</div><h3>${HIDDEN[1].replace('히든 · ', '')}</h3><div class="mnav"><span></span><button class="big alt" id="mAll">목록</button><span></span></div></div>`) || ($('mAll').onclick = openMemories));
+  $('pBody').querySelectorAll('button.mcard:not(.hid)').forEach((b) => b.addEventListener('click', () => viewMemory(+b.dataset.i)));
 }
 function viewMemory(i) {
   const got = memGot(), open = MEM.map((m, k) => k).filter((k) => got.includes(MEM[k][0]));
@@ -854,5 +935,5 @@ $('btnNew').addEventListener('click', () => {
 $('nameIn').addEventListener('input', () => $('nameIn').classList.remove('need'));
 $('btnCont').addEventListener('click', () => { const sv = loadSave(); if (sv) resume(sv); });
 showTitle();
-setTimeout(preloadAll, 300);
+preloadAll();
 </script>
