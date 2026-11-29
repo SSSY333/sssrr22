@@ -1,0 +1,728 @@
+<title>해월도 다이어리</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 비주얼노벨 한 화면 — 위 상태줄 · 16:9 무대(배경/인물/CG 자리) · 아래 대화창. 밤바다 청록 바탕에 귤빛 하나로 강조. 그림 자리는 번호와 설명이 적힌 빈 액자 */
+:root {
+  --night: #13232b;     /* 밤바다 */
+  --night2: #1c313b;
+  --paper: #eef2ef;     /* 대화창 종이 */
+  --ink: #1d2c33;
+  --ink2: #5b6d74;
+  --tangerine: #f08a24; /* 귤 */
+  --heart: #e65a6a;
+  --slot: #2a4350;      /* 그림 자리 */
+  --slot2: #36535f;
+  --story: 'Gowun Batang', 'Noto Serif KR', serif;
+  --ui: 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--night); color: var(--paper); font-family: var(--ui); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
+
+.app { height: 100%; max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
+  padding-block: 10px 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* 상태줄 */
+.top { display: flex; align-items: center; gap: 12px; min-height: 34px; }
+.chap { font-family: var(--story); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.chap small { font-family: var(--mono); font-size: 11px; color: var(--tangerine); letter-spacing: .06em; margin-right: 8px; }
+.rel { display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+.rel b { font-weight: 400; color: #ffb3bb; }
+.meter { width: 84px; height: 6px; background: var(--night2); border-radius: 3px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--heart); transition: width .5s; }
+.tbtn { background: transparent; border: 1px solid var(--slot2); border-radius: 6px; padding: 5px 9px; font-size: 13px; color: var(--paper); }
+.tbtn:hover { border-color: var(--tangerine); }
+@media (max-width: 560px) { .meter { width: 48px; } .tbtn.hide-s { display: none; } }
+
+/* 무대 */
+.stageWrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; max-height: 100%; overflow: hidden; border-radius: 6px; background: var(--slot); }
+.ph { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px;
+  background: repeating-linear-gradient(135deg, var(--slot) 0 14px, var(--slot2) 14px 15px); color: #cfe0e4; }
+.ph b { font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .08em; color: var(--tangerine); border: 1px solid var(--tangerine); padding: 1px 7px; border-radius: 3px; }
+.ph span { font-size: 15px; line-height: 1.5; max-width: 34ch; word-break: keep-all; }
+.ph small { font-size: 11px; color: #8fa9b0; }
+.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#bg { inset: 0; }
+#spr { right: 8%; bottom: 0; width: 30%; height: 88%; border: 1.5px dashed #8fa9b0; border-bottom: 0; border-radius: 10px 10px 0 0;
+  background: repeating-linear-gradient(135deg, #2f4b57 0 14px, #3b5a67 14px 15px); }
+#spr img { object-fit: contain; object-position: bottom; }
+#cg { inset: 0; border: 2px solid var(--tangerine); border-radius: 6px; background: repeating-linear-gradient(135deg, #2c3a32 0 14px, #3a4b40 14px 15px); }
+#cg b { background: var(--tangerine); color: var(--night); }
+.ph span { text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+#spr span { font-size: 13px; }
+@media (max-width: 560px) { .ph span { font-size: 12.5px; } #spr span { font-size: 11px; } .ph small { display: none; } }
+.fade { animation: fade .35s ease; }
+@keyframes fade { from { opacity: 0; } }
+
+/* 장 제목 카드 */
+#card { position: absolute; inset: 0; background: rgba(19,35,43,.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 16px; z-index: 3; }
+#card small { font-family: var(--mono); font-size: 12px; color: var(--tangerine); letter-spacing: .12em; }
+#card h2 { font-family: var(--story); font-weight: 700; font-size: clamp(26px, 5vw, 44px); margin: 0; text-wrap: balance; }
+#card p { margin: 0; color: #9fb6bc; font-size: 14px; }
+
+/* 대화창 */
+.box { position: relative; background: var(--paper); color: var(--ink); border-radius: 8px; padding: 16px 18px 18px; min-height: 132px; cursor: pointer; flex: none; }
+.who { position: absolute; top: -13px; left: 14px; background: var(--ink); color: var(--paper); font-size: 13px; padding: 3px 12px; border-radius: 99px; }
+.who.det { background: #2b4a7a; }
+.who.me { background: var(--heart); }
+.who:empty { display: none; }
+.text { font-family: var(--story); font-size: 18px; line-height: 1.75; margin: 4px 0 0; word-break: keep-all; min-height: 3.5em; }
+.text.narr { color: var(--ink2); }
+.next { position: absolute; right: 14px; bottom: 8px; font-size: 12px; color: var(--ink2); animation: bob 1s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.choice { text-align: left; background: #fff; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px; padding: 11px 14px; font-family: var(--story); font-size: 16px; line-height: 1.45; }
+.choice:hover { background: #fff3e6; border-color: var(--tangerine); }
+.choice kbd { font-family: var(--mono); font-size: 11px; color: var(--ink2); margin-right: 8px; }
+@media (max-width: 560px) { .text { font-size: 16px; } .box { padding: 14px 14px 16px; min-height: 120px; } }
+
+.toast { position: fixed; left: 50%; top: calc(56px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 10px;
+  background: var(--paper); color: var(--ink); padding: 8px 14px; border-radius: 8px; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: drop .25s ease; max-width: calc(100% - 32px); }
+.toast[hidden] { display: none; }
+.toast .ico { font-family: var(--mono); font-size: 10px; color: var(--tangerine); border: 1px dashed var(--tangerine); border-radius: 4px; padding: 6px 4px; line-height: 1.2; text-align: center; width: 46px; flex: none; }
+@keyframes drop { from { transform: translate(-50%, -8px); opacity: 0; } }
+
+/* 덮는 화면 */
+.screen { position: fixed; inset: 0; z-index: 30; background: var(--night); display: flex; align-items: center; justify-content: center; overflow-y: auto;
+  padding-block: 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.screen[hidden] { display: none; }
+.inner { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 14px; }
+.inner .ph { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; }
+.logo { font-family: var(--story); font-weight: 700; font-size: clamp(36px, 8vw, 56px); margin: 4px 0 0; line-height: 1.1; }
+.logo span { color: var(--tangerine); }
+.lede { margin: 0; color: #9fb6bc; font-size: 15px; line-height: 1.65; }
+.f { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #9fb6bc; }
+.f input { font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--slot2); background: var(--night2); color: var(--paper); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row .f { flex: 1 1 180px; }
+.big { font-family: var(--story); font-weight: 700; font-size: 18px; padding: 13px; border-radius: 8px; border: 0; background: var(--tangerine); color: var(--night); }
+.big.alt { background: transparent; border: 1px solid var(--slot2); color: var(--paper); }
+.big:hover { filter: brightness(1.08); }
+.endList { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #9fb6bc; }
+.endList span { border: 1px solid var(--slot2); border-radius: 99px; padding: 3px 10px; }
+.endList span.got { border-color: var(--tangerine); color: var(--tangerine); }
+
+/* 패널 (로그 · 선물함 · 그림 목록) */
+.panel { position: fixed; inset: 0; z-index: 35; background: rgba(10,20,25,.7); display: flex; align-items: center; justify-content: center;
+  padding-block: 20px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.panel[hidden] { display: none; }
+.pcard { width: 100%; max-width: 620px; max-height: 100%; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border-radius: 10px; overflow: hidden; }
+.phead { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #cfd8d6; }
+.phead b { font-family: var(--story); font-size: 18px; }
+.phead button { border: 1px solid #cfd8d6; background: #fff; border-radius: 6px; width: 34px; height: 34px; }
+.pbody { overflow-y: auto; padding: 12px 16px 18px; font-size: 14px; line-height: 1.6; }
+.pbody p { margin: 0 0 10px; }
+.pbody p b { font-weight: 400; font-size: 12px; color: var(--ink2); display: block; }
+.gifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.gifts div { border: 1px dashed var(--ink2); border-radius: 8px; padding: 10px; font-size: 13px; }
+.gifts small { display: block; font-family: var(--mono); font-size: 10px; color: var(--tangerine); }
+.imglist { width: 100%; border-collapse: collapse; font-size: 13px; }
+.imglist td { padding: 6px 4px; border-bottom: 1px solid #dde4e2; vertical-align: top; }
+.imglist td:first-child { font-family: var(--mono); color: var(--tangerine); white-space: nowrap; width: 4em; }
+.imglist tr.seen td:last-child::after { content: ' · 나옴'; color: var(--ink2); font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="app">
+  <div class="top">
+    <div class="chap" id="chap"><small>PROLOGUE</small>통통배에서 내린 날</div>
+    <div class="rel"><b id="stage">처음 만난 사이</b><div class="meter"><i id="meter" style="width:0%"></i></div></div>
+    <button class="tbtn hide-s" id="btnLog">대화 기록</button>
+    <button class="tbtn" id="btnGift">선물함</button>
+    <button class="tbtn" id="btnMenu">메뉴</button>
+  </div>
+  <div class="stageWrap">
+    <div class="stage" id="stageEl">
+      <div class="ph" id="bg"></div>
+      <div class="ph" id="spr" hidden></div>
+      <div class="ph" id="cg" hidden></div>
+      <div id="card" hidden></div>
+    </div>
+  </div>
+  <div class="box" id="box" role="button" tabindex="0" aria-label="다음 대사">
+    <span class="who" id="who"></span>
+    <p class="text" id="text"></p>
+    <div class="choices" id="choices" hidden></div>
+    <span class="next" id="nextMark">▼</span>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<section class="screen" id="title">
+  <div class="inner">
+    <div class="ph" id="titleArt"></div>
+    <h1 class="logo">해월도 <span>다이어리</span></h1>
+    <p class="lede">외할머니의 빈집을 정리하러 온 섬, 해월도. 매일 아침 현관 앞에 귤 한 봉지가 놓여 있어요. 무뚝뚝한 파출소 형사님과 보내는 한 달.</p>
+    <div class="row">
+      <label class="f">내 이름<input id="nameIn" maxlength="6" placeholder="해월" autocomplete="off"></label>
+      <label class="f">형사님 이름<input id="detIn" maxlength="6" placeholder="도윤" autocomplete="off"></label>
+    </div>
+    <button class="big" id="btnCont" hidden>이어하기</button>
+    <button class="big" id="btnNew">처음부터</button>
+    <div class="endList" id="endList"></div>
+  </div>
+</section>
+
+<section class="screen" id="ending" hidden><div class="inner" id="endInner"></div></section>
+
+<div class="panel" id="panel" hidden>
+  <div class="pcard" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="phead"><b id="pTitle"></b><button id="pClose" aria-label="닫기">✕</button></div>
+    <div class="pbody" id="pBody"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+
+/* =========================================================
+ * 그림 목록. 그림을 만들면 file 에 경로나 data: 주소를 넣으면
+ * 그 자리에 그림이 나오고, 비어 있으면 설명문이 나와요.
+ * ========================================================= */
+const IMG = {
+  1: { d: '해월도 바다 전경 · 맑은 여름 낮, 멀리 섬과 등대' },
+  2: { d: '부두 · 낮. 여객선이 들어오는 작은 항구' },
+  3: { d: '부두 · 노을' },
+  4: { d: '외할머니의 빈집 · 낮. 돌담과 귤나무가 있는 낡은 단층집' },
+  5: { d: '빈집 · 해 질 녘' },
+  6: { d: '빈집 · 밤, 창에 불 켜짐' },
+  7: { d: '비 오는 마을 골목, 처마 밑' },
+  8: { d: '해월 파출소 외관 · 낮' },
+  9: { d: '파출소 안 · 정전된 밤, 책상 위 촛불' },
+  10: { d: '마을 길 · 낮' },
+  11: { d: '동백숲 오솔길' },
+  12: { d: '동백숲 벤치 · 해 질 녘' },
+  13: { d: '태풍 치는 부두' },
+  14: { d: '태풍 치는 밤, 빈집 현관' },
+  15: { d: '태풍이 갠 아침 바다와 무지개' },
+  16: { d: '귤꽃 축제 거리 · 삼각 깃발과 현수막' },
+  17: { d: '네컷사진 부스 안' },
+  18: { d: '등대 · 노을' },
+  19: { d: '등대 꼭대기 · 별이 가득한 밤' },
+  20: { d: '형사님 · 근무복 · 기본(무표정)' },
+  21: { d: '형사님 · 근무복 · 살짝 웃음' },
+  22: { d: '형사님 · 근무복 · 당황' },
+  23: { d: '형사님 · 근무복 · 귀가 빨개진 수줍음' },
+  24: { d: '형사님 · 근무복 · 진지하고 어두운 표정' },
+  25: { d: '형사님 · 근무복 · 걱정' },
+  26: { d: '형사님 · 사복(하늘색 셔츠) · 기본' },
+  27: { d: '형사님 · 사복 · 웃음' },
+  28: { d: '형사님 · 사복 · 수줍음' },
+  29: { d: '형사님 · 비옷 · 걱정' },
+  30: { d: '캐리어를 번쩍 들며 내려다보는 형사님' },
+  31: { d: '빈집 앞에서 돌아보며 말하는 형사님' },
+  32: { d: '현관 앞에 놓인 귤 한 봉지 (사람 없음)' },
+  33: { d: '빗속에서 우산을 내밀고 자기는 젖는 형사님' },
+  34: { d: '캔커피를 받아 들고 처음 웃는 형사님' },
+  35: { d: '고양이를 안고 수풀에서 나오는 형사님' },
+  36: { d: '숲 벤치에 앉아 먼 곳을 보는 형사님 옆모습' },
+  37: { d: '리본 달린 나무 고양이 열쇠고리를 내미는 형사님' },
+  38: { d: '파출소 창가에 몰래 꽂힌 들꽃 (사람 없음)' },
+  39: { d: '비바람 속 손전등을 들고 문 앞에 선 형사님' },
+  40: { d: '촛불 아래 과거를 털어놓는 형사님' },
+  41: { d: '촛불 옆에서 컵라면을 나눠 주는 형사님' },
+  42: { d: '무지개 아래 쑥스럽게 "말 편하게 해도 돼?" 하는 형사님' },
+  43: { d: '사다리에서 떨어지는 나를 받으며 올려다보는 형사님' },
+  44: { d: '팔짱 끼고 다가오는 형사님 (질투)' },
+  45: { d: '네컷사진 · 형사님 쪽만 보이는 네 컷' },
+  46: { d: '축제 저녁에 손수건을 건네는 형사님' },
+  47: { d: '등대 열쇠를 손바닥에 올려 주는 형사님' },
+  48: { d: '별밤 등대에서 고백에 대답하는 형사님' },
+  49: { d: '귤 봉지 속 쪽지 클로즈업 (사람 없음)' },
+  50: { d: '귤 봉지를 들고 현관으로 다가오는 형사님 · 아침 (엔딩 1)' },
+  51: { d: '택배 상자 속 귤과 손편지 (사람 없음 · 엔딩 2)' },
+  52: { d: '부두에서 웃으며 "연락해요" 하는 형사님 (엔딩 3)' },
+  53: { d: '떠나는 배에서 본 부두 끝의 형사님, 멀리 작게 (엔딩 4)' },
+  54: { d: '귤 한 봉지' }, 55: { d: '캔커피' }, 56: { d: '우산' }, 57: { d: '나무 고양이 열쇠고리' },
+  58: { d: '귤 타르트' }, 59: { d: '들꽃 다발' }, 60: { d: '면 손수건' }, 61: { d: '등대 열쇠' },
+};
+const KIND = (n) => n <= 19 ? '배경' : n <= 29 ? '형사님 상반신' : n <= 49 ? '이벤트 CG' : n <= 53 ? '엔딩 CG' : '아이템';
+
+/* =========================================================
+ * 대본
+ *  ch: 장 제목 카드   bg / spr / cg: 그림 번호(null 이면 치움)
+ *  n: 나레이션   m: 내 대사   d: 형사님 대사(f: 표정 그림)   s/t: 다른 사람
+ *  c: 선택지 [보기, { aff, flag, gift, then: [...] }]
+ *  aff / flag / gift / go / label / if / end
+ * ========================================================= */
+const D = (t, f) => (f ? { d: t, f } : { d: t });
+const N = (t) => ({ n: t });
+const M = (t) => ({ m: t });
+const S = (s, t) => ({ s, t });
+
+const SCRIPT = [
+  { ch: 'PROLOGUE', title: '통통배에서 내린 날', days: '1일째' },
+  { bg: 1 },
+  N('외할머니가 돌아가신 지 석 달.'),
+  N('유품을 정리하러 와 달라는 전화를 받고서야 알았다. 할머니가 평생 사신 섬, 해월도에 아직 그 집이 남아 있다는 걸.'),
+  N('회사는 그만둔 지 얼마 안 됐고, 서울의 원룸은 숨이 막혔다.'),
+  N('「딱 한 달만.」 그렇게 생각하며 통통배에 올랐다.'),
+  { bg: 2 },
+  N('여객선에서 내리자마자 돌길에 캐리어 바퀴가 걸렸다. 툭, 하는 소리와 함께 바퀴 하나가 떨어져 나갔다.'),
+  M('아… 진짜?'),
+  N('바퀴 빠진 캐리어를 끌고 낑낑대는데, 누군가 말없이 손잡이를 잡았다.'),
+  { cg: 30 },
+  D('…윗동네 빈집 가시죠. 순덕 할머니가 오늘 누가 온다고 하셔서.', 20),
+  N('남색 점퍼 가슴께에서 배지가 반짝였다. 경찰이었다.'),
+  { c: [
+    ['"감사합니다! 혹시 섬 분이세요?"', { aff: 2, then: [D('3년 됐어요. 섬사람이라기엔 아직 멀었다고들 하시지만.', 21)] }],
+    ['"괜찮아요, 제가 들 수 있어요."', { aff: 1, then: [D('…바퀴도 없는데요.', 21), N('그가 아주 작게 웃었다.')] }],
+    ['"…제 주소를 어떻게 아세요?"', { aff: 0, then: [D('해월 파출소예요. 섬에 오는 사람은 다 알아요. 하루에 스무 명도 안 되니까.', 20)] }],
+  ] },
+  { cg: null, bg: 5 },
+  N('그는 언덕 위 빈집 앞까지 캐리어를 들어다 주었다.'),
+  { cg: 31 },
+  D('밤엔 등대 쪽 길 어두우니까, 혼자 다니지 마요.', 20),
+  M('아, 네. 저기, 성함이…'),
+  D('해월 파출소 {d}입니다. 다들 그냥 형사라고 불러요.', 20),
+  N('그는 짧게 고개를 끄덕이고 언덕을 내려갔다.'),
+  { cg: null, bg: 4 },
+  N('다음 날 아침. 문을 열자 현관 앞에 뭔가 놓여 있었다.'),
+  { cg: 32 },
+  N('귤 한 봉지. 쪽지도, 이름도 없었다.'),
+  M('…누가 두고 간 거지?'),
+  { cg: null },
+  N('그날부터 귤 봉지는 매일 아침 같은 자리에 놓여 있었다.'),
+
+  { ch: 'CH.1', title: '짠 바람', days: '2~7일째' },
+  { bg: 2 },
+  N('사흘째 아침. 산책 삼아 부두에 나갔다. 그물을 손보던 어부 아저씨 옆에 형사님이 서 있었다.'),
+  S('어부 아저씨', '어이구, 새로 온 아가씨랑 형사 양반이 나란히 섰네!'),
+  D('…아저씨, 그런 거 아니에요.', 22),
+  N('형사님의 귀가 살짝 빨개졌다. 나도 괜히 바다 쪽을 봤다.'),
+  { aff: 1 },
+  D('섬 생활은 좀 어때요.', 20),
+  M('조용해서 좋아요. 형사님은 원래 여기 분 아니시죠? 왜 섬에 오셨어요?'),
+  D('…그냥요. 조용한 데가 좋아서.', 24),
+  { c: [
+    ['한 번 더 묻는다', { aff: -1, then: [M('그냥이요? 정말로요?'), D('…순찰 가 볼게요.', 24), N('형사님은 대답 없이 등을 돌렸다. 괜히 물었나.')] }],
+    ['화제를 바꾼다', { aff: 2, then: [M('그럼 이 섬에서 제일 조용한 데는 어디예요?'), D('새벽 등대요. 근데 거긴 아직 비밀.', 21)] }],
+  ] },
+  { bg: 7 },
+  N('닷새째 오후. 슈퍼에 다녀오는 길에 갑자기 소나기가 쏟아졌다.'),
+  N('처마 밑에서 하늘만 보고 있는데, 파출소 쪽에서 누군가 뛰어왔다.'),
+  { cg: 33 },
+  D('이거 써요.', 25),
+  M('형사님은요?'),
+  D('파출소 바로 저기예요. …감기 걸리지 말고요.', 25),
+  N('우산을 쥐여 주고 그는 빗속으로 뛰어갔다. 남색 점퍼가 금세 젖었다.'),
+  { gift: 56, name: '우산 (빌림)', dir: '받음' },
+  { cg: null, bg: 8 },
+  N('이틀 뒤, 우산을 돌려주러 파출소에 들렀다. 빈손으로 가긴 좀 그랬다.'),
+  { c: [
+    ['따뜻한 캔커피를 함께 건넨다', { aff: 5, gift: [55, '캔커피', '줌'], then: [{ cg: 34 }, D('…이거 제가 제일 좋아하는 건데. 어떻게 알았어요?', 21), M('감이에요.'), N('그가 처음으로 소리 내어 웃었다.'), { cg: null }] }],
+    ['귤을 함께 건넨다', { aff: 2, gift: [54, '귤 한 봉지', '줌'], then: [D('귤은 우리 집에도 많은데…', 21), N('그러면서도 귤은 꼬박꼬박 주머니에 챙겨 넣었다.')] }],
+    ['우산만 돌려준다', { aff: 0, then: [D('네, 잘 받았습니다.', 20), N('대화는 거기서 끝났다. 뭐라도 들고 올 걸 그랬나.')] }],
+  ] },
+  { bg: 5 },
+  N('저녁, 순덕 할머니가 반찬을 들고 찾아왔다.'),
+  S('순덕 할머니', '네 할미가 이 툇마루에 앉아서 맨날 바다만 봤어. 너 온다고 했으면 얼마나 좋아했을까.'),
+  M('할머니, 혹시 아침마다 현관에 귤 두고 가세요?'),
+  S('순덕 할머니', '귤? 나는 모른다~ 호호.'),
+  N('할머니는 끝까지 모른 척했다. 수상했다.'),
+
+  { ch: 'CH.2', title: '동백숲 오솔길', days: '8~14일째' },
+  { bg: 10 },
+  N('여드레째. 꼬마 하늘이가 울면서 달려왔다.'),
+  S('하늘이', '누나! 우리 귤이가 없어졌어요! 어제부터 안 와요!'),
+  N('하늘이네 고양이 이름이 귤이였다. 이 섬은 정말 귤 천지다.'),
+  D('하늘아, 울지 말고. 형이랑 누나가 찾아 줄게.', 21),
+  N('순찰 중이던 형사님이 자연스럽게 합류했다.'),
+  { bg: 11 },
+  D('어디부터 볼까요. 짚이는 데 있어요?', 20),
+  { c: [
+    ['젖은 발자국을 따라간다', { aff: 1, then: [N('발자국은 개울에서 끊겼다. 한참을 돌아 결국 생선 냄새 나는 창고에 닿았다.')] }],
+    ['생선 냄새가 나는 창고 쪽', { aff: 3, then: [D('…형사 해도 되겠는데요.', 21)] }],
+    ['숲속 쉼터', { aff: 1, then: [N('쉼터엔 다람쥐뿐이었다. 돌아 나오는 길에 생선 냄새를 맡았다.')] }],
+  ] },
+  { cg: 35 },
+  N('어부 아저씨네 창고 그물 더미 속에서, 귤이는 새끼 고양이 세 마리를 품고 있었다.'),
+  D('찾았다. …식구가 늘었네.', 21),
+  N('형사님이 귤이를 조심스럽게 안아 들었다. 그렇게 웃는 얼굴은 처음 봤다.'),
+  { aff: 1 },
+  { cg: null, bg: 12 },
+  N('하늘이를 집에 데려다주고, 둘이 동백숲 벤치에 앉았다.'),
+  { cg: 36 },
+  D('서울에선 사람을 찾으면 대부분 늦었거든요.', 24),
+  D('여긴… 다 찾아요. 고양이까지.', 24),
+  M('그래서 섬이 좋으세요?'),
+  D('좋다기보다는, 숨이 쉬어져요.', 24),
+  N('그 말을 하는 옆얼굴이 조금 쓸쓸해 보였다.'),
+  { cg: null },
+  D('아, 그리고 이거.', 23),
+  { cg: 37 },
+  N('형사님이 주머니에서 작은 나무 고양이를 꺼냈다. 열쇠고리였다.'),
+  D('하늘이 주려고 깎다가 하나 더 만들었어요. 똑같은 거예요.', 23),
+  N('똑같다면서, 내 것에만 빨간 리본이 묶여 있었다.'),
+  { gift: 57, name: '나무 고양이 열쇠고리', dir: '받음' },
+  { aff: 2 },
+  { cg: null, bg: 8 },
+  N('며칠 뒤. 열쇠고리 답례를 하고 싶어서 파출소에 다시 들렀다.'),
+  { c: [
+    ['직접 구운 귤 타르트', { aff: 6, gift: [58, '귤 타르트', '줌'], then: [D('이걸 직접…? 반은 내일 먹을게요. 아니다, 지금 다 먹을래요.', 23)] }],
+    ['들꽃 한 다발', { aff: 3, gift: [59, '들꽃 다발', '줌'], then: [D('꽃은… 처음 받아 봐서. 어디 둬야 하지.', 22), N('다음 날 지나가다 보니 파출소 창가에 그 들꽃이 꽂혀 있었다.'), { cg: 38 }, N('물도 갈아 준 모양이었다.'), { cg: null }] }],
+    ['아침에 낚은 생선', { aff: 4, then: [D('이걸 직접 잡았어요? 오늘 저녁은 이거다.', 21)] }],
+  ] },
+
+  { ch: 'CH.3', title: '태풍 전야', days: '15~19일째' },
+  { bg: 13 },
+  N('보름째. 태풍 경보가 떴다. 여객선은 끊겼고, 밤이 되자 섬 전체가 정전됐다.'),
+  { bg: 14 },
+  N('자정 무렵, 쾅 하는 소리와 함께 거실 유리창이 깨졌다. 비바람이 방 안으로 들이쳤다.'),
+  N('그때 현관 밖에서 손전등 불빛이 흔들렸다.'),
+  { cg: 39 },
+  D('괜찮아요?! 다친 데 없어요?', 29),
+  M('형사님? 이 시간에 어떻게…'),
+  D('순찰 돌다가… 아니, 걱정돼서 왔어요. 여기 있으면 안 돼요. 파출소로 가요.', 29),
+  { cg: null, bg: 9 },
+  N('파출소에도 전기는 없었다. 형사님이 책상 위에 초 하나를 켰다.'),
+  N('바람 소리만 가득한 밤, 그가 먼저 입을 열었다.'),
+  { cg: 40 },
+  D('서울에 있을 때, 같이 다니던 후배가 있었어요.', 24),
+  D('제가 조금만 빨리 판단했으면 다치지 않았을 거예요. 그 뒤로… 사람을 가까이 두는 게 무서웠어요.', 24),
+  D('그래서 여기 왔어요. 아무도 안 다치는 데로.', 24),
+  { c: [
+    ['"그건 형사님 잘못이 아니에요."', { aff: 6, then: [D('…다들 그렇게 말해요. 근데 {n} 씨가 하니까, 조금 믿고 싶네요.', 24)] }],
+    ['말없이 어깨를 내준다', { aff: 8, flag: 'shoulder', then: [N('아무 말도 하지 않고 옆으로 조금 다가앉았다.'), N('한참 뒤, 어깨에 아주 조심스러운 무게가 실렸다.'), D('…잠깐만요. 잠깐만 이러고 있을게요.', 24)] }],
+    ['"그래서 섬사람들한테도 선을 긋는 거예요?"', { aff: 3, then: [D('…들켰네요.', 22), D('근데 {n} 씨한테는 그게 잘 안 되더라고요.', 23)] }],
+  ] },
+  { cg: null },
+  D('배고프죠. 먹을 거라도 좀…', 20),
+  { c: [
+    ['컵라면', { aff: 2, then: [{ cg: 41 }, N('형사님은 컵라면을 둘로 나누면서 자기 쪽 면을 눈에 띄게 적게 덜었다.'), { cg: null }] }],
+    ['귤', { aff: 3, then: [N('같이 귤을 깠다. 형사님은 껍질을 한 줄로 이어 까는 재주가 있었다.')] }],
+    ['할머니가 싸 준 떡', { aff: 3, then: [N('순덕 할머니의 쑥떡을 나눠 먹었다. 형사님은 자기 몫의 반을 슬쩍 내 쪽으로 밀었다.')] }],
+  ] },
+  { bg: 15 },
+  N('아침이 되자 거짓말처럼 하늘이 갰다. 바다 위로 무지개가 떴다.'),
+  { cg: 42 },
+  D('저기… {n} 씨.', 28),
+  D('이제 말 편하게 해도 돼?', 28),
+  { c: [
+    ['"응. 나도 그럴게."', { aff: 2, then: [D('…좋다. 이게 더 좋네.', 27)] }],
+    ['"형사님이 먼저 해 봐요."', { aff: 2, then: [D('방금 했잖아. …{n}. 됐지?', 28)] }],
+  ] },
+  { cg: null },
+
+  { ch: 'CH.4', title: '귤꽃 축제', days: '20~25일째' },
+  { bg: 16 },
+  N('섬에 귤꽃 축제 공고가 붙었다. 어쩌다 보니 준비위원이 됐고, 형사님도 치안 담당으로 끌려왔다.'),
+  N('현수막을 달려고 사다리에 올라간 순간, 발이 미끄러졌다.'),
+  { cg: 43 },
+  D('잡았다! …괜찮아?', 22),
+  N('눈을 떠 보니 형사님 품이었다. 둘 다 한참 아무 말도 하지 못했다.'),
+  D('…내려 줄게. 아니, 조금만 있다가.', 28),
+  { aff: 2 },
+  { cg: null },
+  N('축제 날. 귤 주스 부스를 지키고 있는데, 육지에서 온 여행객이 말을 걸었다.'),
+  S('여행객', '혹시 여기 사세요? 번호 좀 알려 주실 수 있어요?'),
+  N('대답하기도 전에 그림자가 드리웠다.'),
+  { cg: 44 },
+  D('실례합니다. 여긴 제 관할이라서요.', 20),
+  S('여행객', '…아, 네.'),
+  N('여행객이 머쓱하게 물러가자 형사님이 헛기침을 했다.'),
+  D('순찰 중이었어. 순찰.', 28),
+  { cg: null, bg: 17 },
+  N('저녁에는 카페 옆 네컷사진 부스에 같이 들어갔다.'),
+  D('포즈 뭐 할 거야?', 26),
+  { c: [
+    ['브이', { aff: 2, then: [N('형사님의 브이는 놀랄 만큼 어색했다.')] }],
+    ['손하트', { aff: 3, then: [N('형사님은 손하트를 반쯤 만들다가 결국 완성했다. 귀가 새빨갰다.')] }],
+    ['"마지막 컷은 형사님이 골라요."', { aff: 4, then: [N('마지막 컷에서 형사님은 카메라 대신 나를 보고 있었다.')] }],
+  ] },
+  { cg: 45 },
+  N('인화된 사진 속 형사님은 네 컷 내내 웃고 있었다.'),
+  { cg: null, bg: 16 },
+  N('축제가 끝나 갈 무렵, 형사님이 경품으로 받은 상자를 내밀었다.'),
+  { cg: 46 },
+  D('경품 손수건. 나보다 너한테 어울려.', 27),
+  { gift: 60, name: '면 손수건', dir: '받음' },
+  { cg: null, bg: 6 },
+  N('그날 밤, 순덕 할머니가 귤 한 소쿠리를 들고 와 툇마루에 앉았다.'),
+  S('순덕 할머니', '아직도 모르겄냐? 아침마다 귤 두고 가는 사람.'),
+  M('…설마.'),
+  S('순덕 할머니', '형사 양반이여. 그 사람 처음 섬에 왔을 때 네 할미가 밥 해 먹이고 손주처럼 챙겼거든.'),
+  S('순덕 할머니', '네 할미 가고 나서 그러더라. 이번엔 자기가 챙기겠다고.'),
+  N('매일 아침 놓여 있던 귤 봉지가, 전부 그 사람이었다.'),
+
+  { ch: 'CH.5', title: '등대의 밤', days: '26~28일째' },
+  { bg: 10 },
+  N('스무엿새째. 마을 사람들이 하나둘 물었다. 언제 가냐고, 배표는 끊었냐고.'),
+  N('형사님만 묻지 않았다.'),
+  { if: 'notClose', go: 'parting' },
+  { bg: 18 },
+  N('해 질 녘, 형사님이 등대 앞에서 기다리고 있었다.'),
+  { cg: 47 },
+  D('이거. 등대 열쇠.', 26),
+  D('섬에 처음 온 날 밤, 잠이 안 와서 여기 꼭대기에서 버텼어. 그 뒤로 힘들 때마다 왔고.', 26),
+  D('꼭대기에서 보는 게 제일 예뻐. …혼자 오지 말고.', 28),
+  { gift: 61, name: '등대 열쇠', dir: '받음' },
+  { cg: null, bg: 19 },
+  N('계단을 끝까지 올랐다. 별이 쏟아질 듯 가득했다.'),
+  { if: 'detFirst', go: 'detFirst' },
+  N('말해야 했다. 지금 아니면 못 할 것 같았다.'),
+  M('아침마다 귤, 형사님이었죠.'),
+  D('…할머니가 말했구나.', 28),
+  M('저, 형사님 좋아해요.'),
+  { cg: 48 },
+  D('…먼저 말하게 해서 미안해.', 28),
+  D('나도 좋아해. 귤 처음 놓던 날부터.', 28),
+  { go: 'answer' },
+  { label: 'detFirst' },
+  N('형사님이 주머니에서 귤 봉지를 꺼냈다. 매일 아침 보던 그 봉지였다.'),
+  D('오늘 아침엔 못 놓고 왔어. 직접 주고 싶어서.', 28),
+  { cg: 49 },
+  N('봉지 안, 귤 사이에 처음으로 쪽지가 들어 있었다.'),
+  N('「한 달 말고, 계속 있어 주면 안 돼?」'),
+  { cg: 48 },
+  D('좋아해. 귤 처음 놓던 날부터.', 28),
+  { label: 'answer' },
+  { c: [
+    ['"나도 좋아해요. 여기 있을게요."', { then: [{ end: 1 }] }],
+    ['"조금만… 생각할 시간을 주세요."', { then: [D('응. 기다릴게. 그건 잘하거든.', 27), { end: 2 }] }],
+    ['"…미안해요."', { then: [D('…그래. 말해 줘서 고마워.', 24), { end: 4 }] }],
+  ] },
+  { label: 'parting' },
+  { bg: 3 },
+  N('스무여드레째. 떠나는 배가 부두에 들어왔다.'),
+  { if: 'friend', go: 'friendEnd' },
+  { end: 4 },
+  { label: 'friendEnd' },
+  { end: 3 },
+];
+
+const ENDS = {
+  1: { title: '해월도의 연인', bg: 4, cg: 50, lines: [
+    N('한 달이 지나도, 나는 섬에 남았다.'),
+    N('다음 날 아침. 현관 앞에 귤 봉지는 없었다. 대신 누군가 문을 두드렸다.'),
+    D('좋은 아침. 오늘부턴 직접 주려고.', 27)] },
+  2: { title: '다음 여름에', bg: 4, cg: 51, lines: [
+    N('일단은 육지로 돌아왔다. 한 달 뒤, 택배 상자가 도착했다.'),
+    N('귤 사이에 손편지가 끼워져 있었다.'),
+    N('「천천히 생각해. 귤은 계속 보낼게. 다음 여름에, 부두에서 기다릴게.」')] },
+  3: { title: '좋은 이웃', bg: 3, cg: 52, lines: [
+    D('연락해요. 진짜로.', 21),
+    N('형사님은 귤 한 봉지를 쥐여 주고 웃었다. 섬에 좋은 친구가 생겼다.')] },
+  4: { title: '스쳐 간 바람', bg: 3, cg: 53, lines: [
+    N('배가 천천히 멀어졌다. 부두 끝에 선 형사님이 잠깐 손을 들었다.'),
+    N('그 손에 귤 봉지가 들려 있었는지는, 너무 멀어서 보이지 않았다.')] },
+};
+const STAGES = [[0, '처음 만난 사이'], [6, '아는 사이'], [13, '친한 사이'], [20, '썸']];
+const CONDS = {
+  notClose: (s) => s.aff < 20,
+  friend: (s) => s.aff >= 10,
+  detFirst: (s) => s.flags.shoulder && s.aff >= 32,
+};
+
+/* ---------- 엔진 ---------- */
+const LABELS = {}; SCRIPT.forEach((c, i) => { if (c.label) LABELS[c.label] = i; });
+let st = null, typing = null, busy = false;
+function fresh(name, det) { return { name, det, i: 0, q: [], aff: 0, flags: {}, gifts: [], bg: null, spr: null, cg: null, ch: null, cur: null, log: [], seen: {}, endLines: null }; }
+function save() { try { localStorage.setItem('haewolVN', JSON.stringify(st)); } catch (e) {} }
+function loadSave() { try { const v = localStorage.getItem('haewolVN'); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function endsGot() { try { return JSON.parse(localStorage.getItem('haewolVNends') || '[]'); } catch (e) { return []; } }
+function addEnd(k) { try { const a = endsGot(); if (!a.includes(k)) a.push(k); localStorage.setItem('haewolVNends', JSON.stringify(a)); } catch (e) {} }
+const sub = (t) => t.replaceAll('{n}', st.name).replaceAll('{d}', st.det || '형사');
+const detName = () => st.det || '형사님';
+
+function slot(el, n) {
+  if (n == null) { el.hidden = true; el.innerHTML = ''; return; }
+  const im = IMG[n]; st.seen[n] = 1;
+  el.hidden = false;
+  el.innerHTML = im.file ? `<img src="${im.file}" alt="${im.d}">`
+    : `<b>IMG ${String(n).padStart(2, '0')}</b><span>(${im.d})</span><small>${KIND(n)}</small>`;
+  el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade');
+}
+function drawStage() { slot($('bg'), st.bg); slot($('spr'), st.cg ? null : st.spr); slot($('cg'), st.cg); }
+function drawTop() {
+  let s = STAGES[0][1]; STAGES.forEach(([a, n]) => { if (st.aff >= a) s = n; });
+  if (st.flags.lovers) s = '연인';
+  $('stage').textContent = s;
+  $('meter').style.width = Math.min(100, Math.max(0, st.aff / 36 * 100)) + '%';
+  if (st.ch) $('chap').innerHTML = `<small>${st.ch.ch}</small>${st.ch.title}`;
+}
+let toastT;
+function toast(html) { const t = $('toast'); t.innerHTML = html; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
+function giveGift(n, name, dir) {
+  st.gifts.push({ n, name, dir });
+  toast(`<span class="ico">IMG ${n}</span><span>선물 ${dir === '받음' ? '받음' : '건넴'} · ${name}</span>`);
+}
+function addAff(v) {
+  if (!v) return;
+  st.aff += v; drawTop();
+  toast(v > 0 ? `<span style="color:var(--heart)">♥</span><span>마음이 조금 가까워졌어요 +${v}</span>` : '<span>분위기가 조금 어색해졌어요</span>');
+}
+
+function step() {
+  if (busy) return;
+  while (true) {
+    const c = st.q.length ? st.q.shift() : SCRIPT[st.i++];
+    if (!c) return;
+    if (c.label) continue;
+    if ('bg' in c) { st.bg = c.bg; st.spr = null; }
+    if ('spr' in c) st.spr = c.spr;
+    if ('cg' in c) st.cg = c.cg;
+    if ('bg' in c || 'spr' in c || 'cg' in c) { drawStage(); if (!('n' in c || 'd' in c)) continue; }
+    if ('aff' in c && !('c' in c)) { addAff(c.aff); continue; }
+    if (c.gift && c.name) { giveGift(c.gift, c.name, c.dir); continue; }
+    if (c.if) { if (CONDS[c.if](st)) { st.i = LABELS[c.go]; st.q = []; } continue; }
+    if (c.go) { st.i = LABELS[c.go]; st.q = []; continue; }
+    if (c.end) { showEnding(c.end); return; }
+    if (c.ch) { st.ch = c; drawTop(); st.cur = c; showCard(c); save(); return; }
+    st.cur = c; show(c); save(); return;
+  }
+}
+function showCard(c) {
+  $('card').hidden = false;
+  $('card').innerHTML = `<small>${c.ch} · ${c.days}</small><h2>${c.title}</h2><p>눌러서 시작</p>`;
+  setLine('', '', true); $('text').textContent = '';
+}
+function setLine(who, cls, narr) {
+  const w = $('who'); w.textContent = who; w.className = 'who ' + (cls || '');
+  $('text').className = 'text' + (narr ? ' narr' : '');
+}
+function typeText(t) {
+  clearInterval(typing); const el = $('text'); el.textContent = ''; let k = 0;
+  $('nextMark').hidden = true;
+  typing = setInterval(() => { k += 2; el.textContent = t.slice(0, k); if (k >= t.length) finishType(t); }, 22);
+  el.dataset.full = t;
+}
+function finishType(t) { clearInterval(typing); typing = null; $('text').textContent = t ?? $('text').dataset.full; $('nextMark').hidden = false; }
+function logLine(who, t) { st.log.push([who, t]); if (st.log.length > 200) st.log.shift(); }
+
+function show(c) {
+  $('card').hidden = true; $('choices').hidden = true;
+  if ('n' in c) { setLine('', '', true); typeText(sub(c.n)); logLine('', sub(c.n)); }
+  else if ('m' in c) { setLine(st.name, 'me'); typeText(sub(c.m)); logLine(st.name, sub(c.m)); }
+  else if ('d' in c) {
+    if (c.f && !st.cg) { st.spr = c.f; drawStage(); } else if (c.f) st.spr = c.f;
+    setLine(detName(), 'det'); typeText(sub(c.d)); logLine(detName(), sub(c.d));
+  }
+  else if ('s' in c) { setLine(c.s, ''); typeText(sub(c.t)); logLine(c.s, sub(c.t)); }
+  else if (c.c) showChoices(c);
+}
+function showChoices(c) {
+  clearInterval(typing); $('nextMark').hidden = true;
+  setLine('', '', true); $('text').textContent = '';
+  const box = $('choices'); box.hidden = false;
+  box.innerHTML = c.c.map(([t], k) => `<button class="choice" data-k="${k}"><kbd>${k + 1}</kbd>${sub(t)}</button>`).join('');
+  box.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); choose(c, +b.dataset.k); }));
+  setTimeout(() => { const f = box.querySelector('.choice'); if (f) f.focus(); }, 30);
+}
+function choose(c, k) {
+  const [t, o] = c.c[k];
+  logLine('▸ 선택', sub(t));
+  $('choices').hidden = true;
+  if (o.flag) st.flags[o.flag] = true;
+  if (o.gift) giveGift(...o.gift);
+  addAff(o.aff || 0);
+  st.q = (o.then || []).slice();
+  st.cur = null;
+  step();
+}
+function advance() {
+  if (!st || !$('panel').hidden || !$('title').hidden || !$('ending').hidden) return;
+  if (st.cur && st.cur.c) return;
+  if (typing) { finishType(); return; }
+  if (!$('card').hidden) { $('card').hidden = true; }
+  step();
+}
+$('box').addEventListener('click', advance);
+$('stageEl').addEventListener('click', advance);
+document.addEventListener('keydown', (e) => {
+  if (!$('panel').hidden) { if (e.key === 'Escape') closePanel(); return; }
+  if (!st || !$('title').hidden || !$('ending').hidden) return;
+  if (st.cur && st.cur.c && /^[1-9]$/.test(e.key)) { const k = +e.key - 1; if (st.cur.c[k]) choose(st.cur, k); return; }
+  if ((e.key === ' ' || e.key === 'Enter') && !(e.target.closest && e.target.closest('.choice'))) { e.preventDefault(); advance(); }
+});
+
+/* ---------- 엔딩 ---------- */
+function showEnding(k) {
+  const E = ENDS[k];
+  if (k === 1) st.flags.lovers = true;
+  st.endLines = { k, idx: 0 }; st.cur = null;
+  st.bg = E.bg; st.spr = null; st.cg = E.cg; drawStage(); drawTop();
+  st.q = E.lines.slice().concat([{ endScreen: k }]);
+  stepEnd();
+}
+function stepEnd() {
+  const c = st.q.shift();
+  if (!c) return;
+  if (c.endScreen) { finalScreen(c.endScreen); return; }
+  st.cur = c; show(c); save();
+}
+const _step = step;
+step = function () { if (st && st.endLines) { stepEnd(); return; } _step(); };
+function finalScreen(k) {
+  addEnd(k);
+  const E = ENDS[k], got = endsGot();
+  $('endInner').innerHTML = `
+    <div class="ph" style="position:relative"><b>IMG ${E.cg}</b><span>(${IMG[E.cg].d})</span><small>엔딩 CG</small></div>
+    <p class="lede" style="font-family:var(--mono);font-size:12px;color:var(--tangerine)">ENDING ${k} / 4</p>
+    <h1 class="logo">${E.title}</h1>
+    <p class="lede">호감도 ${st.aff} · 받은 선물 ${st.gifts.filter((g) => g.dir === '받음').length}개 · 찾은 엔딩 ${got.length} / 4</p>
+    <button class="big" id="again">처음부터 다시</button>
+    <button class="big alt" id="toTitle">타이틀로</button>`;
+  $('ending').hidden = false;
+  try { localStorage.removeItem('haewolVN'); } catch (e) {}
+  $('again').onclick = () => { $('ending').hidden = true; newGame(st.name, st.det); };
+  $('toTitle').onclick = () => { $('ending').hidden = true; showTitle(); };
+}
+
+/* ---------- 패널 ---------- */
+function openPanel(title, html) { $('pTitle').textContent = title; $('pBody').innerHTML = html; $('panel').hidden = false; $('pClose').focus(); }
+function closePanel() { $('panel').hidden = true; }
+$('pClose').addEventListener('click', closePanel);
+$('panel').addEventListener('click', (e) => { if (e.target === $('panel')) closePanel(); });
+$('btnLog').addEventListener('click', () => openPanel('대화 기록', st.log.slice(-80).map(([w, t]) => `<p>${w ? `<b>${w}</b>` : ''}${t}</p>`).join('') || '<p>아직 기록이 없어요.</p>'));
+$('btnGift').addEventListener('click', () => {
+  const g = st ? st.gifts : [];
+  openPanel('선물함', g.length ? `<div class="gifts">${g.map((x) => `<div><small>IMG ${x.n} · ${x.dir}</small>${x.name}</div>`).join('')}</div>` : '<p>아직 주고받은 선물이 없어요.</p>');
+});
+$('btnMenu').addEventListener('click', () => {
+  openPanel('메뉴', `<div style="display:flex;flex-direction:column;gap:8px">
+    <button class="big alt" style="color:var(--ink);border-color:#cfd8d6" id="mLog">대화 기록</button>
+    <button class="big alt" style="color:var(--ink);border-color:#cfd8d6" id="mImg">그림 목록 보기 (61장)</button>
+    <button class="big alt" style="color:var(--ink);border-color:#cfd8d6" id="mTitle">타이틀로 (자동 저장됨)</button></div>`);
+  $('mLog').onclick = () => $('btnLog').click();
+  $('mImg').onclick = () => openPanel('그림 목록', `<p style="color:var(--ink2)">IMG 번호마다 들어갈 그림이에요. 「나옴」은 이번 진행에서 이미 지나간 자리예요.</p>
+    <table class="imglist">${Object.entries(IMG).map(([n, v]) => `<tr class="${st && st.seen[n] ? 'seen' : ''}"><td>IMG ${String(n).padStart(2, '0')}</td><td>${v.d}</td><td style="color:var(--ink2);font-size:12px">${KIND(+n)}</td></tr>`).join('')}</table>`);
+  $('mTitle').onclick = () => { closePanel(); save(); showTitle(); };
+});
+
+/* ---------- 시작 ---------- */
+function newGame(name, det) {
+  st = fresh(name, det); $('title').hidden = true;
+  $('card').hidden = true; drawStage(); drawTop(); step();
+}
+function resume(s) {
+  st = s; $('title').hidden = true; drawStage(); drawTop();
+  if (st.cur && st.cur.ch) showCard(st.cur);
+  else if (st.cur) show(st.cur);
+  else step();
+}
+function showTitle() {
+  $('title').hidden = false;
+  const t = $('titleArt'); t.innerHTML = `<b>IMG 01</b><span>(${IMG[1].d})</span><small>타이틀 화면</small>`;
+  const sv = loadSave();
+  $('btnCont').hidden = !sv;
+  if (sv) $('btnCont').textContent = `이어하기 · ${sv.ch ? sv.ch.ch + ' ' + sv.ch.title : '프롤로그'}`;
+  const got = endsGot();
+  $('endList').innerHTML = [1, 2, 3, 4].map((k) => `<span class="${got.includes(k) ? 'got' : ''}">${got.includes(k) ? ENDS[k].title : '엔딩 ' + k + ' · ???'}</span>`).join('');
+  if (sv) { $('nameIn').value = sv.name; $('detIn').value = sv.det; }
+}
+$('btnNew').addEventListener('click', () => newGame($('nameIn').value.trim() || '해월', $('detIn').value.trim()));
+$('btnCont').addEventListener('click', () => { const sv = loadSave(); if (sv) resume(sv); });
+showTitle();
+</script>
