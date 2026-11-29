@@ -341,6 +341,50 @@
     cloud: { label: '구름', pal: { w: '#ffffff', b: '#d6ecff' }, line: '#6a8fb3', rows: [
       '...www.....', '..wwwww.ww.', '.wwwwwwwwww', 'wwwwwwwwwww', 'wwwwwwwwwww', '.bbbbbbbbb.'] },
   };
+  const ITEMS = {
+    // 식물 · 꽃
+    cactus: { group: 'plant', label: '선인장', pal: { g: '#5cc16b', l: '#9be3a4', f: '#ff8fb1', o: '#e8956b' }, line: '#2f5a35', rows: [
+      '.....ff.....', '....gggg....', '.g..glgg..g.', 'gg..glgg..gg', 'gg..glgg..gg', 'ggg.glgggggg', '.gggglgggg..', '....glgg....', '....gggg....', '..oooooooo..', '...oooooo...', '...oooooo...', '....oooo....'] },
+    sprout: { group: 'plant', label: '새싹 화분', pal: { l: '#9be3a4', g: '#4fae5d', o: '#e8956b' }, line: '#2f5a35', rows: [
+      '.ll....ll.', 'llll..llll', 'lggl..lggl', '.lggllggl.', '...gllg...', '....gg....', '....gg....', '.oooooooo.', '..oooooo..', '..oooooo..', '...oooo...'] },
+    tulip: { group: 'plant', label: '튤립', pal: { r: '#ff6f9c', w: '#ffc2d6', g: '#4fae5d' }, line: '#6b2a40', rows: [
+      '..r.r.r..', '..rrrrr..', '.rrwrrrr.', '.rrrrrrr.', '..rrrrr..', '....g....', '.gg.g....', '..ggg.gg.', '....ggg..', '....g....'] },
+    sunflower: { group: 'plant', label: '해바라기', pal: { y: '#ffd23f', b: '#9a5a2a', k: '#5a3416', g: '#4fae5d' }, line: '#6b4a10', rows: [
+      '...y.y.y...', '..yyyyyyy..', '.yyybbbyyy.', 'yyybbbbbyyy', '.yybbkbbyy.', 'yyybbbbbyyy', '.yyybbbyyy.', '..yyyyyyy..', '...y.y.y...', '.....g.....', '..gg.g.....', '...ggg.gg..', '.....ggg...', '.....g.....'] },
+    daisy: { group: 'plant', label: '데이지', pal: { w: '#ffffff', y: '#ffd23f' }, line: '#8a8a6a', rows: [
+      '...www...', '..wwwww..', '.w.www.w.', 'wwwyyywww', 'wwwyyywww', 'wwwyyywww', '.w.www.w.', '..wwwww..', '...www...'] },
+    blossom: { group: 'plant', label: '벚꽃', pal: { w: '#ffc2d6', y: '#ff6f9c' }, line: '#b5577a', rows: [
+      '...www...', '..wwwww..', '.w.www.w.', 'wwwyyywww', 'wwwyyywww', 'wwwyyywww', '.w.www.w.', '..wwwww..', '...www...'] },
+    clover: { group: 'plant', label: '네잎클로버', pal: { g: '#5cc16b', l: '#9be3a4' }, line: '#2f5a35', rows: [
+      '.gg...gg.', 'glgg.gglg', 'gggg.gggg', '.ggg.ggg.', '....g....', '.ggg.ggg.', 'gggg.gggg', 'glgg.gglg', '.gg...gg.', '...g.....', '..g......'] },
+    mushroom: { group: 'plant', label: '버섯', pal: { r: '#ff6b6b', w: '#ffffff', s: '#fff1dc', k: '#3a2a26' }, line: '#6b2a2a', rows: [
+      '...rrrrr...', '.rrwwrrrrr.', 'rrrwwrrwwrr', 'rrrrrrrwwrr', 'rrwwrrrrrrr', '.rrrrrrrrr.', '...sssss...', '...sksks...', '...sssss...', '....sss....'] },
+    // 소품 · 간식
+    headset: { group: 'item', label: '헤드셋', pal: { p: '#ff8fb1', w: '#ffd0de', d: '#5b4a6a' }, line: '#4a2a3a', rows: [
+      '....pppppp....', '..ppwwwwwwpp..', '.pw........wp.', '.p..........p.', 'pp..........pp', 'ppd........dpp', 'ppd........dpp', 'ppd........dpp', 'pp..........pp'] },
+    controller: { group: 'item', label: '게임기', pal: { g: '#c9c3e6', k: '#5b5470', r: '#ff6b6b', b: '#5bb8ff' }, line: '#3d3655', rows: [
+      '..gggg..gggg..', '.gggggggggggg.', 'ggkggggggggrgg', 'gkkkggggggbgrg', 'ggkggggggggbgg', 'gggggggggggggg', 'ggggg....ggggg', '.ggg......ggg.'] },
+    camera: { group: 'item', label: '카메라', pal: { k: '#5b5b70', g: '#ffd0de', w: '#ffffff', b: '#7fb8ff', r: '#ff6b6b' }, line: '#33334a', rows: [
+      '..kkk.....r.', 'kkkkkkkkkkkk', 'kggggwwwgggk', 'kgggwbbbwggk', 'kgggwbwbwggk', 'kgggwbbbwggk', 'kggggwwwgggk', 'kkkkkkkkkkkk'] },
+    music: { group: 'item', label: '음표', pal: { v: '#9b7bff' }, line: '#3d2a80', rows: [
+      '.....vv...', '.....vvv..', '.....vvvv.', '.....vv.vv', '.....vv..v', '.....vv...', '..vvvvv...', '.vvvvvv...', '.vvvvv....', '..vvv.....'] },
+    gift: { group: 'item', label: '선물 상자', pal: { r: '#ff6f9c', p: '#ffd0de' }, line: '#7a2140', rows: [
+      '..rr..rr..', '.r..rr..r.', '..rrrrrr..', 'pppprrpppp', 'pppprrpppp', 'rrrrrrrrrr', '.ppprrppp.', '.ppprrppp.', '.ppprrppp.', '.ppprrppp.'] },
+    crown: { group: 'item', label: '왕관', pal: { y: '#ffd23f', r: '#ff6b6b', b: '#5bb8ff' }, line: '#8a5a00', rows: [
+      'y....y....y', 'yy..yyy..yy', 'yyy.yyy.yyy', 'yyyyyyyyyyy', 'yryyybyyyry', 'yyyyyyyyyyy'] },
+    balloon: { group: 'item', label: '풍선', pal: { p: '#ff8fb1', w: '#ffffff', g: '#8a8a9a' }, line: '#7a2140', rows: [
+      '..pppp..', '.pppppp.', 'ppwppppp', 'ppwppppp', 'pppppppp', '.pppppp.', '..pppp..', '...pp...', '...g....', '....g...', '...g....'] },
+    rainbow: { group: 'item', label: '무지개', pal: { r: '#ff6b6b', o: '#ffb84d', y: '#ffe14d', g: '#6cdb7a', w: '#ffffff' }, line: '#6b5a7a', rows: [
+      '....rrrrrr....', '..rroooooorr..', '.roooyyyyooor.', '.rooyyggyyoor.', 'roygg....ggyor', 'roy........yor', 'ww..........ww', 'www........www'] },
+    coffee: { group: 'item', label: '커피', pal: { w: '#ffffff', b: '#9a5a2a', p: '#ff8fb1', s: '#c9c3d6' }, line: '#5a3a2a', rows: [
+      '.wwwwwwww...', '.wbbbbbbwww.', '.wbbbbbbw..w', '.wwwwwwww..w', '.wwppwwwwww.', '.wwwwwwww...', '..wwwwww....', 'ssssssssss..'] },
+    strawberry: { group: 'item', label: '딸기', pal: { r: '#ff5b6b', g: '#4fae5d', y: '#ffe9a8' }, line: '#7a2130', rows: [
+      '...g.g...', '..ggggg..', '.rrrgrrr.', 'rryrrryrr', 'rrrrrrrrr', '.ryrrryr.', '.rrrrrrr.', '..rryrr..', '...rrr...', '....r....'] },
+    icecream: { group: 'item', label: '아이스크림', pal: { p: '#ff9dbb', w: '#ffd8e4', o: '#e8a55c', b: '#c47a33' }, line: '#7a3a2a', rows: [
+      '...pppp...', '..pppwpp..', '.ppppppwp.', '.pppppppp.', '.pppppppp.', '..oooooo..', '..obobob..', '..oooooo..', '...oooo...', '...obob...', '....oo....'] },
+    donut: { group: 'item', label: '도넛', pal: { p: '#ff8fb1', o: '#e8a55c', y: '#ffe14d', b: '#5bb8ff', c: '#6cdb7a' }, line: '#7a3a2a', rows: [
+      '...pppp...', '.pppypppp.', 'ppbp..pcpp', 'ppp....ppp', 'pcpp..pppp', '.ooppppyo.', '..oooooo..'] },
+  };
   function fromRows(d) {
     const W = Math.max(...d.rows.map((r) => r.length)), H = d.rows.length;
     return make(W + 2, H + 2, (P) => {
@@ -353,23 +397,22 @@
   const add = (key, label, group, build) => LIST.push({ key, label, group, build });
   for (const k in CAT_FACES) add('catface_' + k, CAT_FACES[k].label, 'cat', () => catFace(CAT_FACES[k]));
   for (const k in CAT_COLORS) {
-    add('catsit_' + k, CAT_COLORS[k].label + ' (앉은 모습)', 'catbody', () => catBody(CAT_COLORS[k], 0, true));
-    add('catwalk_' + k, CAT_COLORS[k].label + ' (걷는 모습)', 'catbody', () => catBody(CAT_COLORS[k], 0, false));
+    add('catwalk_' + k, CAT_COLORS[k].label, 'catbody', () => catBody(CAT_COLORS[k], 0, false));
   }
   for (const k in DOGS) add('dog_' + k, DOGS[k].label, 'dog', () => dogFace(DOGS[k]));
   for (const k in OTHERS) add('animal_' + k, OTHERS[k].label, 'animal', () => make(OTHERS[k].w, OTHERS[k].h, OTHERS[k].draw));
   for (const k in BODIES) {
     const g = BODIES[k].dog && !['bear', 'panda'].includes(k) ? 'dogbody' : 'animalbody';
-    add('body_' + k + '_sit', BODIES[k].label + ' (앉은 모습)', g, () => animalBody(BODIES[k], 0, true));
-    add('body_' + k + '_walk', BODIES[k].label + ' (걷는 모습)', g, () => animalBody(BODIES[k], 0, false));
+    add('body_' + k + '_walk', BODIES[k].label, g, () => animalBody(BODIES[k], 0, false));
   }
   for (const k in PAWS) add('paw_' + k, PAWS[k].label, 'paw', () => paw(PAWS[k]));
   add('paw_print', '발자국', 'paw', () => pawPrint('#8a5a3a', false));
   add('paw_prints', '발자국 두 개', 'paw', () => pawPrint('#8a5a3a', true));
   add('paw_print_pink', '발자국 (분홍)', 'paw', () => pawPrint('#ff8fb1', false));
   add('paw_print_black', '발자국 (까망)', 'paw', () => pawPrint('#2b2830', true));
+  for (const k in ITEMS) add('item_' + k, ITEMS[k].label, ITEMS[k].group, () => fromRows(ITEMS[k]));
   for (const k in ROWS) add('icon_' + k, ROWS[k].label, 'icon', () => fromRows(ROWS[k]));
-  const GROUPS = [['cat', '고양이 얼굴'], ['dog', '강아지 얼굴'], ['animal', '다른 동물 얼굴'], ['catbody', '고양이 (몸 전체)'], ['dogbody', '강아지 (몸 전체)'], ['animalbody', '다른 동물 (몸 전체)'], ['paw', '발바닥 · 발자국'], ['icon', '하트 · 별 · 우주']];
+  const GROUPS = [['cat', '고양이 얼굴'], ['dog', '강아지 얼굴'], ['animal', '다른 동물 얼굴'], ['catbody', '고양이 (몸 전체)'], ['dogbody', '강아지 (몸 전체)'], ['animalbody', '다른 동물 (몸 전체)'], ['paw', '발바닥 · 발자국'], ['plant', '식물 · 꽃'], ['item', '소품 · 간식'], ['icon', '하트 · 별 · 우주']];
 
   const cache = new Map();
   function get(key) {
