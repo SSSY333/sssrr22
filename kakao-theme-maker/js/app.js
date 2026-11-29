@@ -136,6 +136,7 @@
   function renderPanel() {
     const p = $('#panel'); const top = p.scrollTop;
     p.innerHTML = '';
+    widenForFace(App.tab === 'face');
     const f = { info: panelInfo, palette: panelPalette, colors: panelColors, images: panelImages, face: panelFace, bubbles: panelBubbles, export: panelExport }[App.tab];
     p.append(f());
     p.scrollTop = top;
@@ -796,8 +797,62 @@
       w.style.zoom = z;
     };
     window.addEventListener('resize', fit); fit();
+    App.fit = fit;
+    setupSplit();
     window.addEventListener('beforeunload', () => { KTM.store.set('project', App.st); });
   }
+  /* ---------- 작업 칸 너비 ---------- */
+  const DEFAULT_W = 560, MIN_W = 360;
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 저장 못 해도 괜찮음 */ } };
+  function maxW() { return Math.max(MIN_W, window.innerWidth - 400); }
+  function setSideW(w, save) {
+    w = Math.round(Math.max(MIN_W, Math.min(maxW(), w)));
+    App.sideW = w;
+    $('.layout').style.setProperty('--side-w', w + 'px');
+    $('#split').setAttribute('aria-valuenow', w);
+    if (save) lsSet('ktm-side-w', String(w));
+    if (App.fit) App.fit();
+  }
+  function setPreview(show) {
+    $('.layout').classList.toggle('nopv', !show);
+    $('#btnPvShow').hidden = show;
+    lsSet('ktm-pv', show ? '1' : '0');
+    if (show && App.fit) setTimeout(App.fit, 0);
+  }
+  function setupSplit() {
+    const sp = $('#split');
+    setSideW(parseInt(lsGet('ktm-side-w'), 10) || DEFAULT_W, false);
+    if (lsGet('ktm-pv') === '0') setPreview(false);
+    let startX = 0, startW = 0;
+    sp.addEventListener('pointerdown', (e) => {
+      startX = e.clientX; startW = App.sideW; sp.setPointerCapture(e.pointerId);
+      sp.classList.add('drag'); document.body.classList.add('resizing'); App.userSized = true;
+    });
+    sp.addEventListener('pointermove', (e) => { if (sp.classList.contains('drag')) setSideW(startW + (e.clientX - startX), false); });
+    const end = () => { if (!sp.classList.contains('drag')) return; sp.classList.remove('drag'); document.body.classList.remove('resizing'); lsSet('ktm-side-w', String(App.sideW)); };
+    sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
+    sp.addEventListener('dblclick', () => { App.userSized = true; setSideW(DEFAULT_W, true); });
+    sp.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowLeft' ? -40 : e.key === 'ArrowRight' ? 40 : 0;
+      if (d) { e.preventDefault(); App.userSized = true; setSideW(App.sideW + d, true); }
+    });
+    $('#btnPvHide').addEventListener('click', () => setPreview(false));
+    $('#btnPvShow').addEventListener('click', () => setPreview(true));
+    window.addEventListener('resize', () => setSideW(App.sideW, false));
+  }
+  /* 얼굴 아이콘 탭에서는 아이콘과 설정을 나란히 볼 수 있게 잠시 넓힘 (떠나면 원래대로) */
+  function widenForFace(on) {
+    if (window.innerWidth <= 980 || !App.sideW) return;
+    if (on) {
+      const want = Math.min(maxW(), 800);
+      if (App.sideW < want) { App.faceRestore = App.sideW; App.userSized = false; setSideW(want, false); }
+    } else if (App.faceRestore) {
+      if (!App.userSized) setSideW(App.faceRestore, false);
+      App.faceRestore = 0;
+    }
+  }
+
   function describeKey(key) {
     const [t, id] = key.split(':');
     if (t === 'c') { const r = S.COLORS.find((c) => c.id === id); return r ? '색상 · ' + r.label : ''; }
