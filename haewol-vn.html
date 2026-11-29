@@ -51,7 +51,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--tangerine);
 /* 무대 */
 .stageWrap { flex: none; margin-top: auto; display: flex; justify-content: center; }
 @media (max-width: 700px) { .stageWrap { margin-top: 6px; } }
-.stage { position: relative; width: min(100%, calc((100dvh - 260px) * 16 / 9)); aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: 16px; background: var(--sea-soft);
+.stage { position: relative; width: min(100%, calc((100dvh - 260px) * 16 / 9)); aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: 16px; background: #1c2229;
   box-shadow: 0 10px 30px rgba(74,106,147,.18), 0 0 0 4px rgba(255,255,255,.8); }
 .ph { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px;
   background: repeating-linear-gradient(135deg, var(--sea-soft) 0 16px, #dcedf2 16px 17px); color: #4d7d8c; }
@@ -179,7 +179,7 @@ button.mcard:hover .ph { border-color: var(--tangerine); }
   </div>
   <div class="stageWrap">
     <div class="stage" id="stageEl">
-      <div class="ph" id="bg"></div>
+      <div class="ph" id="bg" hidden></div>
       <div class="ph" id="spr" hidden></div>
       <div class="ph" id="cg" hidden></div>
       <div id="card" hidden></div>
@@ -586,7 +586,7 @@ const detName = () => st.det || '형사님';
 function slot(el, n) {
   const cur = el.dataset.n || '';
   if (n == null) {
-    if (!cur) return;
+    if (!cur) { el.hidden = true; el.innerHTML = ''; return; }
     el.dataset.n = '';
     el.classList.add('off');
     clearTimeout(el._t);
@@ -673,7 +673,7 @@ function typeText(t) {
   clearInterval(typing); const el = textEl(); el.textContent = ''; let k = 0;
   $('nextMark').hidden = true;
   const intro = document.body.classList.contains('intro'), narr = $('text').classList.contains('narr');
-  const ms = intro ? 85 : narr ? 50 : 40;
+  const ms = intro ? 60 : narr ? 38 : 30;
   typing = setInterval(() => { k += 1; el.textContent = t.slice(0, k); if (k >= t.length) finishType(t); }, ms);
   el.dataset.full = t;
 }
