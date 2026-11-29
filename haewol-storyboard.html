@@ -83,7 +83,7 @@ header p { margin: 8px 0 0; color: var(--ink2); max-width: 62ch; }
 /* 엔딩 */
 .endings h2, .side h2 { font-family: var(--display); font-weight: 400; font-size: 26px; margin: 0 0 4px; }
 .endings > p, .side p.sub { margin: 0 0 14px; color: var(--ink2); }
-.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 @media (max-width: 1100px) { .flow { grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); } }
 .end { background: var(--sheet); border: 1px solid var(--line); display: flex; flex-direction: column; }
 .end.hidden-end { border: 1.5px dashed var(--tangerine); }
@@ -108,7 +108,7 @@ a:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
   <header>
     <div>
       <h1>해월도 다이어리 <span>스토리보드</span></h1>
-      <p>연애 시뮬레이션 버전 전체 흐름. 섬에 온 한 달(28일), 6개 장, 29컷, 엔딩 4개, 히든 사진 1장. 매일 아침 집 앞에 놓이는 귤 한 봉지가 처음부터 끝까지 이어지는 수수께끼예요.</p>
+      <p>연애 시뮬레이션 버전 전체 흐름. 섬에 온 한 달(28일), 6개 장, 29컷, 엔딩 5개, 히든 사진 1장. 매일 아침 집 앞에 놓이는 귤 한 봉지가 처음부터 끝까지 이어지는 수수께끼예요.</p>
     </div>
     <div class="legend">
       <span><b style="color:var(--heart)">♥ +n</b> 호감도</span>
@@ -242,10 +242,11 @@ const CUTS = {
 };
 
 const ENDS = [
-  { bg: 'house', t: 'day', who: [['det', .6]], props: ['bag'], title: '해월도의 연인', cond: '고백 수락', desc: '다음 날 아침, 귤 봉지 대신 목소리만 "자기야, 일어났어?" (상반신 없음) 귤 봉지를 든 형사님(CG 36)이 두 팔을 벌려요(CG 62). "이제 문 앞에 두고 안 가도 되네. 방에서 같이 먹자."' },
-  { bg: 'road', t: 'day', who: [['me', .5]], props: ['bag'], title: '다음 여름에', cond: '고백 보류', desc: '육지로 돌아온 한 달 뒤, 귤 택배(CG 57)와 삐뚤빼뚤한 손편지. "안 오면 출동한다."' },
-  { bg: 'pier', t: 'dusk', who: [['me', .38], ['det', .6]], props: ['boat'], title: '좋은 이웃', cond: '점수 20~30 · 고백 없음', desc: '"연락해. 안 하면 실종 신고 한다." 시끄럽고 좋은 친구가 생겨요.' },
-  { bg: 'pier', t: 'dusk', who: [['det', .3]], props: ['boat'], title: '스쳐 간 바람', cond: '점수 19 이하 · 또는 고백 거절', desc: '떠나는 배를 향해 두 팔을 크게 흔들며 "또 와라! 귤 남겨 놓는다!"' },
+  { bg: 'house', t: 'day', who: [['det', .6]], props: ['bag'], title: 'END 01 · 해월도의 연인', cond: '고백 수락', desc: '다음 날 아침, 목소리만 "자기야, 일어났어?" 귤 봉지를 든 형사님(CG 36)이 두 팔을 벌려요(CG 62). "이제 문 앞에 두고 안 가도 되네. 방에서 같이 먹자."' },
+  { bg: 'road', t: 'day', who: [['me', .5]], props: ['bag'], title: 'END 02 · 다음 여름에', cond: '고백 보류', desc: '육지로 돌아온 한 달 뒤, 귤 택배(CG 57)와 삐뚤빼뚤한 손편지. "안 오면 출동한다."' },
+  { bg: 'pier', t: 'dusk', who: [['det', .3]], props: ['boat'], title: 'END 04 · 스쳐 간 바람', cond: '고백 거절', desc: '떠나는 배를 향해 끝까지 웃는 얼굴로 두 팔을 흔들며 "또 와라! 귤 남겨 놓는다!"' },
+  { bg: 'pier', t: 'dusk', who: [['me', .38], ['det', .6]], props: ['boat'], title: 'END 05 · 좋은 이웃', cond: '중간 호감도 · 점수 20~30', desc: '"연락해. 안 하면 실종 신고 한다." 시끄럽고 좋은 친구가 생겨요.' },
+  { bg: 'pier', t: 'dusk', who: [['det', .3]], props: ['boat'], title: 'END 06 · 스쳐 간 바람', cond: '낮은 호감도 · 점수 19 이하', desc: '부두 끝에서 손을 한 번 크게 흔드는 형사님. 한 달짜리 여름이 그렇게 지나가요.' },
 ];
 const GIFTS = [
   ['1-3', '받음', '우산 (빌림)', '첫 빚. 돌려줄 핑계가 생겨요.'],
@@ -309,7 +310,7 @@ const IMGS = [
   ['67', '고백을 받아 주자 볼 빨개진 채 웃는 형사님 ✓', '5-6 수락 (확신에 찬 고백)'],
   ['62', '두 팔을 벌리고 웃는 형사님 ✓', '엔딩 1'],
   ['57', '귤 택배 상자와 손편지 ✓', '엔딩 2'],
-  ['66', '히든 · 해월도의 결혼식 ✓', '모든 기억 + 엔딩 4개'],
+  ['66', '히든 · 해월도의 결혼식 ✓', '모든 기억 + 엔딩 5개'],
   ['59', '상반신 · 편한 복장 · 볼 빨개진 웃음 ✓', '3장 · 네컷'],
   ['아이템 아이콘 · 투명 배경 · 정사각형'],
   ['37', '귤 한 봉지 ✓', '선물'], ['38', '캔커피 ✓', '선물'], ['39', '우산 ✓', '선물'], ['40', '나무 고양이 열쇠고리 ✓', '선물'],
