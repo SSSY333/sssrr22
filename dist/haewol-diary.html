@@ -470,7 +470,7 @@ const SCRIPT = [
   D('문 열었는데 네가 멀쩡히 서 있어서, 그제야 숨이 쉬어지더라. 무전도 안 치고 뛰어왔어. 형사가 이러면 안 되는데.', 23),
   N('라이터가 탁 켜졌다. 다시 밝아진 촛불 너머로, 생각보다 훨씬 가까운 얼굴이 있었다.'),
   { c: [
-    ['…왜 저한테만 그렇게 와요?', { aff: 6, then: [D('그걸 몰라서 물어?', 23), N('그는 대답 대신 씩 웃으며 촛불을 내 쪽으로 밀어 주었다. 그런데 귀 끝이 빨갰다.')] }],
+    ['…형사님은 왜 저한테 이렇게 잘해 줘요?', { aff: 6, then: [D('잘해 주긴. 나 원래 오지랖 넓잖아. 섬 사람들한테 다 이래.', 23), N('그렇게 말하면서도 그는 촛불을 내 쪽으로 슬쩍 밀어 주었다. 귀 끝이 빨갰다.'), D('…아니다. 다 이러진 않지. 너니까 그래.', 23)] }],
     ['말없이 담요 한쪽을 그에게 내민다.', { aff: 8, then: [N('그는 잠깐 나를 보더니, 순순히 담요 안으로 들어와 앉았다.'), N('넓은 어깨가 닿았다. 빗소리보다 그 사람 심장 소리가 더 크게 들리는 것 같았다.'), D('…이러면 내가 곤란한데. 태풍보다 이게 더 위험해.', 59)] }],
     ['형사님, 지금 얼굴 엄청 가까운 거 알아요?', { aff: 3, then: [D('알아. 일부러야.', 23), N('그가 한 박자 늦게 물러났다. 늘 능청스럽던 사람의 귀가 빨갛게 달아올라 있었다.'), D('…아 씨, 촛불 탓이야. 촛불이 빨개서 그래.', 59)] }],
     ['괜찮으니까 조금만 떨어져 앉아 주세요.', { aff: -2, then: [D('어, 어. 그래. 미안.', 22), N('그는 의자를 끌고 한 걸음 물러났다. 촛불만 조용히 흔들렸다.')] }],
@@ -536,7 +536,7 @@ const SCRIPT = [
   M('…설마.'),
   S('순덕 할머니', '형사 양반이여. 반년 전에 그 사람 처음 왔을 때, 서울서 사고 치고 쫓겨 온 형사라고 다들 피했거든. 근데 네 할미만 밥을 차려 줬어.'),
   S('순덕 할머니', '네 할미 가고 나서 그러더라. 할머니 손주 오면, 밥은 못 해 줘도 귤은 자기가 챙기겠다고.'),
-  M('근데 왜 몰래요? 그 성격에.'),
+  M('근데 왜 몰래 놓고 갔대요? 그 성격에.'),
   S('순덕 할머니', '그러게 말이여. 대놓고 주면 네가 부담 가질까 봐 그랬다는디, 그 넉살에 그런 건 또 섬세혀.'),
   N('매일 아침 놓여 있던 귤 봉지가, 전부 그 사람이었다.'),
 
@@ -708,7 +708,7 @@ function slot(el, n, instant) {
   el.classList.toggle('has', !!im.file);
   if (!im.file) {
     el.innerHTML = `<b>IMG ${String(n).padStart(2, '0')}</b><span>(${im.d})</span><small>${KIND(n)}</small>`;
-    requestAnimationFrame(() => el.classList.remove('off'));
+    requestAnimationFrame(() => { if (el.dataset.n === String(n)) el.classList.remove('off'); });
     return;
   }
   el.querySelectorAll(':scope > :not(img)').forEach((x) => x.remove());
@@ -722,7 +722,7 @@ function slot(el, n, instant) {
       img.classList.add('in', 'now');
       el.appendChild(img); olds.forEach((x) => x.remove());
       if (instant) el.classList.remove('off');
-      else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('off')));
+      else requestAnimationFrame(() => requestAnimationFrame(() => { if (el.dataset.n === String(n)) el.classList.remove('off'); }));
       return;
     }
     // 그림끼리 바뀔 때: 새 그림을 위에 올려 서서히, 끝나면 이전 그림 즉시 제거
@@ -731,6 +731,7 @@ function slot(el, n, instant) {
     if (olds[0]) { olds[0].classList.add('in', 'now'); }
     el.appendChild(img);
     requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (el.dataset.n !== String(n)) { img.remove(); return; }
       img.classList.add('in'); el.classList.remove('off');
       const done = () => { img.removeEventListener('transitionend', done); olds.forEach((x) => x.remove()); };
       img.addEventListener('transitionend', done);
@@ -744,8 +745,10 @@ function drawStage() {
   document.body.classList.toggle('intro', black); $('intro').hidden = !black;
   if (!black) $('intro').textContent = '';
   const cgUp = !!$('cg').dataset.n; // CG가 화면을 덮고 있으면 그 아래 배경은 효과 없이 바꿈
+  const sceneChange0 = String(st.bg) !== ($('bg').dataset.n || '') && !black;
   slot($('bg'), black ? null : st.bg, cgUp);
-  slot($('spr'), st.cg ? null : st.spr, cgUp && !!st.cg);
+  const sceneChange = sceneChange0;
+  slot($('spr'), st.cg ? null : st.spr, (cgUp && !!st.cg) || (sceneChange && !st.spr));
   slot($('cg'), st.cg);
 }
 const textEl = () => (document.body.classList.contains('intro') ? $('intro') : $('text'));
