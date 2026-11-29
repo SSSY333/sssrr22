@@ -49,8 +49,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--tangerine);
 @media (max-width: 560px) { .meter { width: 44px; } .tbtn.hide-s { display: none; } .rel { padding: 4px 8px; } }
 
 /* 무대 */
-.stageWrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; max-height: 100%; overflow: hidden; border-radius: 16px; background: var(--sea-soft);
+.stageWrap { flex: none; margin-top: auto; display: flex; justify-content: center; }
+@media (max-width: 700px) { .stageWrap { margin-top: 6px; } }
+.stage { position: relative; width: min(100%, calc((100dvh - 260px) * 16 / 9)); aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: 16px; background: var(--sea-soft);
   box-shadow: 0 10px 30px rgba(74,106,147,.18), 0 0 0 4px rgba(255,255,255,.8); }
 .ph { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px;
   background: repeating-linear-gradient(135deg, var(--sea-soft) 0 16px, #dcedf2 16px 17px); color: #4d7d8c; }
@@ -83,12 +84,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--tangerine);
 #card p { margin: 0; color: var(--ink2); font-size: 13px; }
 
 /* 대화창 */
-.box { position: relative; background: var(--paper); color: var(--ink); border-radius: 18px; padding: 18px 20px 20px; min-height: 134px; cursor: pointer; flex: none;
+.box { position: relative; background: var(--paper); color: var(--ink); border-radius: 18px; padding: 18px 20px 20px; min-height: 134px; cursor: pointer; flex: none; margin-bottom: auto;
   box-shadow: 0 8px 24px rgba(74,106,147,.14); border: 1.5px solid #fff; }
 .who { position: absolute; top: -13px; left: 18px; background: var(--ink2); color: #fff; font-size: 13px; padding: 3px 14px; border-radius: 99px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
 .who.det { background: var(--navy); }
 .who.me { background: var(--heart); }
 .who:empty { display: none; }
+.box.choosing { min-height: 0; padding: 12px; cursor: default; }
+.box.choosing .text { display: none; }
 .text { font-family: var(--story); font-size: 18px; line-height: 1.8; margin: 4px 0 0; word-break: keep-all; min-height: 3.5em; }
 .text.narr { color: #6f7685; }
 .next { position: absolute; right: 18px; bottom: 10px; font-size: 11px; color: var(--tangerine); animation: bob 1s ease-in-out infinite; }
@@ -631,7 +634,7 @@ function finishType(t) { clearInterval(typing); typing = null; $('text').textCon
 function logLine(who, t) { st.log.push([who, t]); if (st.log.length > 200) st.log.shift(); }
 
 function show(c) {
-  $('card').hidden = true; $('choices').hidden = true;
+  $('card').hidden = true; $('choices').hidden = true; $('box').classList.remove('choosing');
   if ('n' in c) { setLine('', '', true); typeText(sub(c.n)); logLine('', sub(c.n)); }
   else if ('m' in c) { setLine(st.name, 'me'); typeText(sub(c.m)); logLine(st.name, sub(c.m)); }
   else if ('d' in c) {
@@ -644,6 +647,7 @@ function show(c) {
 function showChoices(c) {
   clearInterval(typing); $('nextMark').hidden = true;
   setLine('', '', true); $('text').textContent = '';
+  $('box').classList.add('choosing');
   const box = $('choices'); box.hidden = false;
   box.innerHTML = c.c.map(([t], k) => `<button class="choice" data-k="${k}"><kbd>${k + 1}</kbd>${sub(t)}</button>`).join('');
   box.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); choose(c, +b.dataset.k); }));
