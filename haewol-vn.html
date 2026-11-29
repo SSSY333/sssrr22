@@ -93,7 +93,7 @@ body.intro .stage { background: #000; box-shadow: none; }
 #card p { margin: 0; color: var(--ink2); font-size: 13px; }
 
 /* 대화창 */
-.box { position: relative; background: var(--paper); color: var(--ink); border-radius: 18px; padding: 18px 20px 20px; min-height: 134px; cursor: pointer; flex: none; margin-bottom: auto;
+.box { position: relative; background: var(--paper); color: var(--ink); border-radius: 18px; padding: 18px 20px 20px; min-height: 134px; cursor: pointer; flex: none; margin-bottom: auto; margin-top: 10px;
   box-shadow: 0 8px 24px rgba(74,106,147,.14); border: 1.5px solid #fff; }
 .who { position: absolute; top: -13px; left: 18px; background: var(--ink2); color: #fff; font-size: 13px; padding: 3px 14px; border-radius: 99px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
 .who.det { background: var(--navy); }
@@ -150,6 +150,13 @@ body.intro .stage { background: #000; box-shadow: none; }
 .pbody p { margin: 0 0 10px; }
 .pbody p b { font-weight: 400; font-size: 12px; color: var(--navy); display: block; }
 .pbody .big.alt { border: 1.5px solid var(--line); box-shadow: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.howto { list-style: none; counter-reset: h; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.howto li { counter-increment: h; display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; align-items: start; }
+.howto li::before { content: counter(h); grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 99px; background: var(--tangerine); color: #fff; font-family: var(--mono); font-size: 13px; display: grid; place-items: center; }
+.howto b { font-family: var(--story); font-size: 16px; }
+.howto span { color: var(--ink2); font-size: 14px; line-height: 1.55; }
+.howpc { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #f3e9df; color: var(--ink2); font-size: 12.5px; }
 .mem { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .mcard { display: flex; flex-direction: column; gap: 6px; background: none; border: 0; padding: 0; text-align: left; color: var(--ink); font-size: 13px; }
 .mcard .ph { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 2px solid var(--tang-soft);
@@ -207,7 +214,7 @@ button.mcard:hover .ph { border-color: var(--tangerine); }
     </div>
     <button class="big" id="btnCont" hidden>이어하기</button>
     <button class="big" id="btnNew">처음부터</button>
-    <button class="big alt" id="btnMemT">형사님과의 기억</button>
+    <div class="row2"><button class="big alt" id="btnMemT">형사님과의 기억</button><button class="big alt" id="btnHow">플레이 방법</button></div>
     <div class="endList" id="endList"></div>
   </div>
 </section>
@@ -797,11 +804,24 @@ function viewMemory(i) {
 }
 $('btnMem').addEventListener('click', openMemories);
 $('btnMemT').addEventListener('click', openMemories);
+const HOWTO = [
+  ['화면 터치', '화면 아무 곳이나 누르면 다음 대사로 넘어가요. 글이 나오는 중에 누르면 한 번에 다 보여요.'],
+  ['선택지', '무엇을 고르느냐에 따라 형사님과의 사이가 달라져요.'],
+  ['엔딩 4개', '한 달 동안의 선택이 마지막 장면을 정해요.'],
+  ['형사님과의 기억', '본 장면은 모아두었다가 언제든 다시 볼 수 있어요.'],
+  ['자동 저장', '그만둬도 타이틀의 이어하기로 계속할 수 있어요.'],
+];
+function openHowto() {
+  openPanel('플레이 방법', `<ol class="howto">${HOWTO.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ol><p class="howpc">PC · Space / Enter로 넘기기, 숫자 1~3으로 선택</p>`);
+}
+$('btnHow').addEventListener('click', openHowto);
 $('btnMenu').addEventListener('click', () => {
   openPanel('메뉴', `<div style="display:flex;flex-direction:column;gap:8px">
     <button class="big alt" id="mMem">형사님과의 기억</button>
+    <button class="big alt" id="mHow">플레이 방법</button>
     <button class="big alt" id="mTitle">타이틀로 (자동 저장됨)</button></div>`);
   $('mMem').onclick = openMemories;
+  $('mHow').onclick = openHowto;
   $('mTitle').onclick = () => { closePanel(); save(); showTitle(); };
 });
 
