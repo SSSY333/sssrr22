@@ -1,0 +1,348 @@
+<title>해월도 스토리보드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 콘티 용지 — 장(章)마다 한 줄, 장면 컷이 왼쪽에서 오른쪽으로 이어지고, 맨 아래 엔딩 분기. 연필 콘티처럼 컷은 잉크 한 색, 귤(주황)·하트(산호)만 색을 씀 */
+:root {
+  --paper: #eef1f3;
+  --sheet: #fbfcfc;
+  --ink: #23303d;
+  --ink2: #5d6b78;
+  --line: #c9d1d8;
+  --tone: #dde3e8;
+  --tangerine: #e9791f;
+  --heart: #e0505f;
+  --me: #f3c6cc;
+  --det: #b9c6dc;
+  --display: 'Do Hyeon', 'Apple SD Gothic Neo', sans-serif;
+  --body: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #161b21; --sheet: #1f262e; --ink: #e6ebef; --ink2: #9aa8b4; --line: #36414c; --tone: #2b343e;
+  --tangerine: #f39a4a; --heart: #f07583; --me: #6e4950; --det: #3e4d66; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #161b21; --sheet: #1f262e; --ink: #e6ebef; --ink2: #9aa8b4; --line: #36414c; --tone: #2b343e;
+  --tangerine: #f39a4a; --heart: #f07583; --me: #6e4950; --det: #3e4d66; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.55; }
+.wrap { max-width: 1480px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+
+header { display: grid; grid-template-columns: 1fr auto; gap: 16px 32px; align-items: end; }
+header h1 { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 5vw, 52px); line-height: 1; margin: 0; text-wrap: balance; }
+header h1 span { color: var(--tangerine); }
+header p { margin: 8px 0 0; color: var(--ink2); max-width: 62ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink2); justify-content: flex-end; }
+.legend b { font-weight: 500; color: var(--ink); }
+@media (max-width: 720px) { header { grid-template-columns: 1fr; } .legend { justify-content: flex-start; } }
+
+/* 관계 진행 띠 */
+.track { display: grid; grid-template-columns: repeat(6, 1fr); border: 1.5px solid var(--ink); background: var(--sheet); }
+.track a { padding: 10px 12px; border-right: 1px solid var(--line); text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.track a:last-child { border-right: 0; }
+.track a:hover { background: var(--tone); }
+.track small { font-family: var(--mono); font-size: 11px; color: var(--ink2); letter-spacing: .04em; }
+.track b { font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.2; }
+.track span { font-size: 12px; color: var(--heart); }
+.track i { display: block; height: 4px; background: var(--heart); margin-top: 6px; }
+@media (max-width: 860px) { .track { grid-template-columns: repeat(3, 1fr); } .track a:nth-child(3) { border-right: 0; } .track a:nth-child(-n+3) { border-bottom: 1px solid var(--line); } }
+
+/* 장 */
+.chapter { display: grid; grid-template-columns: 180px 1fr; gap: 16px; border-top: 1.5px solid var(--ink); padding-top: 14px; scroll-margin-top: 12px; }
+.chead { display: flex; flex-direction: column; gap: 4px; }
+.chead small { font-family: var(--mono); font-size: 11px; color: var(--ink2); letter-spacing: .06em; }
+.chead h2 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.15; margin: 0; text-wrap: balance; }
+.chead p { margin: 4px 0 0; color: var(--ink2); font-size: 13px; }
+.chead .stage { align-self: flex-start; margin-top: 6px; font-size: 12px; padding: 2px 8px; border: 1px solid var(--heart); color: var(--heart); border-radius: 99px; }
+.cuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 14px; min-width: 0; }
+@media (min-width: 1240px) { .cuts { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 720px) { .chapter { grid-template-columns: 1fr; } }
+
+.cut { background: var(--sheet); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
+.frame { position: relative; border-bottom: 1px solid var(--line); }
+.frame canvas { display: block; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; }
+.frame .no { position: absolute; left: 6px; top: 6px; font-family: var(--mono); font-size: 11px; background: var(--sheet); border: 1px solid var(--ink); padding: 0 5px; }
+.frame .tag { position: absolute; right: 6px; top: 6px; font-size: 11px; padding: 0 6px; color: #fff; background: var(--tangerine); }
+.frame .tag.branch { background: var(--heart); }
+.body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px; }
+.body h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.body h3 small { font-weight: 400; color: var(--ink2); font-size: 12px; margin-left: 4px; }
+.desc { margin: 0; color: var(--ink2); font-size: 13px; }
+.line { margin: 0; font-size: 13.5px; padding-left: 9px; border-left: 2px solid var(--ink); }
+.line b { font-weight: 500; font-size: 12px; color: var(--ink2); display: block; }
+.choices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.choices li { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 3px 0; border-top: 1px dashed var(--line); }
+.choices em { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--heart); white-space: nowrap; }
+.gift { font-size: 12.5px; display: flex; gap: 6px; align-items: baseline; }
+.gift b { font-weight: 500; color: var(--tangerine); white-space: nowrap; }
+
+/* 엔딩 */
+.endings h2, .side h2 { font-family: var(--display); font-weight: 400; font-size: 26px; margin: 0 0 4px; }
+.endings > p, .side p.sub { margin: 0 0 14px; color: var(--ink2); }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+@media (max-width: 1100px) { .flow { grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); } }
+.end { background: var(--sheet); border: 1px solid var(--line); display: flex; flex-direction: column; }
+.end.hidden-end { border: 1.5px dashed var(--tangerine); }
+.end .body small { font-family: var(--mono); font-size: 11px; color: var(--ink2); }
+.cond { font-size: 12.5px; color: var(--heart); }
+
+.side { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1.5px solid var(--ink); padding-top: 14px; }
+@media (max-width: 860px) { .side { grid-template-columns: 1fr; } }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--sheet); }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; color: var(--ink2); font-size: 12px; }
+td.n { font-family: var(--mono); font-size: 12px; color: var(--ink2); white-space: nowrap; }
+.check { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.check li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline; background: var(--sheet); border: 1px solid var(--line); padding: 7px 10px; }
+.check li::before { content: ''; width: 12px; height: 12px; border: 1.5px solid var(--tangerine); transform: translateY(1px); }
+.check code { font-family: var(--mono); font-size: 11px; color: var(--ink2); }
+a:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>해월도 다이어리 <span>스토리보드</span></h1>
+      <p>연애 시뮬레이션 버전 전체 흐름. 섬에 온 한 달(28일), 6개 장, 28컷, 엔딩 5개. 매일 아침 집 앞에 놓이는 귤 한 봉지가 처음부터 끝까지 이어지는 수수께끼예요.</p>
+    </div>
+    <div class="legend">
+      <span><b style="color:var(--heart)">♥ +n</b> 호감도</span>
+      <span><b style="color:var(--tangerine)">선물</b> 주고받기</span>
+      <span><b style="color:var(--tangerine)">떡밥</b> 귤 수수께끼 · 과거</span>
+      <span><b style="color:var(--heart)">분기</b> 엔딩에 영향</span>
+    </div>
+  </header>
+
+  <nav class="track" id="track" aria-label="장 바로가기"></nav>
+  <div id="chapters"></div>
+
+  <section class="endings">
+    <h2>엔딩 분기</h2>
+    <p>5장 마지막 컷 「대답」에서 갈라져요. 숨겨진 엔딩은 아래 체크리스트를 모두 채워야 열려요.</p>
+    <div class="flow" id="flow"></div>
+  </section>
+
+  <section class="side">
+    <div>
+      <h2>선물 주고받기</h2>
+      <p class="sub">형사님에게 받는 선물은 관계 단계마다 하나씩, 주는 선물은 반응이 달라요.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>컷</th><th>방향</th><th>선물</th><th>반응 · 의미</th></tr></thead>
+        <tbody id="gifts"></tbody>
+      </table></div>
+    </div>
+    <div>
+      <h2>숨겨진 엔딩 체크리스트</h2>
+      <p class="sub">「함께 육지로」 조건. 과거 이야기 3개와 선물 3개, 마지막 수락.</p>
+      <ul class="check" id="check"></ul>
+    </div>
+  </section>
+</div>
+
+<script>
+'use strict';
+const CH = [
+  { id: 'p', no: 'PROLOGUE', title: '통통배에서 내린 날', days: '1일', stage: '처음 만난 사이', fill: 4,
+    note: '외할머니의 빈집을 정리하러 섬에 도착. 형사님과의 첫 만남.' },
+  { id: 'c1', no: 'CH.1', title: '짠 바람', days: '1~7일', stage: '처음 만난 사이 → 아는 사이', fill: 20,
+    note: '섬 생활 적응. 빌린 우산과 첫 답례.' },
+  { id: 'c2', no: 'CH.2', title: '동백숲 오솔길', days: '8~14일', stage: '아는 사이 → 친한 사이', fill: 40,
+    note: '사라진 고양이를 함께 찾다가 처음 듣는 형사님의 속마음.' },
+  { id: 'c3', no: 'CH.3', title: '태풍 전야', days: '15~19일', stage: '친한 사이 → 썸', fill: 62,
+    note: '정전된 밤, 파출소 촛불 아래에서의 고백. 말을 놓는 아침.' },
+  { id: 'c4', no: 'CH.4', title: '귤꽃 축제', days: '20~25일', stage: '썸', fill: 82,
+    note: '축제 준비, 질투, 네컷사진. 귤 봉지의 주인이 밝혀져요.' },
+  { id: 'c5', no: 'CH.5', title: '등대의 밤', days: '26~28일', stage: '썸 → 연인?', fill: 100,
+    note: '떠나는 배표 날짜가 다가오고, 등대 꼭대기에서 마음을 전해요.' },
+];
+
+/* 컷: bg 배경 · t 시간(day/dusk/night/rain/storm) · who 인물 [누구, x위치 0~1] · props 소품 */
+const CUTS = {
+  p: [
+    { bg: 'pier', t: 'day', who: [['me', .42]], props: ['boat', 'case'], title: '부두 도착', desc: '여객선에서 내리자마자 캐리어 바퀴가 돌길에 걸려 부서져요.' },
+    { bg: 'pier', t: 'day', who: [['me', .38], ['det', .6]], props: ['case'], title: '첫 만남', tag: '분기',
+      line: ['형사님', '…윗동네 빈집 가시죠. 순덕 할머니가 오늘 누가 온다고 하셔서.'],
+      choices: [['"감사합니다! 혹시 섬 분이세요?"', '♥ +2'], ['"괜찮아요, 제가 들게요."', '♥ +1'], ['"제 주소를 어떻게 아세요?"', '♥ 0']] },
+    { bg: 'house', t: 'dusk', who: [['me', .36], ['det', .62]], title: '빈집 앞', line: ['형사님', '밤엔 등대 쪽 길 어두우니까, 혼자 다니지 마요.'],
+      desc: '캐리어를 내려놓고 경례하듯 손을 들고 돌아가요.' },
+    { bg: 'house', t: 'day', who: [['me', .3]], props: ['bag'], title: '다음 날 아침', tag: '떡밥',
+      desc: '문 앞에 귤 한 봉지. 쪽지도 이름도 없어요. 이날부터 매일 아침 놓여 있어요.' },
+  ],
+  c1: [
+    { bg: 'pier', t: 'day', who: [['me', .3], ['det', .5], ['npc', .74]], title: '부두 순찰', desc: '어부 아저씨가 "새댁이랑 형사 양반이네!" 하고 놀려서 둘 다 어색해져요.' },
+    { bg: 'pier', t: 'day', who: [['me', .4], ['det', .6]], title: '왜 섬에 왔어요?', tag: '떡밥',
+      line: ['형사님', '…그냥요. 조용한 데가 좋아서.'],
+      choices: [['한 번 더 묻는다', '♥ -1'], ['화제를 바꾼다', '♥ +2']] },
+    { bg: 'road', t: 'rain', who: [['me', .42], ['det', .58]], props: ['umbrella'], title: '갑작스런 비',
+      desc: '처마 밑에 서 있으니 형사님이 자기 우산을 내밀고 비 맞으며 뛰어가요.', gift: ['받음', '우산 (빌림)'] },
+    { bg: 'police', t: 'day', who: [['me', .4], ['det', .6]], props: ['umbrella'], title: '우산 돌려주기', tag: '분기',
+      gift: ['줌', '답례 고르기'],
+      choices: [['따뜻한 캔커피 "제가 제일 좋아하는 건데."', '♥ +5'], ['귤 "우리 집에도 많은데…"', '♥ +2'], ['우산만 돌려준다', '♥ 0']] },
+    { bg: 'house', t: 'dusk', who: [['me', .36], ['npc', .62]], props: ['bag'], title: '순덕 할머니', tag: '떡밥',
+      line: ['순덕 할머니', '귤? 나는 모른다~ 호호.'], desc: '할머니는 외할머니 이야기만 한참 하다 가요.' },
+  ],
+  c2: [
+    { bg: 'village', t: 'day', who: [['kid', .4], ['me', .6]], title: '하늘이의 부탁', desc: '하늘이가 울면서 달려와요. 고양이 「귤이」가 사라졌대요. 형사님도 합류해요.' },
+    { bg: 'forest', t: 'day', who: [['me', .38], ['det', .58]], title: '어디부터 찾을까', tag: '분기',
+      choices: [['젖은 발자국', '♥ +1'], ['생선 냄새 (정답)', '♥ +3'], ['숲속 쉼터', '♥ +1']], line: ['형사님', '형사 해도 되겠는데요.'] },
+    { bg: 'forest', t: 'dusk', who: [['me', .42], ['det', .58]], props: ['bench'], title: '숲 벤치', tag: '떡밥',
+      line: ['형사님', '서울에선 사람을 찾으면 대부분 늦었거든요. 여긴… 다 찾아요. 고양이까지.'], desc: '과거 이야기 ①' },
+    { bg: 'village', t: 'dusk', who: [['me', .4], ['det', .6]], props: ['key'], title: '나무 열쇠고리', gift: ['받음', '나무 고양이 열쇠고리'],
+      desc: '하늘이 것과 똑같다고 우기지만 내 것에만 리본이 달려 있어요.' },
+    { bg: 'police', t: 'day', who: [['me', .4], ['det', .6]], title: '답례 선물', gift: ['줌', '고르기'],
+      choices: [['직접 구운 귤 타르트', '♥ +6'], ['들꽃 (창가에 몰래 꽂아 둠)', '♥ +3'], ['직접 잡은 생선', '♥ +4']] },
+  ],
+  c3: [
+    { bg: 'pier', t: 'storm', who: [['me', .5]], title: '결항', desc: '태풍 경보. 여객선이 끊기고 밤이 되자 섬 전체가 정전돼요.' },
+    { bg: 'house', t: 'storm', who: [['me', .3], ['det', .64]], title: '깨진 창문', desc: '바람에 유리창이 깨지는 순간 손전등 불빛과 함께 형사님이 문을 두드려요. 파출소로 피신.' },
+    { bg: 'police', t: 'night', who: [['me', .4], ['det', .6]], props: ['candle'], title: '촛불 아래', tag: '분기',
+      line: ['형사님', '지키지 못한 후배가 있었어요. 그 뒤로 사람 가까이 두는 게 무서웠어요.'],
+      choices: [['"형사님 잘못이 아니에요."', '♥ +6'], ['말없이 어깨를 내준다 (썸 조건)', '♥ +8'], ['"그래서 다들 선을 긋는 거예요?"', '♥ +3']] },
+    { bg: 'police', t: 'night', who: [['me', .4], ['det', .6]], props: ['candle'], title: '나눠 먹기', gift: ['줌', '고르기'],
+      choices: [['컵라면', '♥ +2'], ['귤', '♥ +3'], ['할머니가 싸 준 떡', '♥ +3']], desc: '무엇을 골라도 형사님은 자기 몫을 더 적게 떠요.' },
+    { bg: 'pier', t: 'day', who: [['me', .42], ['det', .58]], props: ['rainbow'], title: '갠 아침', line: ['형사님', '…이제 말 편하게 해도 돼?'], desc: '이때부터 서로 반말.' },
+  ],
+  c4: [
+    { bg: 'festival', t: 'day', who: [['me', .42], ['det', .56]], title: '현수막 달기', desc: '사다리 위에서 균형을 잃은 순간 형사님이 받아 줘요. 둘 다 한참 말이 없어요.' },
+    { bg: 'festival', t: 'day', who: [['me', .36], ['npc', .52], ['det', .82]], title: '질투', line: ['형사님', '…여긴 제 관할이라서요.'],
+      desc: '육지 여행객이 번호를 묻자 멀리 있던 형사님이 갑자기 순찰을 와요.' },
+    { bg: 'booth', t: 'day', who: [], title: '네컷사진', tag: '분기',
+      choices: [['브이', '♥ +2'], ['손하트', '♥ +3'], ['마지막 컷은 형사님이 고른 포즈', '♥ +4']] },
+    { bg: 'festival', t: 'dusk', who: [['me', .42], ['det', .58]], title: '축제 경품', gift: ['받음', '면 손수건'],
+      desc: '경품으로 받은 손수건을 "나보다 너한테 어울려" 하며 건네요.' },
+    { bg: 'house', t: 'night', who: [['me', .36], ['npc', .62]], props: ['bag'], title: '귤의 비밀', tag: '떡밥',
+      line: ['순덕 할머니', '그거 형사 양반이여. 네 할미가 손주처럼 챙겼거든. 이번엔 자기가 챙긴다고.'] },
+  ],
+  c5: [
+    { bg: 'village', t: 'day', who: [['me', .45], ['npc', .62]], title: '언제 가?', desc: '섬사람들이 하나둘 배표 날짜를 물어요. 형사님만 묻지 않아요.' },
+    { bg: 'lighthouse', t: 'dusk', who: [['me', .38], ['det', .56]], props: ['key'], title: '등대 열쇠', tag: '떡밥', gift: ['받음', '등대 열쇠'],
+      line: ['형사님', '꼭대기에서 보는 게 제일 예뻐. 혼자 오지 말고.'], desc: '과거 이야기 ③: 섬에 온 첫날 밤 이 등대에서 버텼다고.' },
+    { bg: 'lighthouse', t: 'night', who: [['me', .42], ['det', .58]], props: ['heart'], title: '고백', tag: '분기',
+      desc: '호감도와 3장 선택에 따라 누가 먼저 말할지 갈려요.',
+      choices: [['내가 먼저: "…먼저 말하게 해서 미안해. 귤 처음 놓던 날부터."', '기본'], ['형사님이 먼저: 귤 봉지 속 첫 쪽지', '최고 + 3장 ②']] },
+    { bg: 'lighthouse', t: 'night', who: [['me', .42], ['det', .58]], title: '대답', tag: '분기',
+      choices: [['수락', '연인'], ['"조금만 생각할 시간을"', '보류'], ['거절', '이별']] },
+  ],
+};
+
+const ENDS = [
+  { bg: 'house', t: 'day', who: [['me', .36], ['det', .6]], props: ['bag'], title: '해월도의 연인', cond: '고백 수락', desc: '육지행 배표를 찢고 섬에 남아요. 다음 날 아침 귤 봉지 대신 형사님이 직접 문을 두드려요.' },
+  { bg: 'road', t: 'day', who: [['me', .5]], props: ['bag'], title: '다음 여름에', cond: '대답 보류', desc: '일단 육지로. 한 달 뒤 택배 상자 속 귤과 손편지.' },
+  { bg: 'pier', t: 'dusk', who: [['me', .38], ['det', .6]], props: ['boat'], title: '좋은 이웃', cond: '썸 미만', desc: '부두에서 "연락해요. 진짜로." 하고 웃으며 헤어져요.' },
+  { bg: 'pier', t: 'dusk', who: [['det', .3]], props: ['boat'], title: '스쳐 간 바람', cond: '호감도 낮음 · 거절', desc: '배에 오른 나를 형사님이 멀리서 경례로 배웅해요.' },
+  { bg: 'pier', t: 'day', who: [['me', .5], ['det', .62]], props: ['boat', 'heart'], title: '함께 육지로', cond: '숨겨진 엔딩 · 체크리스트 전부', hidden: true, desc: '서울 복직 제안을 받아들인 형사님. "이번엔 지켜낼 사람이 생겼으니까." 같은 배에 올라요.' },
+];
+
+const GIFTS = [
+  ['1-3', '받음', '우산 (빌림)', '첫 빚. 돌려줄 핑계가 생겨요.'],
+  ['1-4', '줌', '캔커피 / 귤', '캔커피가 최애. 귤엔 "우리 집에도 많은데"라며 몰래 웃음.'],
+  ['2-4', '받음', '나무 고양이 열쇠고리', '직접 깎은 것. 내 것에만 리본.'],
+  ['2-5', '줌', '귤 타르트 / 들꽃 / 생선', '꽃은 어색해하지만 파출소 창가에 몰래 꽂아 둬요.'],
+  ['3-4', '줌', '컵라면 / 귤 / 떡', '정전 속 야식. 자기 몫은 늘 적게.'],
+  ['4-4', '받음', '면 손수건', '축제 경품. "너한테 어울려."'],
+  ['5-2', '받음', '등대 열쇠', '혼자 버티던 장소를 내어 줘요.'],
+  ['엔딩', '받음', '반지 · 편지 · 배표', '엔딩마다 마지막 선물이 달라요.'],
+];
+const CHECK = [
+  ['1-4 우산 답례로 캔커피', '선물'], ['2-3 숲 벤치 이야기 듣기', '과거 ①'], ['2-4 나무 열쇠고리 받기', '선물'],
+  ['3-3 어깨를 내준다 (②)', '과거 ②'], ['4-4 손수건 받기', '선물'], ['5-2 등대 열쇠 받기', '과거 ③'], ['5-4 고백 수락', '대답'],
+];
+
+/* ---------- 콘티 그림 ---------- */
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw(cv, c) {
+  const W = 320, H = 180, dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const ink = css('--ink'), tone = css('--tone'), sheet = css('--sheet'), tang = css('--tangerine'), heart = css('--heart');
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const night = c.t === 'night' || c.t === 'storm';
+  g.fillStyle = sheet; g.fillRect(0, 0, W, H);
+  if (night) { g.fillStyle = tone; g.fillRect(0, 0, W, H); }
+  const L = (pts, w = 1.6, col = ink) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+  const R = (x, y, w, h, fill) => { if (fill) { g.fillStyle = fill; g.fillRect(x, y, w, h); } g.strokeStyle = ink; g.lineWidth = 1.6; g.strokeRect(x, y, w, h); };
+  const C = (x, y, r, fill, col = ink, lw = 1.6) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (lw) { g.strokeStyle = col; g.lineWidth = lw; g.stroke(); } };
+  const sea = (y) => { L([[0, y], [W, y]]); for (let i = 0; i < 7; i++) { const x = 20 + i * 45 + (y % 9), yy = y + 14 + (i % 3) * 12; L([[x, yy], [x + 6, yy - 3], [x + 12, yy]], 1.1); } };
+  const house = (x, y, w, h) => { R(x, y, w, h, sheet); L([[x - 6, y], [x + w / 2, y - h * .55], [x + w + 6, y]]); R(x + w * .42, y + h * .45, w * .16, h * .55); R(x + w * .12, y + h * .25, w * .18, h * .2); };
+  const tree = (x, y, s = 1) => { L([[x, y], [x, y - 16 * s]]); C(x, y - 26 * s, 12 * s, sheet); };
+
+  /* 하늘 */
+  if (c.t === 'day' && !['booth', 'festival', 'police'].includes(c.bg)) C(282, 30, 12, null, ink, 1.2);
+  if (c.t === 'dusk') { g.fillStyle = tang; g.globalAlpha = .25; g.beginPath(); g.arc(270, 92, 26, Math.PI, 0); g.fill(); g.globalAlpha = 1; L([[244, 92], [296, 92]], 1); }
+  if (c.t === 'night') { if (c.bg !== 'police') C(280, 30, 10, sheet); for (let i = 0; i < 9; i++) C(20 + i * 31, 14 + (i * 17) % 40, .9, ink, ink, 0); }
+
+  /* 배경 */
+  const ground = { pier: 112, house: 140, road: 140, police: 140, forest: 146, village: 142, festival: 142, lighthouse: 140 }[c.bg] || 140;
+  if (c.bg === 'pier') { sea(100); R(130, 112, 190, 10, sheet); for (let x = 140; x < 320; x += 14) L([[x, 112], [x, 122]], 1); L([[150, 122], [150, 150]]); L([[300, 122], [300, 150]]); }
+  if (c.bg === 'house') { L([[0, ground], [W, ground]]); house(170, 70, 92, 70); L([[20, ground], [20, 110], [60, 110]], 1.1); }
+  if (c.bg === 'road') { L([[0, 140], [W, 140]]); L([[0, 120], [W, 120]], 1); R(10, 60, 80, 60, sheet); L([[0, 60], [100, 60]], 3); house(220, 82, 70, 58); }
+  if (c.bg === 'police') { L([[0, ground], [W, ground]]); R(150, 52, 150, 88, sheet); R(150, 40, 150, 14, sheet); g.fillStyle = ink; g.font = '600 10px ' + css('--body'); g.fillText('해월 파출소', 196, 51); R(170, 80, 34, 26); R(250, 92, 30, 48); }
+  if (c.bg === 'forest') { L([[0, ground], [W, ground]]); [30, 70, 250, 292, 210].forEach((x, i) => tree(x, ground - (i % 2) * 4, 1.2)); L([[0, ground - 26], [60, ground - 30]], 1); }
+  if (c.bg === 'village') { L([[0, ground], [W, ground]]); house(30, 86, 70, 56); house(222, 92, 64, 50); L([[110, ground], [140, 100], [190, 100], [214, ground]], 1); }
+  if (c.bg === 'festival') { L([[0, ground], [W, ground]]); for (let i = 0; i < 8; i++) { const x = 10 + i * 40; L([[x, 24], [x + 20, 34], [x + 40, 24]], 1.2); g.fillStyle = tang; g.beginPath(); g.moveTo(x + 14, 30); g.lineTo(x + 26, 30); g.lineTo(x + 20, 40); g.fill(); } R(100, 50, 120, 22, sheet); g.fillStyle = ink; g.font = '600 11px ' + css('--body'); g.fillText('해월도 귤꽃 축제', 116, 65); L([[100, 72], [100, ground]]); L([[220, 72], [220, ground]]); }
+  if (c.bg === 'booth') { for (let i = 0; i < 4; i++) { R(30 + i * 68, 22, 60, 120, sheet); const x = 60 + i * 68; fig(g, 'me', x - 12, 120, .75); fig(g, 'det', x + 12, 120, .75); } L([[30, 154], [298, 154]], 1);
+    g.fillStyle = ink; g.font = '11px ' + css('--mono'); g.fillText('1          2          3          4?', 52, 170); }
+  if (c.bg === 'lighthouse') { sea(118); L([[0, ground], [130, ground]]); L([[40, ground], [52, 40], [80, 40], [92, ground]]); R(50, 26, 32, 14, night ? tang : sheet); L([[48, 26], [66, 14], [84, 26]]); L([[46, 80], [86, 80]], 1); L([[43, 110], [89, 110]], 1);
+    if (night) { g.fillStyle = tang; g.globalAlpha = .2; g.beginPath(); g.moveTo(82, 33); g.lineTo(220, 10); g.lineTo(220, 56); g.fill(); g.globalAlpha = 1; } }
+
+  /* 소품 */
+  const P = c.props || [];
+  if (P.includes('boat')) { L([[180, 92], [240, 92], [232, 102], [188, 102], [180, 92]]); L([[208, 92], [208, 66], [226, 88], [208, 88]], 1.4); }
+  if (P.includes('case')) { R(c.bg === 'pier' ? 158 : 150, 92, 16, 20, sheet); L([[162, 92], [162, 88], [170, 88], [170, 92]], 1.2); }
+  if (P.includes('bag')) { const x = c.bg === 'road' ? 190 : 214, y = c.bg === 'road' ? 128 : 126; for (let i = 0; i < 3; i++) C(x + i * 8, y - (i % 2) * 6, 5, tang, ink, 1.2); L([[x - 6, y + 6], [x + 22, y + 6]], 1.2); }
+  if (P.includes('umbrella')) { const x = 160, y = 60; g.beginPath(); g.arc(x, y, 30, Math.PI, 0); g.fillStyle = sheet; g.fill(); g.strokeStyle = ink; g.lineWidth = 1.6; g.stroke(); L([[x - 30, y], [x + 30, y]]); L([[x, y], [x, y + 36]]); }
+  if (P.includes('bench')) { L([[128, 128], [192, 128]], 3); L([[134, 128], [134, ground]]); L([[186, 128], [186, ground]]); }
+  if (P.includes('key')) { C(160, 46, 7, sheet); L([[167, 46], [184, 46], [184, 52], [178, 46]], 1.6); L([[160, 39], [160, 28], [154, 22]], 1, tang); }
+  if (P.includes('candle')) { R(155, 118, 10, 18, sheet); g.fillStyle = tang; g.beginPath(); g.ellipse(160, 112, 3, 6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = tang; g.globalAlpha = .14; C(160, 116, 46, tang, ink, 0); g.globalAlpha = 1; }
+  if (P.includes('rainbow')) { for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(80, 100, 50 - i * 7, Math.PI, 0); g.strokeStyle = i === 1 ? tang : ink; g.lineWidth = 1.2; g.stroke(); } }
+  if (P.includes('heart')) heartAt(g, 160, 40, 10, heart);
+
+  /* 인물 */
+  (c.who || []).forEach(([w, x]) => fig(g, w, x * W, ground, 1));
+
+  /* 비 */
+  if (c.t === 'rain' || c.t === 'storm') { const n = c.t === 'storm' ? 70 : 40; g.globalAlpha = .55; for (let i = 0; i < n; i++) { const x = (i * 53) % W, y = (i * 29) % H; L([[x, y], [x - 5, y + 12]], 1); } g.globalAlpha = 1; }
+}
+function heartAt(g, x, y, s, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x, y + s * .9); g.bezierCurveTo(x - s * 1.4, y - s * .2, x - s * .6, y - s * 1.1, x, y - s * .3); g.bezierCurveTo(x + s * .6, y - s * 1.1, x + s * 1.4, y - s * .2, x, y + s * .9); g.fill(); }
+function fig(g, who, x, y, s) {
+  const ink = css('--ink'), fill = { me: css('--me'), det: css('--det'), npc: css('--sheet'), kid: css('--sheet') }[who];
+  const k = who === 'kid' ? .7 : who === 'det' ? 1.08 : 1; s *= k;
+  g.strokeStyle = ink; g.lineWidth = 1.6; g.fillStyle = fill;
+  g.beginPath(); g.moveTo(x - 10 * s, y); g.lineTo(x - 8 * s, y - 34 * s); g.quadraticCurveTo(x, y - 40 * s, x + 8 * s, y - 34 * s); g.lineTo(x + 10 * s, y); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.arc(x, y - 47 * s, 9 * s, 0, Math.PI * 2); g.fillStyle = css('--sheet'); g.fill(); g.stroke();
+  g.fillStyle = ink;
+  if (who === 'me') { g.beginPath(); g.arc(x, y - 49 * s, 9.5 * s, Math.PI * 1.05, Math.PI * 1.95); g.fill(); g.fillRect(x - 10 * s, y - 50 * s, 3 * s, 14 * s); g.fillRect(x + 7 * s, y - 50 * s, 3 * s, 14 * s); }
+  if (who === 'det') { g.beginPath(); g.arc(x, y - 49 * s, 9.5 * s, Math.PI * 1.02, Math.PI * 1.98); g.fill(); g.fillStyle = css('--tangerine'); g.fillRect(x + 2 * s, y - 28 * s, 4 * s, 4 * s); }
+  if (who === 'npc') { g.fillRect(x - 9 * s, y - 56 * s, 18 * s, 4 * s); }
+  if (who === 'kid') { g.beginPath(); g.arc(x, y - 50 * s, 9 * s, Math.PI, 0); g.fill(); }
+}
+
+/* ---------- 그리기 ---------- */
+const all = [];
+function cutHTML(c, code) {
+  const ch = (c.choices || []).map(([t, e]) => `<li><span>${t}</span><em>${e}</em></li>`).join('');
+  return `<article class="cut"><div class="frame"><canvas aria-hidden="true"></canvas><span class="no">${code}</span>${c.tag ? `<span class="tag ${c.tag === '분기' ? 'branch' : ''}">${c.tag}</span>` : ''}</div>
+    <div class="body"><h3>${c.title}</h3>${c.desc ? `<p class="desc">${c.desc}</p>` : ''}
+    ${c.line ? `<p class="line"><b>${c.line[0]}</b>${c.line[1]}</p>` : ''}
+    ${ch ? `<ul class="choices">${ch}</ul>` : ''}
+    ${c.gift ? `<div class="gift"><b>선물 ${c.gift[0]}</b><span>${c.gift[1]}</span></div>` : ''}</div></article>`;
+}
+const $ = (id) => document.getElementById(id);
+$('track').innerHTML = CH.map((c) => `<a href="#${c.id}"><small>${c.no} · ${c.days}</small><b>${c.title}</b><span>${c.stage}</span><i style="width:${c.fill}%"></i></a>`).join('');
+$('chapters').innerHTML = CH.map((c, ci) => `<section class="chapter" id="${c.id}"><div class="chead"><small>${c.no} · ${c.days}</small><h2>${c.title}</h2><p>${c.note}</p><span class="stage">${c.stage}</span></div>
+  <div class="cuts">${CUTS[c.id].map((k, i) => { all.push(k); return cutHTML(k, (ci === 0 ? 'P' : ci) + '-' + (i + 1)); }).join('')}</div></section>`).join('');
+$('flow').innerHTML = ENDS.map((e, i) => { all.push(e); return `<article class="end ${e.hidden ? 'hidden-end' : ''}"><div class="frame"><canvas aria-hidden="true"></canvas><span class="no">END ${i + 1}</span></div>
+  <div class="body"><small>${e.hidden ? '숨겨진 엔딩' : '엔딩 ' + (i + 1)}</small><h3>${e.title}</h3><p class="cond">조건 · ${e.cond}</p><p class="desc">${e.desc}</p></div></article>`; }).join('');
+$('gifts').innerHTML = GIFTS.map((r) => `<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+$('check').innerHTML = CHECK.map(([t, k]) => `<li><span></span><span>${t}</span><code>${k}</code></li>`).join('');
+
+function paint() { document.querySelectorAll('.frame canvas').forEach((cv, i) => draw(cv, all[i])); }
+paint();
+document.fonts && document.fonts.ready.then(paint);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
