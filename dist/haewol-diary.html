@@ -56,7 +56,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--tangerine);
 /* 무대 */
 .stageWrap { flex: none; margin-top: auto; display: flex; justify-content: center; }
 @media (max-width: 700px) { .stageWrap { margin-top: 6px; } }
-.stage { position: relative; width: min(100%, calc((100dvh - 260px) * 16 / 9)); aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: 16px; background: #1c2229;
+.stage { isolation: isolate; position: relative; width: min(100%, calc((100dvh - 260px) * 16 / 9)); aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: 16px; background: #1c2229;
   box-shadow: 0 10px 30px rgba(74,106,147,.18), 0 0 0 4px rgba(255,255,255,.8); }
 .ph { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px;
   background: repeating-linear-gradient(135deg, var(--sea-soft) 0 16px, #dcedf2 16px 17px); color: #4d7d8c; }
@@ -128,7 +128,7 @@ body.intro .stage { background: #000; box-shadow: none; }
   background: var(--peach) linear-gradient(180deg, var(--sky) 0%, #f4f2ec 55%, var(--peach) 100%);
   padding-block: 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .inner { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
-.inner .ph { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; box-shadow: 0 10px 30px rgba(74,106,147,.18), 0 0 0 4px rgba(255,255,255,.8); }
+.inner .ph { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 18px; overflow: hidden; isolation: isolate; box-shadow: 0 10px 30px rgba(74,106,147,.18), 0 0 0 4px rgba(255,255,255,.8); }
 .logo { font-family: var(--story); font-weight: 700; font-size: clamp(38px, 8vw, 58px); margin: 8px 0 2px; line-height: 1.1; text-align: center; color: var(--ink); }
 .logo span { color: var(--tangerine); }
 .lede { margin: 0; color: var(--ink2); font-size: 15px; line-height: 1.65; }
@@ -882,7 +882,7 @@ function finalScreen(k) {
     <p class="lede" style="text-align:center">찾은 엔딩 ${END_KEYS.filter((k) => got.includes(k)).length} / 5 · 형사님과의 기억 ${MEM.filter(([n]) => memGot().includes(n)).length} / ${MEM.length}${hiddenOpen() ? ' · 히든 사진이 열렸어요' : ''}</p>
     <button class="big" id="again">처음부터 다시</button>
     <button class="big alt" id="toTitle">타이틀로</button>`;
-  $('ending').hidden = false;
+  $('ending').hidden = false; clearTimeout(toastT); $('toast').hidden = true;
   try { localStorage.removeItem('haewolVN'); } catch (e) {}
   $('again').onclick = () => { $('ending').hidden = true; newGame(st.name, st.det); };
   $('toTitle').onclick = () => { $('ending').hidden = true; showTitle(); };
