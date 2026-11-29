@@ -129,6 +129,7 @@ body.intro .stage { background: #000; box-shadow: none; }
 .f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink2); }
 .f input { font: inherit; font-size: 17px; padding: 11px 14px; border-radius: 14px; border: 1.5px solid #fff; background: rgba(255,255,255,.85); color: var(--ink); box-shadow: 0 2px 8px rgba(74,106,147,.08); }
 .f input:focus { border-color: var(--tangerine); outline: none; }
+.f input.need { border-color: var(--heart); background: var(--heart-soft); }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .row .f { flex: 1 1 180px; }
 .big { font-family: var(--story); font-weight: 700; font-size: 18px; padding: 14px; border-radius: 99px; border: 0; background: linear-gradient(180deg, #f7ab62, var(--tangerine)); color: #fff; box-shadow: 0 6px 16px rgba(243,153,74,.35); }
@@ -201,8 +202,8 @@ button.mcard:hover .ph { border-color: var(--tangerine); }
     <div class="ph" id="titleArt"></div>
     <h1 class="logo">해월도 <span>다이어리</span></h1>
     <div class="row">
-      <label class="f">내 이름<input id="nameIn" maxlength="6" placeholder="해월" autocomplete="off"></label>
-      <label class="f">형사님 이름<input id="detIn" maxlength="6" placeholder="도윤" autocomplete="off"></label>
+      <label class="f">내 이름<input id="nameIn" maxlength="6" autocomplete="off"></label>
+      <label class="f">형사님 이름<input id="detIn" maxlength="6" autocomplete="off"></label>
     </div>
     <button class="big" id="btnCont" hidden>이어하기</button>
     <button class="big" id="btnNew">처음부터</button>
@@ -825,7 +826,12 @@ function showTitle() {
   $('endList').innerHTML = [1, 2, 3, 4].map((k) => `<span class="${got.includes(k) ? 'got' : ''}">${got.includes(k) ? ENDS[k].title : '엔딩 ' + k + ' · ???'}</span>`).join('');
   if (sv) { $('nameIn').value = sv.name; $('detIn').value = sv.det; }
 }
-$('btnNew').addEventListener('click', () => newGame($('nameIn').value.trim() || '해월', $('detIn').value.trim()));
+$('btnNew').addEventListener('click', () => {
+  const nm = $('nameIn').value.trim();
+  if (!nm) { $('nameIn').classList.add('need'); $('nameIn').focus(); return; }
+  newGame(nm, $('detIn').value.trim());
+});
+$('nameIn').addEventListener('input', () => $('nameIn').classList.remove('need'));
 $('btnCont').addEventListener('click', () => { const sv = loadSave(); if (sv) resume(sv); });
 showTitle();
 setTimeout(preloadAll, 300);
