@@ -17,7 +17,8 @@ let sec = null, n = 0;
 for (const it of SM.items(GD)) {
   if (it.sec !== sec) { sec = it.sec; out.push(`## ${++n}. ${sec}`, ''); }
   out.push(`### ${it.title} 〔${it.key}〕`);
-  out.push(SM.T[it.type].to(SM.get(GD, it.path)), '');
+  const body = SM.T[it.type].to(SM.get(GD, it.path));
+  out.push(it.type === 'list' ? body : body.replace(/\n/g, '\n\n'), ''); // 대사는 한 줄씩 띄움 (문서 편집기에서 줄이 합쳐지지 않게)
 }
 const file = path.join(ROOT, 'docs/대사집.md');
 fs.writeFileSync(file, out.join('\n'));

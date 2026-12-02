@@ -29,7 +29,7 @@ pernox 엔진(쿼터뷰 렌더러 · SD 도트 캐릭터 생성기 · A* 길찾�
 - 밤에는 야외에 달과 별, 정원등·가로등 불빛.
 - **옷장**: 2층 드레스룸(옷장·행거)에서 내 옷 8벌과 구달 옷 7벌(검정·핑크 호피·화이트 메이드복, 옛날 정장, 추리닝, 흰 티+앞치마, 줄무늬 잠옷)을 갈아입힘. 구달이 옷마다 반응함.
 - **집 꾸밈**: 그랜드 피아노, 책장, 와인 냉장고, 바 카트, 열대어 수조, 추상화, 안마 의자, 빈백, 강아지 장난감, 구달의 작은 선반, 2층 드레스룸(행거·가방장·주얼리장)과 욕실 코너, 마당의 강아지 집·그네 벤치·꽃밭.
-- **대사집**: `docs/대사집.md` — 게임의 모든 대사·설정을 한 문서로 모음. 고친 대사집을 Claude에게 주면 `node tools/script-import.js <파일>` 로 `js/data/script_edits.js`에 반영. 대사집 새로 만들기: `node tools/script-export.js`.
+- **대사집**: 문서 https://claude.ai/artifact/LgXETZwVLqGfdu1enEreXR (원본 `docs/대사집.md`) — 게임의 모든 대사·설정을 한 문서로 모음. 고친 대사집을 Claude에게 주면 `node tools/script-import.js <파일>` 로 `js/data/script_edits.js`에 반영. 대사집 새로 만들기: `node tools/script-export.js`.
 - 저장: 브라우저에 자동 저장(30초마다 · 장소 이동 · 잠).
 
 ## 구조

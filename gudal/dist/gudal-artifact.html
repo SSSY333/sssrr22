@@ -2929,6 +2929,7 @@ PX.SCRIPT_EDITS = {};
       from: ls => { const out = [[]]; for (const x of ls) { if (!x.trim()) continue; if (/^\s*[〔\[]\s*다른 대사\s*[〕\]]\s*$/.test(x) || /^\s*(---+|\*\s*\*\s*\*)\s*$/.test(x)) { out.push([]); continue; } out[out.length - 1].push(textToLine(x)); } return out.filter(b => b.length); } },
   };
   T.dlglist = T.dlg;
+  T.line = { to: v => (v ? lineToText(v) : ''), from: ls => { const x = ls.find(l => l.trim()); return x ? textToLine(x) : ''; } };
 
   // 대사집 항목 목록 (장 · 제목 · 경로 · 형식)
   function items(GD) {
@@ -2952,7 +2953,7 @@ PX.SCRIPT_EDITS = {};
       if (e.choice) { add('에피소드', `${e.title} — 선택지 질문`, ['EPISODES', i, 'choice', 'q'], 'text'); e.choice.opts.forEach((o, j) => { add('에피소드', `${e.title} — 선택 ${j + 1} 글`, ['EPISODES', i, 'choice', 'opts', j, 'label'], 'text'); add('에피소드', `${e.title} — 선택 ${j + 1} 결과`, ['EPISODES', i, 'choice', 'opts', j, 'lines'], 'dlg'); }); }
     });
     GD.GD_OUTFITS.forEach((o, i) => add('옷', `구달에게 「${o.name}」 입힐 때`, ['GD_OUTFITS', i, 'lines'], 'dlg'));
-    GD.MY_OUTFITS.forEach((o, i) => { if (o.gd) add('옷', `내가 「${o.name}」 입었을 때 구달 반응`, ['MY_OUTFITS', i, 'gd'], 'text'); if (o.after) add('옷', `내가 「${o.name}」 입었을 때 구달 반응 2`, ['MY_OUTFITS', i, 'after'], 'text'); });
+    GD.MY_OUTFITS.forEach((o, i) => { if (o.gd) add('옷', `내가 「${o.name}」 입었을 때 구달 반응`, ['MY_OUTFITS', i, 'gd'], 'line'); if (o.after) add('옷', `내가 「${o.name}」 입었을 때 구달 반응 2`, ['MY_OUTFITS', i, 'after'], 'line'); });
     add('강아지', '안아 올릴 때', ['DOG', 'hug'], 'dlglist'); add('강아지', '쓰다듬을 때', ['DOG', 'pet'], 'dlglist'); add('강아지', '간식 줄 때', ['DOG', 'snack'], 'dlglist'); add('강아지', '이름 부를 때', ['DOG', 'call'], 'dlglist');
     add('강아지', '구달에게 안고 있으라고 할 때', ['DOG', 'gdHug'], 'pool'); add('강아지', '구달에게 내려놓으라고 할 때', ['DOG', 'gdPutDown'], 'pool');
     add('강아지', '구달이 안고 있을 때 혼잣말', ['DOG', 'gdHolding'], 'list'); add('강아지', '구달이 강아지한테 하는 말', ['DOG', 'gdMutter'], 'list'); add('강아지', '짖는 소리', ['DOG', 'bark'], 'list');
