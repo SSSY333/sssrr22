@@ -343,7 +343,7 @@
   // 플레이어: 긴 흑발 · 고양이상 · 블랙 & 핑크
   PX.GD.PLAYER_APP = {
     skin: '#fbe2d2', hair: 'long', hairColor: '#141118', eye: '#2a1f22', eyeStyle: 'cat', noBlush: true,
-    top: '#1d1a22', bottom: '#ff7aa2', shoe: '#1d1a22', sleeve: 'long', skirt: true, trim: '#ff7aa2',
+    top: '#4f4858', bottom: '#ff7aa2', shoe: '#1d1a22', sleeve: 'long', skirt: true, trim: '#ff7aa2',
   };
   PX.GD.DOG_APP = { critter: 'peke', ribbon: '#ff4fa0' };
 })();

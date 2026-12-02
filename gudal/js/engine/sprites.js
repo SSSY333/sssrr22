@@ -213,13 +213,12 @@ PX.S = (() => {
     if (app.eyeStyle === 'hand' && face !== 'sleep' && face !== 'smile' && !blink) {
       const lash = '#1a1418', lid = shade(app.skin, -0.28);
       for (const [ex, out] of [[eL, -1], [eR, 1]]) {
-        R(ex - 1, ey - 2, 4, 1, lash);                 // 윗 속눈썹 라인
+        R(ex - 1, ey - 2, 3, 1, lash);                 // 윗 속눈썹 라인
         R(out < 0 ? ex - 2 : ex + 3, ey - 1, 1, 1, lash); // 살짝 내려간 눈꼬리 (나른함)
-        R(ex - 1, ey - 3, 3, 1, lid);                  // 쌍꺼풀
-        const h = face === 'smirk' || face === 'bored' ? 2 : 3;
-        R(ex, ey - 1, 2, h, eye); R(ex + (out < 0 ? 1 : 0), ey - 1 + h, 1, 1, shade(eye, 0.3));
+        R(ex, ey - 3, 2, 1, lid);                      // 쌍꺼풀
+        const h = face === 'surprise' ? 3 : 2;
+        R(ex, ey - 1, 2, h, eye);
         R(ex + (out < 0 ? 0 : 1), ey - 1, 1, 1, '#ffffff');
-        if (face === 'surprise') R(ex - 1, ey - 1, 1, 3, eye);
       }
       const bc = app.brows, by = ey - (face === 'angry' ? 4 : 5);
       R(eL - 1, by, 3, 1, bc); R(eL - 2, by + 1, 1, 1, bc); R(eR, by, 3, 1, bc); R(eR + 3, by + 1, 1, 1, bc);
