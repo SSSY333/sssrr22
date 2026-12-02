@@ -335,7 +335,7 @@
   // ---------------- 외형 ----------------
   // 구달: 더 큰 체격 · 귀를 살짝 덮는 남자 머리 · 크고 또렷한 눈(눈꼬리 살짝 나른) · 볼 흉터 · 귀걸이 · 흰 카라
   PX.GD.APP = {
-    big: true, body: 'huge', skin: '#d8a27c', hair: 'mens', hairColor: '#17141a', eye: '#2a1f1c', eyeStyle: 'hand', brows: '#17141a', browCut: true,
+    big: true, body: 'huge', skin: '#d8a27c', hair: 'mens', hairColor: '#31241d', eye: '#2a1f1c', eyeStyle: 'hand', brows: '#2e221c', browCut: true,
     top: '#1d1a22', bottom: '#1d1a22', shoe: '#120e14', sleeve: 'short', puff: true, dress: true, petticoat: '#f4efe4',
     apron: '#f4efe4', frill: '#f4efe4', collar: '#f4efe4', ribbon: '#1d1a22', tattoo: '#36405e', scars: true, earring: '#e8e8f0', noBlush: true,
   };
@@ -346,4 +346,33 @@
     top: '#4f4858', bottom: '#ff7aa2', shoe: '#1d1a22', sleeve: 'long', skirt: true, trim: '#ff7aa2',
   };
   PX.GD.DOG_APP = { critter: 'peke', ribbon: '#ff4fa0' };
+
+  // ---------------- 옷장 ----------------
+  // 플레이어 옷: 기본 외형 위에 덮어씀
+  const P0 = PX.GD.PLAYER_APP;
+  PX.GD.MY_OUTFITS = [
+    { id: 'basic', name: '🖤 회색 티 · 핑크 치마', app: {} },
+    { id: 'blackdress', name: '🖤 블랙 원피스', app: { top: '#1d1a22', bottom: '#1d1a22', skirt: false, dress: true, trim: '#ff4fa0' }, gd: 'G:normal:…검정은 내 메이드복이랑 겹치잖아요. 커플룩이에요?' },
+    { id: 'gal', name: '🐆 갸루 호피 세트', app: { top: '#d9a35a', stripe: '#3a2618', bottom: '#1d1a22', trim: '#ff4fa0', shoe: '#ff4fa0' }, gd: 'G:bored:…호피. 눈 아파요. 근데 잘 어울리긴 하네. 씨.' },
+    { id: 'pinkjersey', name: '💗 핑크 트레이닝복', app: { top: '#ff9ec2', bottom: '#ff9ec2', skirt: false, hood: true, shoe: '#f4efe8', trim: null }, gd: 'G:smirk:백수 공식 유니폼. 오늘 집에만 있겠다는 선언이죠?' },
+    { id: 'pajama', name: '🌙 실크 잠옷', app: { top: '#f4efe8', bottom: '#f4efe8', skirt: false, trim: '#ff9ec2', shoe: '#ffc0d6' }, gd: 'G:bored:…잠옷 입고 마당 나가지 마요. 경비 아저씨 기절해요.' },
+    { id: 'coat', name: '🧥 블랙 롱코트', app: { top: '#f4efe8', coat: '#1d1a22', bottom: '#1d1a22', trim: null, shoe: '#1d1a22' }, gd: 'G:normal:어디 가요? …아 그냥 입어 본 거예요? 부자는 옷을 그냥 입어 보는구나.' },
+    { id: 'knit', name: '🍓 핑크 니트 · 청치마', app: { top: '#ffb3cc', bottom: '#4a6fb8', trim: null, shoe: '#f4efe8' }, gd: 'G:smirk:…오늘은 좀 사람 같네요. 좋은 뜻이에요.' },
+    { id: 'swim', name: '👙 수영장 패션', app: { top: '#ff4fa0', sleeve: 'none', bottom: '#ff4fa0', skirt: false, trim: null, shoe: '#f4efe8', scarf: '#f4efe8' }, gd: 'G:surprise:…', after: 'G:blush:수영장 물 채울게요. 지금. 당장. …보지 마요, 나 일하러 가는 거예요.' },
+  ];
+  // 구달 옷: 반응 대사와 함께
+  const G0 = PX.GD.APP;
+  const plain = { dress: false, apron: null, frill: null, petticoat: null, puff: false, sleeve: 'long' };
+  PX.GD.GD_OUTFITS = [
+    { id: 'maid', name: '🖤 검정 메이드복 (기본)', app: {}, lines: ['G:normal:…원래대로. 이게 차라리 나아요. 익숙해서.'] },
+    { id: 'pink', name: '🐆 핑크 호피 메이드복', app: { top: '#ff8fb5', bottom: '#d9a35a', apron: '#1d1a22', frill: '#ff4fa0', collar: '#1d1a22', ribbon: '#ff4fa0', petticoat: '#1d1a22' }, lines: ['G:angry:……{호}.', 'G:bored:…오늘만이에요. 딱 오늘만. 사진 찍으면 진짜 퇴사.'] },
+    { id: 'white', name: '🤍 화이트 메이드복', app: { top: '#f4efe8', bottom: '#f4efe8', apron: '#ffc0d6', frill: '#ffc0d6', collar: '#ffffff', ribbon: '#ff7aa2', petticoat: '#ffffff' }, lines: ['G:bored:흰색은 김치찌개 끓이다 다 튀어요.', 'G:smirk:…그래도 입으라면 입죠. 빨래는 내가 하니까.'] },
+    { id: 'suit', name: '🕴️ 옛날 정장', app: Object.assign({}, plain, { top: '#1d1c22', bottom: '#1d1c22', coat: '#2a2830', collar: '#f4efe8', ribbon: '#7a2f45' }), lines: ['G:normal:…', 'N::검은 정장을 입은 구달이 거울 앞에 선다. 어깨가 넓고, 눈빛이 달라진다.', 'G:smirk:…아직 맞네.', 'G:bored:이거 입으면 옛날 버릇 나와요. 오래는 안 입을래요.'] },
+    { id: 'jersey', name: '🩶 추리닝', app: Object.assign({}, plain, { top: '#3a3f4a', bottom: '#3a3f4a', stripe: null, hood: true, collar: null }), lines: ['G:smile:…살 것 같다.', 'G:bored:이게 원래 조폭 정장이에요. 드라마가 거짓말하는 거고.'] },
+    { id: 'apron', name: '🍳 흰 티 + 앞치마', app: Object.assign({}, plain, { top: '#f4efe8', bottom: '#2f2f35', sleeve: 'short', apron: '#1d1a22', collar: null }), lines: ['G:normal:이건 좀 요리사 같네요. 프릴 없어서 좋아요.', 'G:smirk:…문신 다 보이는데 괜찮아요?'] },
+    { id: 'pajama', name: '🌙 줄무늬 잠옷', app: Object.assign({}, plain, { top: '#9fb8d8', bottom: '#9fb8d8', stripe: '#7f98b8', collar: null }), lines: ['G:bored:…낮에 잠옷 입히는 이유가 뭐예요.', 'Y::귀여워서.', 'G:blush:…198한테 귀엽다는 말 하지 마요.'] },
+  ];
+  const fresh = (base, over) => { const a = Object.assign({}, base, over); delete a._k; return a; }; // _k = 그림 캐시 키 (복사하면 안 됨)
+  PX.GD.myApp = id => { const o = PX.GD.MY_OUTFITS.find(x => x.id === id) || PX.GD.MY_OUTFITS[0]; return fresh(P0, o.app); };
+  PX.GD.gdAppOf = id => { const o = PX.GD.GD_OUTFITS.find(x => x.id === id) || PX.GD.GD_OUTFITS[0]; return fresh(G0, o.app); };
 })();

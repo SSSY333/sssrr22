@@ -215,7 +215,6 @@ PX.S = (() => {
       for (const [ex, out] of [[eL, -1], [eR, 1]]) {
         R(ex - 1, ey - 2, 3, 1, lash);                 // 윗 속눈썹 라인
         R(out < 0 ? ex - 2 : ex + 3, ey - 1, 1, 1, lash); // 살짝 내려간 눈꼬리 (나른함)
-        R(ex, ey - 3, 2, 1, lid);                      // 쌍꺼풀
         const h = face === 'surprise' ? 3 : 2;
         R(ex, ey - 1, 2, h, eye);
         R(ex + (out < 0 ? 0 : 1), ey - 1, 1, 1, '#ffffff');

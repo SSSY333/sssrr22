@@ -9,7 +9,7 @@
   let S = null;
   function newState(name, dog) {
     return { v: 2, name, dog, day: 1, min: 11 * 60, startWd: new Date().getDay(), map: '1f', px: 8.5, py: 10.5,
-      gd: { af: 8, st: 35, map: '1f', x: 6.5, y: 1.5 }, facts: {}, inv: {}, done: {}, ev: {}, eps: {}, errandCount: {}, lastBonusWeek: -1, outfit: null, lock: null };
+      gd: { af: 8, st: 35, map: '1f', x: 6.5, y: 1.5 }, facts: {}, inv: {}, done: {}, ev: {}, eps: {}, errandCount: {}, lastBonusWeek: -1, outfit: null, lock: null, myOutfit: 'basic', gdOutfit: 'maid' };
   }
   const Game = PX.Game = { mapId: '1f', modal: 0, player: null, actors: [] };
   let gd = null, dog = null;
@@ -206,7 +206,7 @@
     if (who === 'N') { cv.style.visibility = 'hidden'; return; }
     cv.style.visibility = 'visible'; g.imageSmoothingEnabled = false;
     if (who === 'D') { const f = PX.S.get(GD.DOG_APP, 'idle', 0, 'F', 'smile'); g.drawImage(f.c, (cv.width - f.c.width * 2.5) / 2, 14, f.c.width * 2.5, f.c.height * 2.5); return; }
-    const app = who === 'G' ? gdApp() : GD.PLAYER_APP;
+    const app = who === 'G' ? gdApp() : myApp();
     const f = PX.S.get(app, 'idle', 0, 'F', face || 'normal');
     const sw = app.big ? 30 : 26, sh = app.big ? 34 : 30, sx = f.ax - sw / 2, sy = Math.max(0, f.headY - 6);
     g.drawImage(f.c, sx, sy, sw, sh, (cv.width - sw * 2) / 2, 0, sw * 2, sh * 2);
@@ -257,7 +257,7 @@
       const k = await choose(ep.choice.opts.map(o => o.label), ep.choice.q);
       const o = ep.choice.opts[k];
       await say(o.lines);
-      if (!replay) { addRel(o.af, o.st); if (o.outfit) { S.outfit = { kind: o.outfit, day: S.day }; gd.app = gdApp(); } if (!S.eps[ep.id + '#']) S.eps[ep.id + '#'] = k; }
+      if (!replay) { addRel(o.af, o.st); if (o.outfit) { S.gdOutfit = o.outfit; gd.app = gdApp(); } if (!S.eps[ep.id + '#']) S.eps[ep.id + '#'] = k; }
     } else if (!replay && (ep.af || ep.st)) addRel(ep.af, ep.st);
     if (!replay && ep.fact) unlock(ep.fact);
     if (!replay) setTimeout(() => toast(`📖 에피소드 「${fill(ep.title)}」`), 300);
@@ -283,7 +283,9 @@
 
   // ---------------- 구달 메뉴 ----------------
   const recentTalks = [];
-  function gdApp() { return S && S.outfit && S.outfit.day === S.day && S.outfit.kind === 'pink' ? GD.APP_PINK : GD.APP; }
+  const appCache = {};
+  function gdApp() { const id = (S && S.gdOutfit) || 'maid'; return appCache['g' + id] || (appCache['g' + id] = GD.gdAppOf(id)); }
+  function myApp() { const id = (S && S.myOutfit) || 'basic'; return appCache['m' + id] || (appCache['m' + id] = GD.myApp(id)); }
   async function gudalMenu() {
     if (Game.modal) return;
     gd.stop(); AI.moving = false;
@@ -409,9 +411,10 @@
 
   // ---------------- 정보창 ----------------
   function openProfile(tab = 'gd') {
+    if (tab === 'edit') { PX.Editor.open($('sheet'), closeSheet); return; }
     const P = GD.PROFILE, ME = GD.ME, st = stage(), bar = (v, c) => `<span class="bar"><i style="width:${v}%;background:${c}"></i></span>`;
     const li = arr => arr.map(x => `<li>${fill(x)}</li>`).join('');
-    const tabs = [['gd', '구달'], ['me', '나'], ['dog', S.dog], ['ep', '에피소드']].map(([k, n]) => `<button class="tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
+    const tabs = [['gd', '구달'], ['me', '나'], ['dog', S.dog], ['ep', '에피소드'], ['edit', '✏️ 편집']].map(([k, n]) => `<button class="tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
     let body = '';
     if (tab === 'gd') {
       const facts = Object.keys(GD.FACTS).map(k => S.facts[k] ? `<li>${fill(GD.FACTS[k])}</li>` : '<li class="lock">??? — 더 친해지거나 말을 걸어 보자</li>').join('');
@@ -440,7 +443,7 @@
     if (sheet.classList.contains('hidden')) { sheet.classList.remove('hidden'); Game.modal++; }
     const cv = $('pfCv');
     if (cv) {
-      const app = tab === 'gd' ? gdApp() : tab === 'me' ? GD.PLAYER_APP : GD.DOG_APP, f = PX.S.get(app, 'idle', 0, 'F', tab === 'gd' ? 'bored' : 'normal');
+      const app = tab === 'gd' ? gdApp() : tab === 'me' ? myApp() : GD.DOG_APP, f = PX.S.get(app, 'idle', 0, 'F', tab === 'gd' ? 'bored' : 'normal');
       const g = cv.getContext('2d'), sc = tab === 'dog' ? 3 : 2; g.imageSmoothingEnabled = false;
       g.drawImage(f.c, (cv.width - f.c.width * sc) / 2, cv.height - f.c.height * sc - 4, f.c.width * sc, f.c.height * sc);
     }
@@ -467,7 +470,7 @@
   }
 
   // ---------------- 플레이어 상호작용 ----------------
-  const USE_LABEL = { bed: '🛏️ 눕기', sit: '🪑 앉기', fridge: '🧊 냉장고', kitchen: '🍳 주방', tv: '📺 TV', vanity: '💄 화장대', wardrobe: '👗 드레스룸', shop: '🛒 계산대', vending: '🥤 자판기', smoke: '🚬 재떨이', laundry: '👕 빨래 건조대', washer: '🫧 세탁기', sink: '🚰 싱크대', bbq: '🍖 바비큐 그릴', dogbed: '🐶 강아지 방석' };
+  const USE_LABEL = { piano: '🎹 피아노', gdshelf: '🔍 구달의 선반', bath: '🛁 욕조', bed: '🛏️ 눕기', sit: '🪑 앉기', fridge: '🧊 냉장고', kitchen: '🍳 주방', tv: '📺 TV', vanity: '💄 화장대', wardrobe: '👗 드레스룸', shop: '🛒 계산대', vending: '🥤 자판기', smoke: '🚬 재떨이', laundry: '👕 빨래 건조대', washer: '🫧 세탁기', sink: '🚰 싱크대', bbq: '🍖 바비큐 그릴', dogbed: '🐶 강아지 방석' };
   function interactables() {
     const m = W.maps[Game.mapId], list = [];
     if (gd.map === Game.mapId) list.push({ type: 'gd', a: gd, x: gd.x, y: gd.y, label: S.lock && Game.mapId === 'veranda' ? '💬 갇힌 구달' : '💬 구달', fn: gudalMenu });
@@ -526,16 +529,44 @@
       case 'kitchen': await say(['N::프라이팬이 반짝반짝하다. 기름때 하나 없다.', gd.map === Game.mapId ? 'G:bored:주방 건들지 마요. 내 구역이에요.' : 'N::주방은 구달의 구역이다.']); break;
       case 'tv': toast('📺 드라마에서 조폭 보스가 정장을 입고 나온다.'); break;
       case 'vanity': toast('💄 거울 속의 고양이상. 오늘도 덤덤하게 예쁘다.'); break;
-      case 'wardrobe': await say(['N::블랙, 핑크, 호피. 반짝이는 옷이 빽빽하다.', 'N::구석에 다림질된 검정 메이드복 세 벌이 걸려 있다. 4XL 태그가 보인다.']); unlock('size'); break;
+      case 'wardrobe': return wardrobe();
       case 'laundry': await say(['N::빨래가 칼같이 널려 있다. 호피 양말이 무늬 방향까지 맞춰져 있다.']); break;
       case 'washer': await say(['N::세탁기 위에 「레이스 넣지 마시오 — 구달」 이라고 써 붙어 있다.']); break;
       case 'sink': toast('🚰 물때 하나 없는 싱크대.'); break;
       case 'smoke': await say(['N::재떨이. 꽁초가 전부 같은 브랜드다.']); break;
+      case 'piano': await say([U.pick(['N::피아노 뚜껑을 열었다. 아무도 칠 줄 모른다.', 'N::건반을 하나 눌렀다. 1층 어딘가에서 구달의 목소리. 「…그거 조율 비싸요.」', 'N::피아노 위에 구달이 올려 둔 강아지 간식 통이 있다.'])]); break;
+      case 'gdshelf': await say(['N::구달의 작은 선반. 다 쓴 라이터 세 개, 강아지 털 돌돌이, 접힌 빚 상환표, 그리고 핑크 머리끈 하나.', 'N::…핑크 머리끈은 왜 여기 있지.']); break;
       case 'dogbed': await say([`N::${S.dog}의 핑크 방석. 털이 소복하다. 구달이 매일 아침 돌돌이로 민다.`]); break;
       case 'vending': toast('🥤 자판기 — 현금이 없다. 카드만 있다.'); break;
+      case 'bath': toast('🛁 거품 입욕제가 핑크색이다. 구달이 매일 닦는다.'); break;
       case 'bbq': return bbq();
       case 'shop': return shop();
       default: toast('🔍 ' + (o.f.name || '물건'));
+    }
+  }
+  async function wardrobe() {
+    const k = await choose(['👗 내 옷 갈아입기', '🎀 구달 옷 골라 주기', '닫기'], '드레스룸 · 블랙, 핑크, 호피가 빽빽하다');
+    if (k === 0) {
+      const list = GD.MY_OUTFITS.map(o => ({ label: o.name, sub: o.id === S.myOutfit ? '입는 중' : '' })); list.push({ label: '그만두기', dim: true });
+      const j = await choose(list, '무엇을 입을까?'); if (j >= GD.MY_OUTFITS.length) return;
+      const o = GD.MY_OUTFITS[j];
+      $('fade').classList.add('on'); await new Promise(r => setTimeout(r, 250)); S.myOutfit = o.id; Game.player.app = myApp(); $('fade').classList.remove('on');
+      toast(`👗 ${o.name} 로 갈아입었다`);
+      if (o.gd && gd.map === Game.mapId && U.dist(gd.x, gd.y, Game.player.x, Game.player.y) < 8 && !S.lock) await say([o.gd].concat(o.after ? [o.after] : []));
+      save(); return;
+    }
+    if (k === 1) {
+      if (S.lock) { toast('구달은 베란다에 갇혀 있다.'); return; }
+      const list = GD.GD_OUTFITS.map(o => ({ label: o.name, sub: o.id === S.gdOutfit ? '입는 중' : '' })); list.push({ label: '그만두기', dim: true });
+      const j = await choose(list, '구달한테 뭘 입힐까?'); if (j >= GD.GD_OUTFITS.length) return;
+      const o = GD.GD_OUTFITS[j];
+      if (o.id === S.gdOutfit) { toast('이미 입고 있다'); return; }
+      endTask(); gd.stop();
+      if (gd.map === Game.mapId) { await new Promise(r => { goNearPlayer(r); setTimeout(r, 6000); }); }
+      $('fade').classList.add('on'); await new Promise(r => setTimeout(r, 300)); S.gdOutfit = o.id; gd.app = gdApp(); $('fade').classList.remove('on');
+      await say(o.lines);
+      addRel(1, o.id === 'maid' ? -3 : o.id === 'jersey' ? -6 : 5);
+      save();
     }
   }
   async function bbq() {
@@ -744,6 +775,7 @@
         if (Math.floor(before / 30) !== Math.floor(S.min / 30)) { const rest = /담배|TV|낮잠|취침/.test(curActivity()) ? 3 : 1; S.gd.st = U.clamp(S.gd.st - rest, 0, 100); }
       }
       if (gd.app !== gdApp()) gd.app = gdApp();
+      if (Game.player.app !== myApp()) Game.player.app = myApp();
       moveInput(dt);
       for (const a of Game.actors) a.update(dt);
       aiTick(dt); dogTick(dt); ambient(dt);
@@ -765,7 +797,8 @@
   function start(state, fresh) {
     S = state;
     Game.mapId = S.map;
-    Game.player = new A.Actor('me', GD.PLAYER_APP, { name: S.name, map: S.map, x: S.px, y: S.py, speed: 3.6 });
+    S.myOutfit = S.myOutfit || 'basic'; S.gdOutfit = S.gdOutfit || 'maid';
+    Game.player = new A.Actor('me', myApp(), { name: S.name, map: S.map, x: S.px, y: S.py, speed: 3.6 });
     gd = Game.gd = new A.Actor('gd', gdApp(), { name: '구달', map: S.gd.map, x: S.gd.x, y: S.gd.y, speed: 2.8 });
     dog = Game.dog = new A.Actor('dog', GD.DOG_APP, { name: S.dog, map: S.map, x: S.px - 1, y: S.py + 1, speed: 2.6 });
     gd.face = 'bored';
@@ -792,6 +825,7 @@
       if (!d) { $('dogIn').focus(); toast('강아지 이름을 지어 주세요'); return; }
       start(newState(n, d), true);
     }, old ? 'ghost' : 'big');
+    mk(`✏️ 대사 · 설정 편집${PX.Editor.count() ? ` (${PX.Editor.count()}개 고침)` : ''}`, () => { $('sheet').classList.remove('hidden'); PX.Editor.open($('sheet'), () => { $('sheet').classList.add('hidden'); title(); }); }, 'ghost');
     const cv = $('titleArt'), g = cv.getContext('2d');
     g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
     const f = PX.S.get(GD.APP, 'smoke', 1, 'F', 'bored'), f2 = PX.S.get(GD.PLAYER_APP, 'idle', 0, 'F', 'normal'), f3 = PX.S.get(GD.DOG_APP, 'idle', 0, 'F', 'smile');

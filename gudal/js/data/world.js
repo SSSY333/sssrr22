@@ -42,6 +42,7 @@
   yd.push(['bbq', 2, 17, 0, 'yard.bbq'], ['patiotable', 5, 19, 0], ['patiochair', 4, 19, 1, 'yard.chair1'], ['patiochair', 7, 20, 3, 'yard.chair2'], ['patiochair', 5, 21, 2, 'yard.chair3'], ['patiochair', 6, 18, 0], ['benchout', 3, 23, 0, 'yard.moon'], ['bollard', 1, 16, 0], ['bollard', 9, 24, 0]);
   // 구달의 흡연 구역 (집 안은 금연)
   yd.push(['ashtray', 31, 23, 0]);
+  yd.push(['doghouse', 6, 26, 0], ['swing', 18, 21, 0, 'yard.swing'], ['flowerbox', 8, 13, 0], ['flowerbox', 16, 13, 0], ['flowerbox', 2, 13, 0], ['flowerpot', 21, 14, 0], ['dogtoys', 7, 24, 0]);
   yard.spots = { 'yard.smoke': [30, 23, 1, 'stand'], 'yard.lawn': [9, 27, 0, 'stand'], 'yard.pool': [22, 8, 1, 'stand'], 'yard.gate': [13, 27, 0, 'stand'], 'yard.grill': [3, 18, 2, 'stand'] };
   yard.portals = [{ x: 13, y: 29, to: 'town', at: [10.5, 16.5], label: '🚪 대문 밖으로' }];
   out('yard', yard);
@@ -57,21 +58,30 @@
       ['bigtv', 0, 6, 3, '1f.tv'], ['leopard', 2, 6, 0], ['sofa_black', 5, 6, 1, '1f.sofa'], ['floorlamp', 5, 9, 0], ['neonheart', 0, 10, 0], ['dogbed', 2, 10, 0, '1f.dogbed'],
       ['futon', 15, 9, 0, '1f.futon'], ['crates', 14, 12, 0], ['@', 14, 9, 1, '1f.gdroom', 'stand'],
       ['shoeshelf', 9, 12, 0], ['bigplant', 7, 12, 0],
+      ['bookshelf', 2, 0, 0], ['winefridge', 11, 0, 0], ['barcart', 12, 0, 0], ['aquarium2', 0, 3, 3], ['coffeetable', 2, 6, 0],
+      ['piano', 11, 9, 0, '1f.piano'], ['beanbag', 4, 11, 0, '1f.beanbag'], ['dogtoys', 3, 11, 0], ['artframe', 13, 5, 0], ['massage', 13, 7, 3, '1f.massage'],
+      ['gdshelf', 13, 11, 0, '1f.gdshelf'], ['plant', 13, 0, 0],
       ['@', 3, 4, 0, '1f.clean1', 'work'], ['@', 11, 7, 3, '1f.clean2', 'work'], ['@', 8, 9, 0, '1f.clean3', 'work'],
     ],
     walls: [['B', 1.6, 'window', 1.2], ['B', 11.6, 'window', 1.8], ['L', 2.6, 'window', 1.4], ['L', 9.2, 'clock', 0.5]],
-    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 9.5], label: '⬆️ 2층으로' }] });
+    portals: [{ spot: '1f.stairs', to: '2f', at: [9.5, 10.5], label: '⬆️ 2층으로' }] });
 
   // =============== 2층 (14×11) — 블랙 & 핑크 ===============
-  room('2f', { name: '우리 집 · 2층 침실', w: 14, h: 11, floor: 'oak', wall: '#f6ecf0', exit: 12, exitTo: ['1f', 14.5, 3.5], exitLabel: '⬇️ 1층으로',
+  room('2f', { name: '우리 집 · 2층 침실 · 드레스룸', w: 16, h: 13, floor: 'oak', wall: '#f6ecf0', exit: 10, exitTo: ['1f', 14.5, 3.5], exitLabel: '⬇️ 1층으로',
     furn: [
       ['neonheart', 0, 0, 0], ['bed_gal', 1, 0, 0, '2f.bed'], ['sidetable', 3, 0, 0], ['vanity', 5, 0, 0, '2f.vanity'], ['mirror', 6, 0, 0],
-      ['wardrobe_black', 8, 0, 0, '2f.wardrobe'], ['wardrobe_black', 10, 0, 0], ['shoeshelf', 12, 0, 0],
-      ['glassdoor', 0, 4, 0, '2f.veranda'], ['leopard', 3, 4, 0], ['bunnyplush', 3, 2, 0], ['sofa_pink', 6, 4, 1, '2f.sofa'], ['floorlamp', 6, 7, 0],
-      ['stairsdown', 12, 8, 0], ['bigplant', 0, 10, 0],
-      ['@', 9, 6, 0, '2f.clean1', 'work'], ['@', 3, 8, 0, '2f.clean2', 'work'],
+      // 드레스룸 (오른쪽 뒤)
+      ['wardrobe_black', 8, 0, 0, '2f.wardrobe'], ['clothesrack', 10, 0, 0], ['clothesrack2', 12, 0, 0], ['shoeshelf', 14, 0, 0],
+      ['bagshelf', 15, 2, 3], ['jewelry', 11, 3, 0], ['mirror', 9, 3, 0],
+      // 거실 공간
+      ['glassdoor', 0, 4, 0, '2f.veranda'], ['leopard', 3, 4, 0], ['bunnyplush', 3, 2, 0], ['sofa_pink', 6, 5, 1, '2f.sofa'], ['coffeetable', 3, 6, 0],
+      ['beanbag', 2, 8, 0, '2f.beanbag'], ['floorlamp', 6, 8, 0], ['artframe', 0, 8, 0], ['dogbed', 4, 11, 0, '2f.dogbed'], ['bigplant', 0, 12, 0], ['dogtoys', 5, 10, 0],
+      // 욕실 코너 (오른쪽 앞)
+      ['bathtub', 13, 9, 0, '2f.bath'], ['sink', 15, 11, 0], ['candles', 12, 11, 0], ['plant', 15, 8, 0],
+      ['stairsdown', 10, 10, 0],
+      ['@', 9, 6, 0, '2f.clean1', 'work'], ['@', 3, 9, 0, '2f.clean2', 'work'],
     ],
-    walls: [['B', 3.7, 'window', 1.0], ['B', 7.2, 'poster', 0.6], ['L', 7.6, 'window', 1.2]],
+    walls: [['B', 3.7, 'window', 1.0], ['B', 7.2, 'poster', 0.6], ['L', 7.0, 'window', 1.2], ['L', 11.0, 'window', 0.9]],
     portals: [{ spot: '2f.veranda', to: 'veranda', at: [1.5, 1.5], label: '🌙 베란다로' }] });
 
   // =============== 2층 베란다 (9×6) ===============
