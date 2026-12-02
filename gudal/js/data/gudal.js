@@ -333,11 +333,11 @@
   PX.GD = { ME, PROFILE, FACTS, STAGES, SCHED, MUTTER, TALK, TALK_ALIAS, TALK_STAGE, ERRANDS, CARE, TEASE, FLIRT, SPAM, STRIKE, DOG, EPISODES, MORNING };
 
   // ---------------- 외형 ----------------
-  // 구달: 더 큰 체격 · 반쯤 넘겨 묶은 머리 · 나른한 눈 · 수염 자국 · 볼 흉터 · 귀걸이 · 흰 카라
+  // 구달: 더 큰 체격 · 귀를 살짝 덮는 남자 머리 · 크고 또렷한 눈(눈꼬리 살짝 나른) · 볼 흉터 · 귀걸이 · 흰 카라
   PX.GD.APP = {
-    big: true, body: 'huge', skin: '#d8a27c', hair: 'tied', hairColor: '#17141a', eye: '#2a1f1c', eyeStyle: 'lazy', brows: '#17141a', browCut: true,
+    big: true, body: 'huge', skin: '#d8a27c', hair: 'mens', hairColor: '#17141a', eye: '#2a1f1c', eyeStyle: 'hand', brows: '#17141a', browCut: true,
     top: '#1d1a22', bottom: '#1d1a22', shoe: '#120e14', sleeve: 'short', puff: true, dress: true, petticoat: '#f4efe4',
-    apron: '#f4efe4', frill: '#f4efe4', collar: '#f4efe4', ribbon: '#1d1a22', tattoo: '#36405e', scars: true, stubble: '#b98a68', earring: '#e8e8f0', noBlush: true,
+    apron: '#f4efe4', frill: '#f4efe4', collar: '#f4efe4', ribbon: '#1d1a22', tattoo: '#36405e', scars: true, earring: '#e8e8f0', noBlush: true,
   };
   PX.GD.APP_PINK = Object.assign({}, PX.GD.APP, { top: '#ff8fb5', bottom: '#d9a35a', apron: '#1d1a22', frill: '#ff4fa0', collar: '#1d1a22', ribbon: '#ff4fa0', petticoat: '#1d1a22' });
   // 플레이어: 긴 흑발 · 고양이상 · 블랙 & 핑크

@@ -210,7 +210,22 @@ PX.S = (() => {
     const ey = hy + (app.big ? 9 : 8), eL = hx + 4, eR = hx + hw - 6;
     const eye = app.eye, blushC = '#ff9aa8';
     const blink = face === 'normal' && fr % 23 === 22;
-    if (face === 'smile' || face === 'sleep' || blink) {
+    if (app.eyeStyle === 'hand' && face !== 'sleep' && face !== 'smile' && !blink) {
+      const lash = '#1a1418', lid = shade(app.skin, -0.28);
+      for (const [ex, out] of [[eL, -1], [eR, 1]]) {
+        R(ex - 1, ey - 2, 4, 1, lash);                 // 윗 속눈썹 라인
+        R(out < 0 ? ex - 2 : ex + 3, ey - 1, 1, 1, lash); // 살짝 내려간 눈꼬리 (나른함)
+        R(ex - 1, ey - 3, 3, 1, lid);                  // 쌍꺼풀
+        const h = face === 'smirk' || face === 'bored' ? 2 : 3;
+        R(ex, ey - 1, 2, h, eye); R(ex + (out < 0 ? 1 : 0), ey - 1 + h, 1, 1, shade(eye, 0.3));
+        R(ex + (out < 0 ? 0 : 1), ey - 1, 1, 1, '#ffffff');
+        if (face === 'surprise') R(ex - 1, ey - 1, 1, 3, eye);
+      }
+      const bc = app.brows, by = ey - (face === 'angry' ? 4 : 5);
+      R(eL - 1, by, 3, 1, bc); R(eL - 2, by + 1, 1, 1, bc); R(eR, by, 3, 1, bc); R(eR + 3, by + 1, 1, 1, bc);
+      if (face === 'angry') { R(eL + 2, by + 1, 1, 1, bc); R(eR - 1, by + 1, 1, 1, bc); }
+    } else if (face === 'smile' || face === 'sleep' || blink) {
+
       R(eL, ey + 1, 2, 1, eye); R(eR, ey + 1, 2, 1, eye);
       if (face === 'smile') { R(eL - 1, ey + 2, 1, 1, eye); R(eR + 2, ey + 2, 1, 1, eye); }
     } else if (face === 'surprise') {
@@ -250,7 +265,7 @@ PX.S = (() => {
       if (face === 'smirk') { R(eL, ey - 1, 2, 1, shade(app.skin, -0.1)); }
       if (face === 'sad') { R(eL - 1, ey - 2, 2, 1, eye); R(eR + 1, ey - 2, 2, 1, eye); }
     }
-    if (app.brows && app.eyeStyle === 'sharp') { const bc = shade(app.brows, 0.18); R(eL - 1, ey - 3, 3, 1, bc); R(eR, ey - 3, 3, 1, bc); R(hx + Math.floor(hw / 2), ey + 3, 1, 1, shade(app.skin, -0.18)); }
+    if (app.eyeStyle === 'hand') { /* 눈썹은 위에서 */ } else if (app.brows && app.eyeStyle === 'sharp') { const bc = shade(app.brows, 0.18); R(eL - 1, ey - 3, 3, 1, bc); R(eR, ey - 3, 3, 1, bc); R(hx + Math.floor(hw / 2), ey + 3, 1, 1, shade(app.skin, -0.18)); }
     else if (app.brows) { R(eL - 1, ey - 2, 3, 1, app.brows); R(eR, ey - 2, 3, 1, app.brows); }
     // 입
     const my = hy + hh - 3, mx = hx + Math.floor(hw / 2) - 1;
@@ -357,6 +372,7 @@ PX.S = (() => {
       if (st === 'bun') { R(hx + hw / 2 - 3, hy - 5, 6, 5, col); }
       if (st === 'messybun') { R(hx + hw / 2 - 4, hy - 4, 8, 7, col); R(hx + hw / 2 - 2, hy - 3, 3, 1, hl); R(hx - 2, hy + hh - 3, 1, 3, dk); R(hx + hw + 1, hy + hh - 4, 1, 4, dk); }
       if (st === 'slick') { R(hx + 4, hy + 1, 6, 1, hl); }
+      if (st === 'mens') { R(hx - 1, hy + hh - 6, hw + 2, 3, col); R(hx, hy + hh - 3, hw, 1, dk); R(hx + 4, hy + 1, 6, 1, hl); }
       if (st === 'tied') { R(hx + hw / 2 - 2, hy + hh - 6, 4, 4, dk); R(hx + hw / 2 - 1, hy + hh - 7, 2, 1, '#1d1a22'); R(hx + hw / 2 - 1, hy + hh - 2, 2, 3, dk); R(hx - 1, hy + hh - 5, hw + 2, 2, shade(col, -0.3)); }
       if (st === 'curly' || st === 'perm' || st === 'wave') for (let i = -1; i < hw + 1; i += 3) R(hx + i, hy + Math.min(len, hh + 8) - 2, 2, 2, col);
       if (st === 'twin') { R(hx - 3, hy + 3, 3, 12, dk); R(hx + hw, hy + 3, 3, 12, dk); R(hx - 3, hy + 3, 3, 1, '#ff8fb0'); R(hx + hw, hy + 3, 3, 1, '#ff8fb0'); }
@@ -371,6 +387,11 @@ PX.S = (() => {
     if (app.big) { R(hx, hy - 2, hw, 3, col); R(hx - 1, hy, hw + 2, 3, col); } // 정수리
     else { R(hx + 2, hy - 1, hw - 4, 1, col); R(hx + 1, hy, hw - 2, 2, col); R(hx, hy + 1, hw, 2, col); }
     switch (st) {
+      case 'mens': // 귀를 살짝 덮는 남자 머리 + 옆으로 넘긴 앞머리
+        R(hx - 1, hy - 2, hw + 2, 4, col); R(hx + 1, hy - 3, hw - 3, 1, col);
+        R(hx - 1, hy + 2, 2, 7, col); R(hx + hw - 1, hy + 2, 2, 7, col); R(hx - 2, hy + 3, 1, 5, dk); R(hx + hw + 1, hy + 3, 1, 5, dk);
+        R(hx + 1, hy + 2, hw - 3, 2, col); R(hx + 1, hy + 4, 5, 1, col); R(hx + 1, hy + 5, 3, 1, col); R(hx + hw - 4, hy + 4, 2, 1, col);
+        R(hx + 6, hy + 4, 1, 1, dk); R(hx + 3, hy - 2, 6, 1, hl); R(hx + 9, hy - 1, 3, 1, hl); break;
       case 'tied': // 반쯤 넘겨 뒤로 묶은 중단발 + 이마로 흘러내린 잔머리 + 옆머리 짧게
         R(hx - 1, hy - 1, hw + 2, 3, col); R(hx - 1, hy + 2, 1, 4, shade(col, -0.3)); R(hx + hw, hy + 2, 1, 4, shade(col, -0.3));
         R(hx + 1, hy + 2, 4, 2, col); R(hx + 2, hy + 4, 2, 2, col); R(hx + 3, hy + 6, 1, 2, col);
