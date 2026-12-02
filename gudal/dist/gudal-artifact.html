@@ -112,21 +112,6 @@ h1 em { font-style: normal; color: var(--frill); text-shadow: 3px 3px 0 #000, 0 
 .replay { width: 30px; height: 30px; border-radius: 50%; background: var(--pink); color: #1d1a22; flex: none; }
 .sbody .ghost { width: 100%; margin-top: 8px; }
 
-/* 편집기 */
-.ed { display: flex; flex-direction: column; gap: 10px; }
-.ehead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ehead b { font-size: 17px; }
-.ghost.sm { padding: 6px 10px; font-size: 13px; width: auto !important; margin: 0 !important; }
-.ed select, .ed textarea { width: 100%; font: inherit; font-size: 15px; background: #15121a; color: var(--ink); border: 2px solid #4a4052; border-radius: 10px; padding: 8px 10px; user-select: text; }
-.ed textarea { line-height: 1.55; resize: vertical; min-height: 220px; font-family: 'Jua', system-ui, sans-serif; }
-.elist { list-style: none; padding: 0 !important; display: grid; gap: 6px; max-height: 46vh; overflow-y: auto; }
-.elist button { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; background: var(--panel2); font-size: 14px; }
-.elist button i { font-style: normal; font-size: 11px; color: #1d1a22; background: var(--gold); border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
-.erow { display: flex; gap: 8px; } .erow > * { flex: 1; margin: 0 !important; }
-.enote { margin: 0; font-size: 12px; color: var(--muted); }
-.ehelp { font-size: 13px; color: #d8cfe0; background: var(--panel2); border-radius: 10px; padding: 8px 10px; }
-.ehelp summary { cursor: pointer; color: var(--gold); } .ehelp p { margin: 6px 0 0; } .ehelp code { background: #15121a; padding: 1px 5px; border-radius: 5px; }
-
 </style>
 <canvas id="game"></canvas>
   <div id="bubbles"></div>
@@ -1358,7 +1343,7 @@ PX.S = (() => {
     const sit = pose === 'sit' || pose === 'eat';
     // gw_<grip>_<L|R> = 걸으며 접촉, gi_… = 서서 접촉 (grip: hand 손 · arm 팔짱 · waist 허리 · shoulder 어깨 · free 접촉 없이 나란히)
     const gp = /^g([wi])_(\w+)_([LR])$/.exec(pose);
-    const walk = pose === 'walk' || pose === 'walkhold' || pose === 'walkholdL' || (gp && gp[1] === 'w');
+    const walk = pose === 'walk' || pose === 'walkcarry' || pose === 'walkhold' || pose === 'walkholdL' || (gp && gp[1] === 'w');
     const phase = walk ? [0, 1, 0, -1][fr % 4] : 0;
     const bob = walk ? (fr % 2) : (pose === 'idle' ? (fr % 2) : 0);
     // 다리
@@ -1435,7 +1420,7 @@ PX.S = (() => {
       };
       const L = tx - aw, Rr = tx + B.tw, alen = B.th - 1;
       const swing = walk ? phase : 0;
-      const armPose = pose === 'walkhold' ? 'hold' : pose === 'walkholdL' ? 'holdL' : gp ? 'grip' : pose;
+      const armPose = pose === 'walkcarry' || pose === 'carrydog' ? 'hug' : pose === 'walkhold' ? 'hold' : pose === 'walkholdL' ? 'holdL' : gp ? 'grip' : pose;
       switch (armPose) {
         case 'wave': arm(L, ay0 + swing, alen, 0); arm(Rr, ay0, alen, 2); R(Rr - 1, ay0 - alen - 2 - (fr % 2), aw + 2, 2, skin); break;
         case 'hug': case 'carry': case 'work': {
@@ -2800,6 +2785,14 @@ PX.W = (() => {
     call: ['N::"{D}." 부르자 {D}가 엉덩이를 흔들며 굴러온다. 걷는 건지 구르는 건지 모르겠다.', 'N::{D}가 못 들은 척한다. 도도한 건 주인을 닮았다.'],
     bark: ['왈!', '끙.', '헥헥', '킁킁', '…왈.'],
     gdMutter: ['…{D} 씨, 거기 앉으시면 털 묻어요.', '{D} 씨 밥 드세요.', '야… 아니, {D} 씨. 프릴 물지 마세요.', '…착하다. 아무한테도 말하지 마라.'],
+    hug: ['N::{D}를 안아 올렸다. 생각보다 묵직하다. 털이 얼굴까지 올라온다.', 'N::{D}가 품에 안기자마자 턱을 어깨에 얹는다. 내려갈 생각이 없다.', 'N::안아 들자 {D}가 "끙" 하고 만족스러운 소리를 낸다.'],
+    gdHug: [
+      ['G:bored:…지금 일하는 중인데요.', 'Y::안고 해.', 'G:angry:청소를 개 안고 어떻게 해요.', 'N::구달이 투덜대며 {D}를 한 팔로 번쩍 안아 든다. 198cm 품에 안기니 {D}가 찹쌀떡처럼 보인다.', 'G:normal:…{D} 씨, 편하세요? 네, 편하시네요.'],
+      ['G:smirk:{D} 씨 안는 건 업무 범위 맞아요. 이건 해 줄게요.', 'N::구달이 {D}를 조심스럽게 받아 든다. 큰 손이 등을 받친다.', 'G:bored:…털 날려요. 앞치마 또 빨아야겠네.'],
+      ['G:bored:…{D} 씨가 저한테 오고 싶어 하는 거예요, {호}가 시키는 거예요?', 'Y::둘 다.', 'G:smirk:그럼 어쩔 수 없죠.', 'N::{D}가 구달 품에서 프릴을 핥는다.'],
+    ],
+    gdPutDown: [['G:normal:{D} 씨, 내려가실게요. …아 왜 안 떨어져요.', 'N::{D}가 앞치마를 물고 버틴다. 구달이 한참 걸려 내려놓는다.'], ['G:bored:팔 저려요. {D} 씨 요즘 간식 너무 드셨어요.', 'N::구달이 {D}를 바닥에 살포시 내려놓는다. 손길이 생각보다 다정하다.']],
+    gdHolding: ['…{D} 씨 무거워요. 살찌셨어요.', '이러고 청소하는 메이드 봤어요?', '{D} 씨, 털 그만 날리세요.', '…따뜻하긴 하네.', '{D} 씨 침 흘리지 마세요. 프릴에.'],
   };
 
   // ---------------- 에피소드 ----------------
@@ -2897,146 +2890,83 @@ PX.W = (() => {
 
 </script>
   <script>
-/* js/game/editor.js */
-// 대사 · 설정 편집기 — 게임 안에서 고친 내용은 이 브라우저에 저장되고, 내보내기/가져오기로 옮길 수 있다
+/* js/data/script_edits.js */
+// 대사집에서 고친 내용 (tools/script-import.js 가 자동으로 만든다 — 직접 고치지 않아도 됨)
 'use strict';
-PX.Editor = (() => {
-  const GD = PX.GD, KEY = 'gudal.edits.v1';
-  const FACE_KO = { normal: '', bored: '시큰둥', smirk: '씩', angry: '화남', surprise: '놀람', smile: '웃음', blush: '부끄', sad: '슬픔' };
-  const FACE_EN = Object.fromEntries(Object.entries(FACE_KO).filter(([, v]) => v).map(([k, v]) => [v, k]));
-  const WHO_KO = { G: '구달', Y: '나', N: '지문', D: '강아지' }, WHO_EN = { 구달: 'G', 나: 'Y', 지문: 'N', 강아지: 'D' };
+PX.SCRIPT_EDITS = {};
 
-  // ---------- 형식 변환 ----------
+</script>
+  <script>
+/* js/data/script_map.js */
+// 대사집 ↔ 게임 데이터 연결표
+//  - 브라우저: script_edits.js(대사집에서 고친 내용)를 게임 데이터(PX.GD)에 덮어씀
+//  - node: tools/script-export.js · tools/script-import.js 가 같은 표를 씀
+'use strict';
+(function (root) {
+  const FACE_KO = { normal: '', bored: '시큰둥', smirk: '씩', angry: '화남', surprise: '놀람', smile: '웃음', blush: '부끄', sad: '슬픔' };
+  const FACE_EN = {}; for (const k in FACE_KO) if (FACE_KO[k]) FACE_EN[FACE_KO[k]] = k;
+  const WHO_KO = { G: '구달', Y: '나', N: '지문', D: '강아지' }, WHO_EN = { 구달: 'G', 나: 'Y', 지문: 'N', 강아지: 'D' };
   function lineToText(l) {
     const i1 = l.indexOf(':'), i2 = l.indexOf(':', i1 + 1);
     const who = l.slice(0, i1), face = l.slice(i1 + 1, i2), t = l.slice(i2 + 1);
-    const f = FACE_KO[face] || (face && face !== 'normal' ? face : '');
+    const f = FACE_KO[face] !== undefined ? FACE_KO[face] : face;
     return `${WHO_KO[who] || who}${f ? `(${f})` : ''}: ${t}`;
   }
   function textToLine(s) {
-    const m = /^\s*(구달|나|지문|강아지)\s*(?:\(([^)]*)\))?\s*[:：]\s*(.*)$/.exec(s);
+    s = s.replace(/^\s*[-•*]\s+/, '');
+    const m = /^\s*(구달|나|지문|강아지)\s*(?:[(（]([^)）]*)[)）])?\s*[:：]\s*(.*)$/.exec(s);
     if (!m) return 'N::' + s.trim();
     const who = WHO_EN[m[1]], f = (m[2] || '').trim();
-    return `${who}:${who === 'G' ? (FACE_EN[f] || (FACE_KO[f] !== undefined ? f : 'normal')) : (FACE_EN[f] || '')}:${m[3].trim()}`;
+    const face = FACE_EN[f] || (FACE_KO[f] !== undefined ? f : (f ? 'normal' : (who === 'G' ? 'normal' : '')));
+    return `${who}:${face}:${m[3].trim()}`;
   }
+  const SEP = '〔다른 대사〕';
   const T = {
-    text: { to: v => String(v || ''), from: s => s.trim() },
-    list: { to: v => (v || []).join('\n'), from: s => s.split('\n').map(x => x.trim()).filter(Boolean) },
-    dlg: { to: v => (v || []).map(lineToText).join('\n'), from: s => s.split('\n').filter(x => x.trim()).map(textToLine) },
-    pool: { to: v => (v || []).map(b => b.map(lineToText).join('\n')).join('\n\n'), from: s => s.split(/\n\s*\n/).map(b => b.split('\n').filter(x => x.trim()).map(textToLine)).filter(b => b.length) },
-    dlglist: { to: v => (v || []).map(lineToText).join('\n'), from: s => s.split('\n').filter(x => x.trim()).map(textToLine) },
+    text: { to: v => String(v == null ? '' : v), from: ls => ls.map(x => x.trim()).filter(Boolean).join(' ') },
+    list: { to: v => (v || []).map(x => '- ' + x).join('\n'), from: ls => ls.map(x => x.replace(/^\s*[-•*]\s+/, '').trim()).filter(Boolean) },
+    dlg: { to: v => (v || []).map(lineToText).join('\n'), from: ls => ls.filter(x => x.trim()).map(textToLine) },
+    pool: { to: v => (v || []).map(b => b.map(lineToText).join('\n')).join(`\n${SEP}\n`),
+      from: ls => { const out = [[]]; for (const x of ls) { if (!x.trim()) continue; if (/^\s*[〔\[]\s*다른 대사\s*[〕\]]\s*$/.test(x) || /^\s*(---+|\*\s*\*\s*\*)\s*$/.test(x)) { out.push([]); continue; } out[out.length - 1].push(textToLine(x)); } return out.filter(b => b.length); } },
   };
+  T.dlglist = T.dlg;
 
-  // ---------- 고칠 수 있는 항목 ----------
-  const items = [];
-  const add = (group, title, path, type) => items.push({ group, title, path, type, key: path.join('/') });
-  const get = path => path.reduce((o, k) => (o == null ? o : o[k]), GD);
-  const set = (path, v) => { const o = get(path.slice(0, -1)); if (o) o[path[path.length - 1]] = v; };
-  (function register() {
-    const P = GD.PROFILE;
+  // 대사집 항목 목록 (장 · 제목 · 경로 · 형식)
+  function items(GD) {
+    const out = [], add = (sec, title, path, type) => out.push({ sec, title, path, type, key: path.join('/') });
     add('구달 설정', '한 줄 소개', ['PROFILE', 'summary'], 'text'); add('구달 설정', '외모', ['PROFILE', 'looks'], 'list');
     add('구달 설정', '성격', ['PROFILE', 'personality'], 'list'); add('구달 설정', '스트레스 원인', ['PROFILE', 'stress'], 'list'); add('구달 설정', '버티는 이유', ['PROFILE', 'why'], 'text');
-    for (const k in GD.FACTS) add('구달 설정', '알아낸 것 · ' + k, ['FACTS', k], 'text');
-    GD.STAGES.forEach((s, i) => { add('구달 설정', `관계 ${i + 1} 이름`, ['STAGES', i, 'name'], 'text'); add('구달 설정', `관계 ${i + 1} 설명`, ['STAGES', i, 'desc'], 'text'); add('구달 설정', `관계 ${i + 1} 호칭`, ['STAGES', i, 'ho'], 'text'); });
-    void P;
+    for (const k in GD.FACTS) add('구달 설정', '대화로 알아내는 사실 · ' + k, ['FACTS', k], 'text');
+    GD.STAGES.forEach((s, i) => { add('관계 단계', `${i + 1}단계 이름 (호감 ${s.min} 이상)`, ['STAGES', i, 'name'], 'text'); add('관계 단계', `${i + 1}단계 설명`, ['STAGES', i, 'desc'], 'text'); add('관계 단계', `${i + 1}단계 호칭`, ['STAGES', i, 'ho'], 'text'); });
     for (const k of ['looks', 'personality', 'life', 'taste']) add('내 설정', { looks: '외모', personality: '성격', life: '생활', taste: '취향' }[k], ['ME', k], 'list');
     add('내 설정', '반려견 한 줄', ['ME', 'pet'], 'text');
-    for (const k in GD.MUTTER) add('혼잣말', k, ['MUTTER', k], 'list');
-    for (const k in GD.TALK) add('말 걸기', k === 'idle' ? '평소' : k === 'cook' ? '요리 중' : k === 'clean' ? '1층 청소 중' : k === 'smoke' ? '마당 담배 중' : k, ['TALK', k], 'pool');
-    GD.TALK_STAGE.forEach((p, i) => add('말 걸기', `관계 단계 「${GD.STAGES[i].name}」`, ['TALK_STAGE', i], 'pool'));
-    GD.ERRANDS.forEach((e, i) => { add('심부름', e.label + ' · 메뉴 글', ['ERRANDS', i, 'label'], 'text'); add('심부름', e.label + ' · 시킬 때', ['ERRANDS', i, 'pre'], 'dlg'); add('심부름', e.label + ' · 끝났을 때', ['ERRANDS', i, 'post'], 'dlg'); });
-    GD.CARE.forEach((c, i) => { add('챙겨 주기', c.label + ' · 메뉴 글', ['CARE', i, 'label'], 'text'); if (c.lines) add('챙겨 주기', c.label + ' · 대사', ['CARE', i, 'lines'], 'dlg'); });
-    GD.TEASE.forEach((c, i) => { add('놀리기', c.label + ' · 메뉴 글', ['TEASE', i, 'label'], 'text'); add('놀리기', c.label + ' · 대사', ['TEASE', i, 'lines'], 'dlg'); });
-    GD.FLIRT.forEach((c, i) => { add('플러팅', c.label + ' · 메뉴 글', ['FLIRT', i, 'label'], 'text'); add('플러팅', c.label + ' · 호감 낮을 때', ['FLIRT', i, 'lo'], 'dlg'); add('플러팅', c.label + ' · 호감 중간', ['FLIRT', i, 'mid'], 'dlg'); add('플러팅', c.label + ' · 호감 높을 때', ['FLIRT', i, 'hi'], 'dlg'); });
+    const TK = { idle: '평소', cook: '요리 중', clean: '1층 청소 중', smoke: '마당 담배 중' };
+    for (const k in GD.TALK) add('말 걸기 (하는 일별)', TK[k] || k, ['TALK', k], 'pool');
+    GD.TALK_STAGE.forEach((p, i) => add('말 걸기 (관계 단계별)', GD.STAGES[i].name, ['TALK_STAGE', i], 'pool'));
+    for (const k in GD.MUTTER) add('혼잣말 (말풍선, 한 줄에 하나)', k, ['MUTTER', k], 'list');
+    GD.ERRANDS.forEach((e, i) => { add('심부름', `${e.label} — 메뉴 글`, ['ERRANDS', i, 'label'], 'text'); add('심부름', `${e.label} — 시킬 때`, ['ERRANDS', i, 'pre'], 'dlg'); add('심부름', `${e.label} — 끝났을 때`, ['ERRANDS', i, 'post'], 'dlg'); if (e.gain) add('심부름', `${e.label} — 받았을 때 알림`, ['ERRANDS', i, 'gain'], 'text'); });
+    GD.CARE.forEach((c, i) => { add('챙겨 주기', `${c.label} — 메뉴 글`, ['CARE', i, 'label'], 'text'); if (c.lines) add('챙겨 주기', `${c.label} — 대사`, ['CARE', i, 'lines'], 'dlg'); });
+    GD.TEASE.forEach((c, i) => { add('놀리기', `${c.label} — 메뉴 글`, ['TEASE', i, 'label'], 'text'); add('놀리기', `${c.label} — 대사`, ['TEASE', i, 'lines'], 'dlg'); });
+    GD.FLIRT.forEach((c, i) => { add('플러팅', `${c.label} — 메뉴 글`, ['FLIRT', i, 'label'], 'text'); add('플러팅', `${c.label} — 호감 40 미만`, ['FLIRT', i, 'lo'], 'dlg'); add('플러팅', `${c.label} — 호감 40~69`, ['FLIRT', i, 'mid'], 'dlg'); add('플러팅', `${c.label} — 호감 70 이상`, ['FLIRT', i, 'hi'], 'dlg'); });
     GD.EPISODES.forEach((e, i) => {
-      add('에피소드', e.title + ' · 제목', ['EPISODES', i, 'title'], 'text'); add('에피소드', e.title + ' · 본문', ['EPISODES', i, 'lines'], 'dlg');
-      if (e.choice) { add('에피소드', e.title + ' · 선택 질문', ['EPISODES', i, 'choice', 'q'], 'text'); e.choice.opts.forEach((o, j) => { add('에피소드', `${e.title} · 선택 ${j + 1} 글`, ['EPISODES', i, 'choice', 'opts', j, 'label'], 'text'); add('에피소드', `${e.title} · 선택 ${j + 1} 결과`, ['EPISODES', i, 'choice', 'opts', j, 'lines'], 'dlg'); }); }
+      add('에피소드', `${e.title} — 제목`, ['EPISODES', i, 'title'], 'text'); add('에피소드', `${e.title} — 본문`, ['EPISODES', i, 'lines'], 'dlg');
+      if (e.choice) { add('에피소드', `${e.title} — 선택지 질문`, ['EPISODES', i, 'choice', 'q'], 'text'); e.choice.opts.forEach((o, j) => { add('에피소드', `${e.title} — 선택 ${j + 1} 글`, ['EPISODES', i, 'choice', 'opts', j, 'label'], 'text'); add('에피소드', `${e.title} — 선택 ${j + 1} 결과`, ['EPISODES', i, 'choice', 'opts', j, 'lines'], 'dlg'); }); }
     });
-    GD.GD_OUTFITS.forEach((o, i) => add('옷', `구달 · ${o.name} 반응`, ['GD_OUTFITS', i, 'lines'], 'dlg'));
-    GD.MY_OUTFITS.forEach((o, i) => { if (o.gd) add('옷', `내 옷 · ${o.name} 에 대한 구달 반응`, ['MY_OUTFITS', i, 'gd'], 'text'); });
+    GD.GD_OUTFITS.forEach((o, i) => add('옷', `구달에게 「${o.name}」 입힐 때`, ['GD_OUTFITS', i, 'lines'], 'dlg'));
+    GD.MY_OUTFITS.forEach((o, i) => { if (o.gd) add('옷', `내가 「${o.name}」 입었을 때 구달 반응`, ['MY_OUTFITS', i, 'gd'], 'text'); if (o.after) add('옷', `내가 「${o.name}」 입었을 때 구달 반응 2`, ['MY_OUTFITS', i, 'after'], 'text'); });
+    add('강아지', '안아 올릴 때', ['DOG', 'hug'], 'dlglist'); add('강아지', '쓰다듬을 때', ['DOG', 'pet'], 'dlglist'); add('강아지', '간식 줄 때', ['DOG', 'snack'], 'dlglist'); add('강아지', '이름 부를 때', ['DOG', 'call'], 'dlglist');
+    add('강아지', '구달에게 안고 있으라고 할 때', ['DOG', 'gdHug'], 'pool'); add('강아지', '구달에게 내려놓으라고 할 때', ['DOG', 'gdPutDown'], 'pool');
+    add('강아지', '구달이 안고 있을 때 혼잣말', ['DOG', 'gdHolding'], 'list'); add('강아지', '구달이 강아지한테 하는 말', ['DOG', 'gdMutter'], 'list'); add('강아지', '짖는 소리', ['DOG', 'bark'], 'list');
     add('기타', '아침 인사', ['MORNING'], 'pool'); add('기타', '너무 자주 부를 때', ['SPAM'], 'pool'); add('기타', '파업할 때', ['STRIKE'], 'pool');
-    add('기타', '강아지 쓰다듬기', ['DOG', 'pet'], 'dlglist'); add('기타', '강아지 간식', ['DOG', 'snack'], 'dlglist'); add('기타', '강아지 이름 부르기', ['DOG', 'call'], 'dlglist');
-    add('기타', '강아지 짖는 소리', ['DOG', 'bark'], 'list'); add('기타', '구달이 강아지한테 하는 말', ['DOG', 'gdMutter'], 'list');
-  })();
-  const ORIG = {};
-  for (const it of items) ORIG[it.key] = JSON.parse(JSON.stringify(get(it.path) === undefined ? null : get(it.path)));
+    return out;
+  }
+  const get = (GD, path) => path.reduce((o, k) => (o == null ? o : o[k]), GD);
+  const set = (GD, path, v) => { const o = get(GD, path.slice(0, -1)); if (o) o[path[path.length - 1]] = v; };
+  function apply(GD, edits) { if (!edits) return 0; let n = 0; for (const it of items(GD)) if (it.key in edits) { set(GD, it.path, JSON.parse(JSON.stringify(edits[it.key]))); n++; } return n; }
 
-  // ---------- 저장 · 적용 ----------
-  let edits = {};
-  try { edits = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { edits = {}; }
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(edits)); } catch (e) { /* 저장 불가 */ } };
-  function applyAll() { for (const it of items) if (it.key in edits) set(it.path, JSON.parse(JSON.stringify(edits[it.key]))); }
-  applyAll();
-
-  // ---------- 화면 ----------
-  const GROUPS = [...new Set(items.map(i => i.group))];
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let host = null, onClose = null, group = GROUPS[0];
-  const HELP = `<details class="ehelp"><summary>쓰는 법</summary>
-    <p>대사는 한 줄에 하나씩: <code>구달(시큰둥): 대사</code> · <code>나: 대사</code> · <code>지문: 설명</code> · <code>강아지: 왈!</code></p>
-    <p>구달 표정: 시큰둥 · 씩 · 화남 · 놀람 · 웃음 · 부끄 · 슬픔 (안 쓰면 보통)</p>
-    <p>말 걸기·아침 인사처럼 여러 개 중 하나가 나오는 곳은 <b>빈 줄</b>로 묶음을 나눠요. 묶음을 더 쓰면 새 대사가 늘어나요.</p>
-    <p>바꿔 쓰는 글자: <code>{Y}</code> 내 이름 · <code>{D}</code> 강아지 이름 · <code>{호}</code> 구달이 부르는 호칭 · <code>{날씨}</code></p></details>`;
-  function open(el, close) { host = el; onClose = close; showGroup(group); }
-  function showGroup(g) {
-    group = g;
-    const list = items.filter(i => i.group === g);
-    host.innerHTML = `<div class="sbody ed"><div class="ehead"><b>✏️ 대사 · 설정 편집</b><button class="ghost sm" id="edClose">닫기</button></div>
-      <select id="edGroup">${GROUPS.map(x => `<option${x === g ? ' selected' : ''}>${x}</option>`).join('')}</select>${HELP}
-      <ul class="elist">${list.map((it, i) => `<li><button data-i="${items.indexOf(it)}">${esc(it.title.replace(/\{D\}/g, '강아지'))}${it.key in edits ? ' <i>고침</i>' : ''}</button></li>`).join('')}</ul>
-      <div class="erow"><button class="ghost" id="edExport">📤 내보내기</button><button class="ghost" id="edImport">📥 가져오기</button></div>
-      <p class="enote">고친 내용 ${Object.keys(edits).length}개 · 이 브라우저에 저장돼요. 다른 기기나 코드에 반영하려면 내보내기한 글을 복사해서 전달하세요.</p></div>`;
-    host.querySelector('#edGroup').onchange = e => showGroup(e.target.value);
-    host.querySelectorAll('.elist button').forEach(b => { b.onclick = () => showItem(items[+b.dataset.i]); });
-    host.querySelector('#edClose').onclick = () => onClose && onClose();
-    host.querySelector('#edExport').onclick = showExport;
-    host.querySelector('#edImport').onclick = showImport;
-  }
-  function showItem(it) {
-    const cur = T[it.type].to(get(it.path));
-    host.innerHTML = `<div class="sbody ed"><div class="ehead"><button class="ghost sm" id="edBack">← 목록</button><b>${esc(it.group)}</b><span></span></div>
-      <h3>${esc(it.title)}</h3>${HELP}
-      <textarea id="edText" rows="14" spellcheck="false">${esc(cur)}</textarea>
-      <div class="erow"><button class="big" id="edSave">저장</button><button class="ghost" id="edReset">원래대로</button></div>
-      <p class="enote" id="edMsg">${it.key in edits ? '고친 내용이 적용돼 있어요.' : '아직 원래 내용이에요.'}</p></div>`;
-    const ta = host.querySelector('#edText');
-    host.querySelector('#edBack').onclick = () => showGroup(it.group);
-    host.querySelector('#edSave').onclick = () => {
-      const v = T[it.type].from(ta.value);
-      if ((Array.isArray(v) && !v.length) || v === '') { host.querySelector('#edMsg').textContent = '비어 있으면 저장할 수 없어요. 원래대로 돌리려면 「원래대로」를 누르세요.'; return; }
-      edits[it.key] = v; set(it.path, JSON.parse(JSON.stringify(v))); persist();
-      host.querySelector('#edMsg').textContent = '저장했어요. 바로 게임에 적용돼요.';
-    };
-    host.querySelector('#edReset').onclick = () => {
-      delete edits[it.key]; set(it.path, JSON.parse(JSON.stringify(ORIG[it.key]))); persist();
-      ta.value = T[it.type].to(get(it.path)); host.querySelector('#edMsg').textContent = '원래 내용으로 돌렸어요.';
-    };
-  }
-  function showExport() {
-    const txt = JSON.stringify(edits, null, 1);
-    host.innerHTML = `<div class="sbody ed"><div class="ehead"><button class="ghost sm" id="edBack">← 목록</button><b>📤 내보내기</b><span></span></div>
-      <p class="enote">아래 글을 통째로 복사해서 다른 기기의 「가져오기」에 붙이거나, Claude에게 주면 게임 코드에 그대로 반영할 수 있어요.</p>
-      <textarea id="edText" rows="14" readonly>${esc(txt)}</textarea><div class="erow"><button class="big" id="edCopy">복사하기</button></div><p class="enote" id="edMsg"></p></div>`;
-    host.querySelector('#edBack').onclick = () => showGroup(group);
-    host.querySelector('#edCopy').onclick = async () => {
-      const ta = host.querySelector('#edText');
-      try { await navigator.clipboard.writeText(ta.value); host.querySelector('#edMsg').textContent = '복사했어요.'; }
-      catch (e) { ta.focus(); ta.select(); host.querySelector('#edMsg').textContent = '자동 복사가 막혀 있어요. 글이 선택됐으니 직접 복사해 주세요.'; }
-    };
-  }
-  function showImport() {
-    host.innerHTML = `<div class="sbody ed"><div class="ehead"><button class="ghost sm" id="edBack">← 목록</button><b>📥 가져오기</b><span></span></div>
-      <p class="enote">내보내기한 글을 붙여 넣으세요. 같은 항목은 덮어써요.</p>
-      <textarea id="edText" rows="14" spellcheck="false"></textarea><div class="erow"><button class="big" id="edApply">적용</button></div><p class="enote" id="edMsg"></p></div>`;
-    host.querySelector('#edBack').onclick = () => showGroup(group);
-    host.querySelector('#edApply').onclick = () => {
-      let obj; try { obj = JSON.parse(host.querySelector('#edText').value); } catch (e) { host.querySelector('#edMsg').textContent = '형식이 맞지 않아요. 내보내기한 글을 그대로 붙여 넣어 주세요.'; return; }
-      let n = 0; for (const it of items) if (it.key in obj) { edits[it.key] = obj[it.key]; n++; }
-      applyAll(); persist(); host.querySelector('#edMsg').textContent = `${n}개 항목을 적용했어요.`;
-    };
-  }
-  return { open, count: () => Object.keys(edits).length };
-})();
+  const API = { items, get, set, apply, T, SEP, lineToText, textToLine };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  if (root.PX) { root.PX.ScriptMap = API; if (root.PX.GD) apply(root.PX.GD, root.PX.SCRIPT_EDITS); }
+})(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
   <script>
@@ -3106,7 +3036,8 @@ PX.A = (() => {
     }
     frameInfo() {
       let pose = this.tempPose || this.pose, fr = 0;
-      if (this.moving && !this.tempPose) { pose = 'walk'; fr = Math.floor(this.t * 8) % 4; }
+      if (this.carrying && !this.tempPose && pose !== 'sit' && pose !== 'lie') { pose = this.moving ? 'walkcarry' : 'carrydog'; fr = this.moving ? Math.floor(this.t * 8) % 4 : 0; }
+      else if (this.moving && !this.tempPose) { pose = 'walk'; fr = Math.floor(this.t * 8) % 4; }
       else if (pose === 'idle' || pose === 'stand') { pose = 'idle'; fr = Math.floor(this.t * 1.6) % 2; }
       else if (['work', 'eat', 'wave', 'carry', 'pat', 'smoke'].includes(pose)) fr = Math.floor(this.t * 3) % 2;
       let face = this.tempFace || this.face;
@@ -3262,6 +3193,7 @@ PX.A = (() => {
     if (Game.talking) return;
     AI.think -= dt;
     // 베란다 감금
+    if (dog.carrier === gd && (S.lock || (curActivity() === '취침' && gd.pose === 'lie') || gd.pose === 'smoke')) carry(null);
     if (S.lock) {
       if (S.day > S.lock.day || S.min >= S.lock.until) { escape(); return; }
       if (gd.map !== 'veranda') { const s = spot('ver.knock'); gd.stop(); gd.leaveSeat(); gd.map = 'veranda'; gd.x = s.s.x; gd.y = s.s.y; gd.dir = 3; }
@@ -3304,8 +3236,22 @@ PX.A = (() => {
 
   // ---------------- 강아지 ----------------
   const DOGAI = { t: 2 };
+  function carry(who) { // who = 안을 사람 (null이면 내려놓기)
+    const c = dog.carrier;
+    if (c) { c.carrying = false; const m = W.maps[c.map]; const n = PX.Path.nearestWalkable(m, Math.floor(c.x) + 1, Math.floor(c.y) + 1, 3); dog.z = 0; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
+    dog.carrier = who || null; dog.stop();
+    if (who) who.carrying = true;
+  }
+  function holdDog() { // 매 프레임: 품에 안긴 위치
+    const c = dog.carrier; if (!c) return;
+    dog.map = c.map; dog.dir = c.dir; dog.path = []; dog.moving = false;
+    const fwd = [[0.22, 0.22], [0.22, 0.22], [-0.05, -0.05], [-0.05, -0.05]][c.dir];
+    dog.x = c.x + fwd[0]; dog.y = c.y + fwd[1];
+    dog.z = (c.seat ? c.z : 0) + (c.big ? 17 : 13) - (c.pose === 'sit' ? 5 : 0);
+  }
   function dogTick(dt) {
     if (!dog) return;
+    if (dog.carrier) return;
     const lead = dog.follow || Game.player;
     DOGAI.t -= dt;
     if (dog.map !== lead.map) { if (DOGAI.t <= 0) { const m = W.maps[lead.map]; const n = PX.Path.nearestWalkable(m, Math.floor(lead.x), Math.floor(lead.y) + 1, 3); dog.stop(); dog.map = lead.map; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } DOGAI.t = 1; } return; }
@@ -3319,10 +3265,14 @@ PX.A = (() => {
   async function dogMenu() {
     if (Game.modal) return;
     dog.stop();
-    const k = await choose(['🤲 쓰다듬기', '🦴 간식 주기', '📣 이름 부르기', '닫기'], `${S.dog} · 하얀 페키니즈`);
+    if (dog.carrier === gd) return gudalDog();
+    const mine = dog.carrier === Game.player;
+    const k0 = await choose([mine ? '⬇️ 내려놓기' : '🤗 안기', '🤲 쓰다듬기', '🦴 간식 주기', '📣 이름 부르기', '닫기'], `${S.dog} · 하얀 페키니즈${mine ? ' · 안고 있다' : ''}`);
+    if (k0 === 0) { if (mine) { carry(null); toast(`${S.dog}를 내려놓았다`); } else { carry(Game.player); await say([U.pick(GD.DOG.hug)]); } return; }
+    const k = k0 - 1;
     if (k === 0) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.pet)]); if (gd.map === Game.mapId && U.dist(gd.x, gd.y, dog.x, dog.y) < 5) bubble(gd, '…{D} 씨 좋겠다.', 2.5); }
     if (k === 1) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.snack)]); }
-    if (k === 2) { await say([U.pick(GD.DOG.call)]); goNear(dog, Game.player, null, 1); }
+    if (k === 2) { if (mine) { await say(['N::품에 안긴 {D}가 귀를 쫑긋한다. 이미 여기 있다.']); return; } await say([U.pick(GD.DOG.call)]); goNear(dog, Game.player, null, 1); }
   }
 
   // ---------------- 대화 ----------------
@@ -3422,7 +3372,7 @@ PX.A = (() => {
     const act = curActivity(), sleeping = act === '취침' && gd.pose === 'lie';
     const k = await choose([
       { label: '💬 말 걸기' }, { label: '📋 심부름 시키기', sub: S.gd.st >= 90 ? '파업 직전' : '' }, { label: '🎁 챙겨 주기' }, { label: '😈 놀리기' }, { label: '💗 플러팅' },
-      { label: '🔒 베란다에 가두기', sub: '짜증 나게 했을 때' }, { label: '📒 정보 · 에피소드' }, { label: '닫기', dim: true },
+      { label: '🔒 베란다에 가두기', sub: '짜증 나게 했을 때' }, { label: dog.carrier === gd ? '🐶 {D} 내려놓으라고 하기' : '🐶 {D} 안고 있으라고 하기' }, { label: '📒 정보 · 에피소드' }, { label: '닫기', dim: true },
     ], `구달 · ${sleeping ? '자는 중' : act} · 💗${S.gd.af} 💢${S.gd.st}`);
     if (k === 0) return talk(act, sleeping);
     if (k === 1) return errandMenu(sleeping);
@@ -3430,7 +3380,17 @@ PX.A = (() => {
     if (k === 3) return pickAndRun(GD.TEASE, '놀리기', sleeping);
     if (k === 4) return pickAndRun(GD.FLIRT, '플러팅', sleeping);
     if (k === 5) return lockUp();
-    if (k === 6) return openProfile();
+    if (k === 6) return gudalDog(sleeping);
+    if (k === 7) return openProfile();
+  }
+  async function gudalDog(sleeping) {
+    if (sleeping) return wakeGrump();
+    if (dog.carrier === gd) { await say(U.pick(GD.DOG.gdPutDown)); carry(null); return; }
+    if (dog.map !== gd.map || U.dist(dog.x, dog.y, gd.x, gd.y) > 6) { if (dog.carrier) carry(null); dog.stop(); dog.map = gd.map; const n = PX.Path.nearestWalkable(W.maps[gd.map], Math.floor(gd.x) + 1, Math.floor(gd.y), 3); if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
+    else if (dog.carrier) carry(null);
+    await say(U.pick(GD.DOG.gdHug));
+    carry(gd); gd.leaveSeat();
+    addRel(2, -2);
   }
   async function wakeGrump() { await say(U.pick(GD.TALK['취침'])); addRel(0, 4); }
   async function talk(act, sleeping) {
@@ -3538,10 +3498,9 @@ PX.A = (() => {
 
   // ---------------- 정보창 ----------------
   function openProfile(tab = 'gd') {
-    if (tab === 'edit') { PX.Editor.open($('sheet'), closeSheet); return; }
     const P = GD.PROFILE, ME = GD.ME, st = stage(), bar = (v, c) => `<span class="bar"><i style="width:${v}%;background:${c}"></i></span>`;
     const li = arr => arr.map(x => `<li>${fill(x)}</li>`).join('');
-    const tabs = [['gd', '구달'], ['me', '나'], ['dog', S.dog], ['ep', '에피소드'], ['edit', '✏️ 편집']].map(([k, n]) => `<button class="tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
+    const tabs = [['gd', '구달'], ['me', '나'], ['dog', S.dog], ['ep', '에피소드']].map(([k, n]) => `<button class="tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
     let body = '';
     if (tab === 'gd') {
       const facts = Object.keys(GD.FACTS).map(k => S.facts[k] ? `<li>${fill(GD.FACTS[k])}</li>` : '<li class="lock">??? — 더 친해지거나 말을 걸어 보자</li>').join('');
@@ -3858,7 +3817,7 @@ PX.A = (() => {
     AI.mutterT -= dt;
     if (here && d < 9 && AI.mutterT <= 0 && !Game.modal && !gd.path.length) {
       AI.mutterT = 18 + Math.random() * 22;
-      bubble(gd, U.pick(GD.MUTTER[curActivity()] || ['…', '하아.', '씨… 프릴.']), 3);
+      bubble(gd, U.pick(dog.carrier === gd && Math.random() < 0.6 ? GD.DOG.gdHolding : (GD.MUTTER[curActivity()] || ['…', '하아.', '씨… 프릴.'])), 3);
     }
     if (S.gd.st >= 80 && here && Math.random() < dt / 40 && !Game.modal) bubble(gd, U.pick(['…씨발.', '하… 참는다, 참아.', '빚만 아니었어도.']), 2.5);
     evCool -= dt;
@@ -3905,6 +3864,7 @@ PX.A = (() => {
       if (Game.player.app !== myApp()) Game.player.app = myApp();
       moveInput(dt);
       for (const a of Game.actors) a.update(dt);
+      holdDog();
       aiTick(dt); dogTick(dt); ambient(dt);
       const [tx, ty] = camTarget(), k = 1 - Math.pow(0.0015, dt);
       camF.x += (tx - camF.x) * k; camF.y += (ty - camF.y) * k; applyCam();
@@ -3952,7 +3912,6 @@ PX.A = (() => {
       if (!d) { $('dogIn').focus(); toast('강아지 이름을 지어 주세요'); return; }
       start(newState(n, d), true);
     }, old ? 'ghost' : 'big');
-    mk(`✏️ 대사 · 설정 편집${PX.Editor.count() ? ` (${PX.Editor.count()}개 고침)` : ''}`, () => { $('sheet').classList.remove('hidden'); PX.Editor.open($('sheet'), () => { $('sheet').classList.add('hidden'); title(); }); }, 'ghost');
     const cv = $('titleArt'), g = cv.getContext('2d');
     g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
     const f = PX.S.get(GD.APP, 'smoke', 1, 'F', 'bored'), f2 = PX.S.get(GD.PLAYER_APP, 'idle', 0, 'F', 'normal'), f3 = PX.S.get(GD.DOG_APP, 'idle', 0, 'F', 'smile');

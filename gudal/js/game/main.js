@@ -135,6 +135,7 @@
     if (Game.talking) return;
     AI.think -= dt;
     // 베란다 감금
+    if (dog.carrier === gd && (S.lock || (curActivity() === '취침' && gd.pose === 'lie') || gd.pose === 'smoke')) carry(null);
     if (S.lock) {
       if (S.day > S.lock.day || S.min >= S.lock.until) { escape(); return; }
       if (gd.map !== 'veranda') { const s = spot('ver.knock'); gd.stop(); gd.leaveSeat(); gd.map = 'veranda'; gd.x = s.s.x; gd.y = s.s.y; gd.dir = 3; }
@@ -177,8 +178,22 @@
 
   // ---------------- 강아지 ----------------
   const DOGAI = { t: 2 };
+  function carry(who) { // who = 안을 사람 (null이면 내려놓기)
+    const c = dog.carrier;
+    if (c) { c.carrying = false; const m = W.maps[c.map]; const n = PX.Path.nearestWalkable(m, Math.floor(c.x) + 1, Math.floor(c.y) + 1, 3); dog.z = 0; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
+    dog.carrier = who || null; dog.stop();
+    if (who) who.carrying = true;
+  }
+  function holdDog() { // 매 프레임: 품에 안긴 위치
+    const c = dog.carrier; if (!c) return;
+    dog.map = c.map; dog.dir = c.dir; dog.path = []; dog.moving = false;
+    const fwd = [[0.22, 0.22], [0.22, 0.22], [-0.05, -0.05], [-0.05, -0.05]][c.dir];
+    dog.x = c.x + fwd[0]; dog.y = c.y + fwd[1];
+    dog.z = (c.seat ? c.z : 0) + (c.big ? 17 : 13) - (c.pose === 'sit' ? 5 : 0);
+  }
   function dogTick(dt) {
     if (!dog) return;
+    if (dog.carrier) return;
     const lead = dog.follow || Game.player;
     DOGAI.t -= dt;
     if (dog.map !== lead.map) { if (DOGAI.t <= 0) { const m = W.maps[lead.map]; const n = PX.Path.nearestWalkable(m, Math.floor(lead.x), Math.floor(lead.y) + 1, 3); dog.stop(); dog.map = lead.map; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } DOGAI.t = 1; } return; }
@@ -192,10 +207,14 @@
   async function dogMenu() {
     if (Game.modal) return;
     dog.stop();
-    const k = await choose(['🤲 쓰다듬기', '🦴 간식 주기', '📣 이름 부르기', '닫기'], `${S.dog} · 하얀 페키니즈`);
+    if (dog.carrier === gd) return gudalDog();
+    const mine = dog.carrier === Game.player;
+    const k0 = await choose([mine ? '⬇️ 내려놓기' : '🤗 안기', '🤲 쓰다듬기', '🦴 간식 주기', '📣 이름 부르기', '닫기'], `${S.dog} · 하얀 페키니즈${mine ? ' · 안고 있다' : ''}`);
+    if (k0 === 0) { if (mine) { carry(null); toast(`${S.dog}를 내려놓았다`); } else { carry(Game.player); await say([U.pick(GD.DOG.hug)]); } return; }
+    const k = k0 - 1;
     if (k === 0) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.pet)]); if (gd.map === Game.mapId && U.dist(gd.x, gd.y, dog.x, dog.y) < 5) bubble(gd, '…{D} 씨 좋겠다.', 2.5); }
     if (k === 1) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.snack)]); }
-    if (k === 2) { await say([U.pick(GD.DOG.call)]); goNear(dog, Game.player, null, 1); }
+    if (k === 2) { if (mine) { await say(['N::품에 안긴 {D}가 귀를 쫑긋한다. 이미 여기 있다.']); return; } await say([U.pick(GD.DOG.call)]); goNear(dog, Game.player, null, 1); }
   }
 
   // ---------------- 대화 ----------------
@@ -295,7 +314,7 @@
     const act = curActivity(), sleeping = act === '취침' && gd.pose === 'lie';
     const k = await choose([
       { label: '💬 말 걸기' }, { label: '📋 심부름 시키기', sub: S.gd.st >= 90 ? '파업 직전' : '' }, { label: '🎁 챙겨 주기' }, { label: '😈 놀리기' }, { label: '💗 플러팅' },
-      { label: '🔒 베란다에 가두기', sub: '짜증 나게 했을 때' }, { label: '📒 정보 · 에피소드' }, { label: '닫기', dim: true },
+      { label: '🔒 베란다에 가두기', sub: '짜증 나게 했을 때' }, { label: dog.carrier === gd ? '🐶 {D} 내려놓으라고 하기' : '🐶 {D} 안고 있으라고 하기' }, { label: '📒 정보 · 에피소드' }, { label: '닫기', dim: true },
     ], `구달 · ${sleeping ? '자는 중' : act} · 💗${S.gd.af} 💢${S.gd.st}`);
     if (k === 0) return talk(act, sleeping);
     if (k === 1) return errandMenu(sleeping);
@@ -303,7 +322,17 @@
     if (k === 3) return pickAndRun(GD.TEASE, '놀리기', sleeping);
     if (k === 4) return pickAndRun(GD.FLIRT, '플러팅', sleeping);
     if (k === 5) return lockUp();
-    if (k === 6) return openProfile();
+    if (k === 6) return gudalDog(sleeping);
+    if (k === 7) return openProfile();
+  }
+  async function gudalDog(sleeping) {
+    if (sleeping) return wakeGrump();
+    if (dog.carrier === gd) { await say(U.pick(GD.DOG.gdPutDown)); carry(null); return; }
+    if (dog.map !== gd.map || U.dist(dog.x, dog.y, gd.x, gd.y) > 6) { if (dog.carrier) carry(null); dog.stop(); dog.map = gd.map; const n = PX.Path.nearestWalkable(W.maps[gd.map], Math.floor(gd.x) + 1, Math.floor(gd.y), 3); if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
+    else if (dog.carrier) carry(null);
+    await say(U.pick(GD.DOG.gdHug));
+    carry(gd); gd.leaveSeat();
+    addRel(2, -2);
   }
   async function wakeGrump() { await say(U.pick(GD.TALK['취침'])); addRel(0, 4); }
   async function talk(act, sleeping) {
@@ -411,10 +440,9 @@
 
   // ---------------- 정보창 ----------------
   function openProfile(tab = 'gd') {
-    if (tab === 'edit') { PX.Editor.open($('sheet'), closeSheet); return; }
     const P = GD.PROFILE, ME = GD.ME, st = stage(), bar = (v, c) => `<span class="bar"><i style="width:${v}%;background:${c}"></i></span>`;
     const li = arr => arr.map(x => `<li>${fill(x)}</li>`).join('');
-    const tabs = [['gd', '구달'], ['me', '나'], ['dog', S.dog], ['ep', '에피소드'], ['edit', '✏️ 편집']].map(([k, n]) => `<button class="tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
+    const tabs = [['gd', '구달'], ['me', '나'], ['dog', S.dog], ['ep', '에피소드']].map(([k, n]) => `<button class="tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
     let body = '';
     if (tab === 'gd') {
       const facts = Object.keys(GD.FACTS).map(k => S.facts[k] ? `<li>${fill(GD.FACTS[k])}</li>` : '<li class="lock">??? — 더 친해지거나 말을 걸어 보자</li>').join('');
@@ -731,7 +759,7 @@
     AI.mutterT -= dt;
     if (here && d < 9 && AI.mutterT <= 0 && !Game.modal && !gd.path.length) {
       AI.mutterT = 18 + Math.random() * 22;
-      bubble(gd, U.pick(GD.MUTTER[curActivity()] || ['…', '하아.', '씨… 프릴.']), 3);
+      bubble(gd, U.pick(dog.carrier === gd && Math.random() < 0.6 ? GD.DOG.gdHolding : (GD.MUTTER[curActivity()] || ['…', '하아.', '씨… 프릴.'])), 3);
     }
     if (S.gd.st >= 80 && here && Math.random() < dt / 40 && !Game.modal) bubble(gd, U.pick(['…씨발.', '하… 참는다, 참아.', '빚만 아니었어도.']), 2.5);
     evCool -= dt;
@@ -778,6 +806,7 @@
       if (Game.player.app !== myApp()) Game.player.app = myApp();
       moveInput(dt);
       for (const a of Game.actors) a.update(dt);
+      holdDog();
       aiTick(dt); dogTick(dt); ambient(dt);
       const [tx, ty] = camTarget(), k = 1 - Math.pow(0.0015, dt);
       camF.x += (tx - camF.x) * k; camF.y += (ty - camF.y) * k; applyCam();
@@ -825,7 +854,6 @@
       if (!d) { $('dogIn').focus(); toast('강아지 이름을 지어 주세요'); return; }
       start(newState(n, d), true);
     }, old ? 'ghost' : 'big');
-    mk(`✏️ 대사 · 설정 편집${PX.Editor.count() ? ` (${PX.Editor.count()}개 고침)` : ''}`, () => { $('sheet').classList.remove('hidden'); PX.Editor.open($('sheet'), () => { $('sheet').classList.add('hidden'); title(); }); }, 'ghost');
     const cv = $('titleArt'), g = cv.getContext('2d');
     g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
     const f = PX.S.get(GD.APP, 'smoke', 1, 'F', 'bored'), f2 = PX.S.get(GD.PLAYER_APP, 'idle', 0, 'F', 'normal'), f3 = PX.S.get(GD.DOG_APP, 'idle', 0, 'F', 'smile');

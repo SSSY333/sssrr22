@@ -63,7 +63,8 @@ PX.A = (() => {
     }
     frameInfo() {
       let pose = this.tempPose || this.pose, fr = 0;
-      if (this.moving && !this.tempPose) { pose = 'walk'; fr = Math.floor(this.t * 8) % 4; }
+      if (this.carrying && !this.tempPose && pose !== 'sit' && pose !== 'lie') { pose = this.moving ? 'walkcarry' : 'carrydog'; fr = this.moving ? Math.floor(this.t * 8) % 4 : 0; }
+      else if (this.moving && !this.tempPose) { pose = 'walk'; fr = Math.floor(this.t * 8) % 4; }
       else if (pose === 'idle' || pose === 'stand') { pose = 'idle'; fr = Math.floor(this.t * 1.6) % 2; }
       else if (['work', 'eat', 'wave', 'carry', 'pat', 'smoke'].includes(pose)) fr = Math.floor(this.t * 3) % 2;
       let face = this.tempFace || this.face;

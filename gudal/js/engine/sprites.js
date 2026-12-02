@@ -65,7 +65,7 @@ PX.S = (() => {
     const sit = pose === 'sit' || pose === 'eat';
     // gw_<grip>_<L|R> = 걸으며 접촉, gi_… = 서서 접촉 (grip: hand 손 · arm 팔짱 · waist 허리 · shoulder 어깨 · free 접촉 없이 나란히)
     const gp = /^g([wi])_(\w+)_([LR])$/.exec(pose);
-    const walk = pose === 'walk' || pose === 'walkhold' || pose === 'walkholdL' || (gp && gp[1] === 'w');
+    const walk = pose === 'walk' || pose === 'walkcarry' || pose === 'walkhold' || pose === 'walkholdL' || (gp && gp[1] === 'w');
     const phase = walk ? [0, 1, 0, -1][fr % 4] : 0;
     const bob = walk ? (fr % 2) : (pose === 'idle' ? (fr % 2) : 0);
     // 다리
@@ -142,7 +142,7 @@ PX.S = (() => {
       };
       const L = tx - aw, Rr = tx + B.tw, alen = B.th - 1;
       const swing = walk ? phase : 0;
-      const armPose = pose === 'walkhold' ? 'hold' : pose === 'walkholdL' ? 'holdL' : gp ? 'grip' : pose;
+      const armPose = pose === 'walkcarry' || pose === 'carrydog' ? 'hug' : pose === 'walkhold' ? 'hold' : pose === 'walkholdL' ? 'holdL' : gp ? 'grip' : pose;
       switch (armPose) {
         case 'wave': arm(L, ay0 + swing, alen, 0); arm(Rr, ay0, alen, 2); R(Rr - 1, ay0 - alen - 2 - (fr % 2), aw + 2, 2, skin); break;
         case 'hug': case 'carry': case 'work': {
