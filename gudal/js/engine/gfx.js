@@ -239,5 +239,5 @@ PX.G = (() => {
     for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (m[j][i] === '#') g.fillRect(x + i * s, y + j * s, s, s);
   }
 
-  return { TW, TH, proj, canvas, fillPoly, line, box, faceRect, topRect, outline, makeSprite, boundsOf, tile, SEASON_PAL, icon, ICONS, inDiamond };
+  return { TILE_DEF, TW, TH, proj, canvas, fillPoly, line, box, faceRect, topRect, outline, makeSprite, boundsOf, tile, SEASON_PAL, icon, ICONS, inDiamond };
 })();

@@ -11,8 +11,39 @@ PX.S = (() => {
   const BODY = {
     n: { fw: 32, fh: 48, ax: 16, ay: 45, hw: 16, hh: 15, tw: 10, th: 8, aw: 2, lh: 8, lw: 4, gap: 2 },
     big: { fw: 44, fh: 60, ax: 22, ay: 57, hw: 15, hh: 16, tw: 18, th: 13, aw: 4, lh: 11, lw: 6, gap: 2 },
+    huge: { fw: 48, fh: 66, ax: 24, ay: 63, hw: 15, hh: 15, tw: 20, th: 15, aw: 5, lh: 12, lw: 6, gap: 2 },
   };
 
+  // 하얀 통통 페키니즈 (24×18)
+  function peke(app, fr, view) {
+    const c = G.canvas(24, 18), g = c.getContext('2d');
+    const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    const disc = (cx, cy, rx, ry, col) => { g.fillStyle = col; for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry)))); g.fillRect(cx - w, cy + y, w * 2 + 1, 1); } };
+    const W1 = '#fbf8f3', W2 = '#ebe3d8', W3 = '#d9cdbd', moving = app.moving;
+    const b = moving ? (fr % 2) : (fr % 2 ? 1 : 0) * 0;
+    // 다리 (털에 거의 묻힘)
+    const lf = moving ? [0, 1, 0, -1][fr % 4] : 0;
+    R(7 + lf, 15, 2, 2, W3); R(15 - lf, 15, 2, 2, W3); R(10 - lf, 15, 2, 2, W2); R(13 + lf, 15, 2, 2, W2);
+    // 몸통
+    disc(12, 11 - b, 8, 5, W2); disc(12, 10 - b, 7, 5, W1);
+    for (let x = 6; x < 19; x += 2) R(x, 15 - b, 1, 1, W3); // 털 끝
+    // 꼬리 (등 위로 말린 깃털)
+    if (view === 'B') { disc(12, 7 - b, 5, 3, W1); R(10, 5 - b, 4, 1, W2); }
+    else { disc(18, 6 - b, 3, 3, W1); R(19, 4 - b, 2, 1, W2); }
+    if (view !== 'B') {
+      // 머리 (납작한 얼굴)
+      disc(9, 7 - b, 5, 4, W1);
+      disc(4, 8 - b, 2, 4, W2); disc(14, 8 - b, 2, 4, W2); // 늘어진 귀털
+      R(3, 11 - b, 1, 1, W3); R(15, 11 - b, 1, 1, W3);
+      R(6, 6 - b, 2, 2, '#1d1420'); R(11, 6 - b, 2, 2, '#1d1420'); R(6, 6 - b, 1, 1, '#ffffff'); R(11, 6 - b, 1, 1, '#ffffff');
+      R(8, 8 - b, 3, 2, '#2a2228'); R(9, 10 - b, 1, 1, '#c9a7a0');
+      if (app.happy) R(9, 10 - b, 2, 2, '#ff8fa8');
+      R(5, 9 - b, 1, 1, '#ffc1cc'); R(13, 9 - b, 1, 1, '#ffc1cc');
+      if (app.ribbon) { R(12, 2 - b, 3, 2, app.ribbon); R(13, 3 - b, 1, 1, '#ffffff'); }
+    } else { disc(9, 6 - b, 4, 3, W1); disc(5, 8 - b, 2, 3, W2); disc(13, 8 - b, 2, 3, W2); if (app.ribbon) R(8, 3 - b, 3, 2, app.ribbon); }
+    G.outline(c, '#4a3f48');
+    return { c, ax: 12, ay: 17, headY: 2, B: BODY.n };
+  }
   function critter(app, fr) {
     const c = G.canvas(20, 16), g = c.getContext('2d');
     const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
@@ -22,8 +53,9 @@ PX.S = (() => {
     return { c, ax: 10, ay: 15, headY: 2, B: BODY.n };
   }
   function frame(app, pose = 'idle', fr = 0, view = 'F', face = 'normal') {
+    if (app.critter === 'peke') return peke(Object.assign({}, app, { moving: pose === 'walk', happy: face === 'smile' }), fr, view);
     if (app.critter) return critter(app, fr);
-    const B = BODY[app.big ? 'big' : 'n'];
+    const B = BODY[app.body || (app.big ? 'big' : 'n')];
     const c = G.canvas(B.fw, B.fh), g = c.getContext('2d');
     const R = (x, y, w, h, col) => { if (w > 0 && h > 0) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); } };
     const skin = app.skin, top = app.top, bot = app.bottom, shoe = app.shoe || '#3a3340';
@@ -88,6 +120,7 @@ PX.S = (() => {
       }
       if (app.apron && view === 'F') { R(tx + 2, tTop + 4, B.tw - 4, B.th - 4, app.apron); R(tx + 2, tTop, 1, 4, app.apron); R(tx + B.tw - 3, tTop, 1, 4, app.apron); for (let k = 0; k < B.tw - 4; k += 2) R(tx + 2 + k, tTop + 3, 1, 1, app.apron); }
       if (app.apron && view === 'B') { R(cx - 2, tTop + B.th - 3, 4, 2, app.apron); R(cx - 3, tTop + B.th - 1, 2, 3, app.apron); R(cx + 1, tTop + B.th - 1, 2, 3, app.apron); }
+      if (app.collar && view === 'F') { R(cx - 4, tTop, 3, 2, app.collar); R(cx + 1, tTop, 3, 2, app.collar); R(cx - 1, tTop + 1, 2, 2, app.ribbon || '#1d1a22'); R(cx - 3, tTop + 2, 2, 1, app.ribbon || '#1d1a22'); R(cx + 1, tTop + 2, 2, 1, app.ribbon || '#1d1a22'); }
       if (app.vest) { R(tx + 1, tTop + 1, 2, B.th - 3, app.vest); R(tx + B.tw - 3, tTop + 1, 2, B.th - 3, app.vest); }
       if (view === 'F' && !tank) R(cx - 1, tTop, 2, 2, shade(top, -0.3)); // 목깃
       if (app.badge && view === 'F') R(tx + B.tw - 4, tTop + 2, 2, 2, app.badge);
@@ -162,6 +195,7 @@ PX.S = (() => {
       R(hx + 2, hy, hw - 4, hh, skin); R(hx + 1, hy + 1, hw - 2, hh - 2, skin); R(hx, hy + 3, hw, hh - 6, skin);
     }
     R(hx - 1, hy + 8, 1, 3, skin); R(hx + hw, hy + 8, 1, 3, skin); // 귀
+    if (app.earring) { R(hx - 1, hy + 11, 1, 1, app.earring); R(hx + hw, hy + 11, 1, 1, app.earring); }
     if (view === 'F') faceDraw(R, app, hx, hy, hw, hh, pose === 'lie' ? 'sleep' : face, fr);
     hairDraw(R, app, hx, hy, hw, hh, hair, view, B);
     if (app.frill) { const fc = app.frill; R(hx + 1, hy - 3, hw - 2, 2, fc); for (let k = 1; k < hw - 1; k += 2) R(hx + k, hy - 4, 1, 1, fc); R(hx + 2, hy - 2, hw - 4, 1, shade(fc, -0.12)); }
@@ -186,6 +220,20 @@ PX.S = (() => {
     } else if (face === 'bored') {
       const lid = shade(app.skin, -0.5);
       R(eL - 1, ey, 3, 1, lid); R(eR, ey, 3, 1, lid); R(eL, ey + 1, 2, 1, eye); R(eR, ey + 1, 2, 1, eye);
+    } else if (app.eyeStyle === 'lazy' && face !== 'sleep') { // 나른하게 내려앉은 눈꺼풀 + 가늘고 날카로운 눈동자
+      const lid = shade(app.skin, -0.55), sh = shade(app.skin, -0.16);
+      R(eL - 1, ey - 1, 4, 2, lid); R(eR - 1, ey - 1, 4, 2, lid);
+      R(eL - 2, ey, 1, 1, lid); R(eR + 3, ey, 1, 1, lid);
+      R(eL, ey + 1, 2, 1, face === 'surprise' ? '#ffffff' : eye); R(eR, ey + 1, 2, 1, face === 'surprise' ? '#ffffff' : eye);
+      if (face === 'surprise') { R(eL, ey + 1, 1, 1, eye); R(eR + 1, ey + 1, 1, 1, eye); }
+      R(eL, ey + 2, 2, 1, sh); R(eR, ey + 2, 2, 1, sh);
+    } else if (app.eyeStyle === 'cat' && face !== 'sleep') { // 고양이상: 또렷한 눈 + 바깥으로 올라간 눈꼬리
+      const ln = '#1d1420', tall = face === 'smirk' ? 2 : 3;
+      R(eL, ey - 1, 2, tall, eye); R(eR, ey - 1, 2, tall, eye);
+      R(eL + 1, ey - 1, 1, 1, '#ffffff'); R(eR + 1, ey - 1, 1, 1, '#ffffff');
+      R(eL, ey - 2, 2, 1, ln); R(eR, ey - 2, 2, 1, ln);
+      R(eL - 1, ey - 3, 1, 1, ln); R(eR + 2, ey - 3, 1, 1, ln);
+      if (face === 'surprise') { R(eL, ey - 2, 2, 1, eye); R(eR, ey - 2, 2, 1, eye); }
     } else if (app.eyeStyle === 'sharp') { // 대위: 깔끔하고 또렷한 눈 (검은 픽셀 최소)
       const lid = shade(app.skin, -0.5);
       const tall = face === 'smirk' ? 1 : 2;
@@ -214,10 +262,12 @@ PX.S = (() => {
     else if (face !== 'sleep') R(mx, my, 2, 1, mc);
     // 볼터치
     const bc = face === 'blush' ? '#ff7a8f' : blushC;
-    if (!app.scar || face === 'blush') { R(eL - 1, ey + 3, 2, 1, bc); R(eR + 1, ey + 3, 2, 1, bc); }
+    if ((!app.scar && !app.noBlush) || face === 'blush') { R(eL - 1, ey + 3, 2, 1, bc); R(eR + 1, ey + 3, 2, 1, bc); }
     if (face === 'blush') { R(hx + 1, hy + 10, 3, 1, bc); R(hx + hw - 4, hy + 10, 3, 1, bc); R(hx + 2, hy + 12, 1, 1, bc); R(hx + hw - 3, hy + 12, 1, 1, bc); }
     // 대위 전용: 코를 가로지르는 흉터
-    if (app.scars) { R(hx + hw - 4, hy + 4, 1, 4, '#e3a08c'); R(hx + hw - 3, hy + 3, 1, 1, '#e3a08c'); }
+    if (app.scars) { const sc = shade(app.skin, 0.22); R(hx + 2, hy + hh - 7, 1, 1, sc); R(hx + 3, hy + hh - 6, 1, 1, sc); R(hx + 4, hy + hh - 5, 1, 1, sc); R(hx + 5, hy + hh - 4, 1, 1, sc); }
+    if (app.browCut) { R(eR + 1, ey - 3, 1, 1, app.skin); }
+    if (app.stubble) { const st = app.stubble; for (let x = hx + 3; x < hx + hw - 3; x += 3) R(x, hy + hh - 2, 1, 1, st); R(hx + 2, hy + hh - 4, 1, 1, st); R(hx + hw - 3, hy + hh - 4, 1, 1, st); }
     if (app.scar) {
       const sc = '#c8746a';
       for (let i = 0; i < 5; i++) R(hx + 5 + i, ey + 2 + Math.floor(i / 2), 1, 1, '#f0c3ae');
@@ -292,6 +342,7 @@ PX.S = (() => {
     if (app.hair === 'halfup') { R(hx - 1, hy + 4, hw + 2, hh + 5, d); }
     if (app.hair === 'twin') { R(hx - 4, hy + 3, 3, 12, d); R(hx + hw + 1, hy + 3, 3, 12, d); }
     if (app.hair === 'highpony') { R(hx + hw - 1, hy, 3, 13, d); }
+    if (app.hair === 'tied') { R(hx + hw - 3, hy + 6, 4, 4, d); R(hx + hw - 1, hy + 9, 2, 3, d); }
   }
   function hairDraw(R, app, hx, hy, hw, hh, col, view, B) {
     const hl = shade(col, 0.25), dk = shade(col, -0.18);
@@ -306,6 +357,7 @@ PX.S = (() => {
       if (st === 'bun') { R(hx + hw / 2 - 3, hy - 5, 6, 5, col); }
       if (st === 'messybun') { R(hx + hw / 2 - 4, hy - 4, 8, 7, col); R(hx + hw / 2 - 2, hy - 3, 3, 1, hl); R(hx - 2, hy + hh - 3, 1, 3, dk); R(hx + hw + 1, hy + hh - 4, 1, 4, dk); }
       if (st === 'slick') { R(hx + 4, hy + 1, 6, 1, hl); }
+      if (st === 'tied') { R(hx + hw / 2 - 2, hy + hh - 6, 4, 4, dk); R(hx + hw / 2 - 1, hy + hh - 7, 2, 1, '#1d1a22'); R(hx + hw / 2 - 1, hy + hh - 2, 2, 3, dk); R(hx - 1, hy + hh - 5, hw + 2, 2, shade(col, -0.3)); }
       if (st === 'curly' || st === 'perm' || st === 'wave') for (let i = -1; i < hw + 1; i += 3) R(hx + i, hy + Math.min(len, hh + 8) - 2, 2, 2, col);
       if (st === 'twin') { R(hx - 3, hy + 3, 3, 12, dk); R(hx + hw, hy + 3, 3, 12, dk); R(hx - 3, hy + 3, 3, 1, '#ff8fb0'); R(hx + hw, hy + 3, 3, 1, '#ff8fb0'); }
       if (st === 'braid') { for (let k = 0; k < 5; k++) R(hx + hw - 3 + (k % 2), hy + hh - 2 + k * 2, 3, 2, k % 2 ? dk : col); }
@@ -319,6 +371,11 @@ PX.S = (() => {
     if (app.big) { R(hx, hy - 2, hw, 3, col); R(hx - 1, hy, hw + 2, 3, col); } // 정수리
     else { R(hx + 2, hy - 1, hw - 4, 1, col); R(hx + 1, hy, hw - 2, 2, col); R(hx, hy + 1, hw, 2, col); }
     switch (st) {
+      case 'tied': // 반쯤 넘겨 뒤로 묶은 중단발 + 이마로 흘러내린 잔머리 + 옆머리 짧게
+        R(hx - 1, hy - 1, hw + 2, 3, col); R(hx - 1, hy + 2, 1, 4, shade(col, -0.3)); R(hx + hw, hy + 2, 1, 4, shade(col, -0.3));
+        R(hx + 1, hy + 2, 4, 2, col); R(hx + 2, hy + 4, 2, 2, col); R(hx + 3, hy + 6, 1, 2, col);
+        R(hx + hw - 6, hy + 2, 3, 1, col); R(hx + hw - 2, hy + 2, 1, 2, col);
+        R(hx + 4, hy - 2, 6, 1, col); R(hx + 5, hy - 1, 4, 1, hl); break;
       case 'crew': R(hx, hy - 1, hw, 2, col); R(hx - 1, hy + 1, 1, 3, col); R(hx + hw, hy + 1, 1, 3, col); break;
       case 'slick': // 대위: 뒤로 넘긴 머리 + 이마로 흘러내린 몇 가닥
         R(hx - 1, hy - 1, hw + 2, 3, col); R(hx - 1, hy + 2, 2, 5, col); R(hx + hw - 1, hy + 2, 2, 4, col); R(hx + 1, hy + 2, 2, 1, col);

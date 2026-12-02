@@ -251,10 +251,10 @@ PX.O = (() => {
     switch (kind) {
       case 'window': {
         R(u - 0.08, u + w + 0.08, 18, 46, C('#f4efe4'));
-        R(u, u + w, 20, 44, C(night ? '#1c2440' : '#f0a68a'));
-        R(u, u + w, 20, 30, C(night ? '#24305a' : '#ffcfa8'));
+        R(u, u + w, 20, 44, C(night ? '#1c2440' : '#a9d8ef'));
+        R(u, u + w, 20, 30, C(night ? '#24305a' : '#d4eefa'));
         if (night) { R(u + 0.2, u + 0.25, 38, 39, '#ffffff'); R(u + w * 0.7, u + w * 0.7 + 0.05, 33, 34, '#ffffff'); }
-        else { R(u, u + w, 20, 24, C('#b8603f')); R(u + w * 0.6, u + w * 0.8, 24, 27, C('#e8c08a')); }
+        else { R(u + w * 0.15, u + w * 0.45, 24, 26, C('#ffffff')); R(u + w * 0.55, u + w * 0.8, 27, 28, C('#ffffff')); }
         R(u + w / 2 - 0.03, u + w / 2 + 0.03, 20, 44, C('#f4efe4'));
         R(u, u + w, 31.5, 32.5, C('#f4efe4'));
         break;

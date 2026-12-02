@@ -1,81 +1,121 @@
-// 구달 하우스 — 맵 · 추가 가구 · 지구 동네 팔레트
+// 구달 하우스 — 맵 (넓은 마당이 있는 2층 단독주택 · 넓직한 고급 주택가)
 // 가구 항목: [가구id, x, y, 회전(0~3), 스폿이름?]   스폿만: ['@', x, y, 방향(0=S,1=E,2=N,3=W), 스폿이름, 자세]
-// 벽 장식: [벽 'B'(뒷벽) | 'L'(왼벽), 위치, 종류, 폭]
+// portals: 다른 맵으로 가는 통로 {spot | x,y, to, at:[x,y], label}
 'use strict';
 (() => {
-  // ---------- 외계 행성 색 → 평범한 한국 동네 색 ----------
+  // ---------- 계절 색: 평범한 지구 동네 ----------
   const SP = PX.G.SEASON_PAL;
-  Object.assign(SP.spring, { sand: '#b9b2a6', sand2: '#c8c1b5', grass: '#6aa95a', grass2: '#86c06e', flower: '#ffb3d1', leaf: '#5fae5a', leaf2: '#9ad37a', glow: '#fff3c4' });
-  Object.assign(SP.summer, { sand: '#b3ab9e', sand2: '#c3bbae', grass: '#4f9a4a', grass2: '#6cb862', flower: '#ffd166', leaf: '#3f9a48', leaf2: '#78c46a', glow: '#fff3c4' });
-  Object.assign(SP.autumn, { sand: '#b5aa9a', sand2: '#c6bba9', grass: '#a59a4a', grass2: '#c2b25a', flower: '#ff8b5e', leaf: '#e08a3a', leaf2: '#ffc46a', glow: '#ffe2a0' });
-  Object.assign(SP.winter, { sand: '#c4c2c6', sand2: '#d8d6da', grass: '#a9b8ad', grass2: '#cfdad2', flower: '#e8f2ff', leaf: '#8fa89a', leaf2: '#eef4f8', glow: '#fff3c4' });
-
-  // ---------- 추가 가구 ----------
-  const F = PX.FURN;
-  const P = (x, y, z, w, d, h, c, o) => [x, y, z, w, d, h, c, o];
-  const def = (id, o) => { F[id] = Object.assign({ id, w: 1, d: 1, parts: [], det: [], blocks: true, use: null, seats: null, cat: 'misc' }, o); };
-  def('futon', { name: '구달의 간이 매트리스', w: 1, d: 2, use: 'bed', seats: [[0.5, 1.0, 0, 5]],
-    parts: [P(0.04, 0.05, 0, 0.92, 1.9, 4, '#6b6f7a'), P(0.08, 0.7, 4, 0.84, 1.2, 2, '#3a3d48'), P(0.14, 0.12, 4, 0.7, 0.4, 3, '#d9d6cf')],
-    det: [{ p: 1, f: 'T', r: [0.1, 1.2, 0.9, 1.3], c: '#c43d4b' }] });
-  def('ashtray', { name: '재떨이 스탠드', use: 'smoke', parts: [P(0.4, 0.4, 0, 0.2, 0.2, 14, '#5a5f66'), P(0.28, 0.28, 14, 0.44, 0.44, 3, '#3a3f45')], det: [{ p: 1, f: 'T', r: [0.34, 0.34, 0.66, 0.66], c: '#9a948c' }] });
-  def('trashbins', { name: '분리수거함', w: 2, d: 1, parts: [P(0.05, 0.2, 0, 0.6, 0.6, 14, '#3b7dd8'), P(0.7, 0.2, 0, 0.6, 0.6, 14, '#e8c56a'), P(1.35, 0.2, 0, 0.6, 0.6, 14, '#6aa95a')] });
-  def('laundry', { name: '빨래 건조대', w: 2, d: 1, blocks: true, use: 'laundry', parts: [P(0.05, 0.4, 0, 0.08, 0.2, 22, '#c9ced4'), P(1.87, 0.4, 0, 0.08, 0.2, 22, '#c9ced4'), P(0.05, 0.45, 20, 1.9, 0.1, 1, '#c9ced4'), P(0.3, 0.46, 10, 0.4, 0.05, 10, '#ff9ec2'), P(0.85, 0.46, 12, 0.35, 0.05, 8, '#1d1420'), P(1.3, 0.46, 9, 0.45, 0.05, 11, '#9fd8ff')] });
-  def('washer', { name: '세탁기', use: 'washer', parts: [P(0.08, 0.1, 0, 0.84, 0.82, 22, '#eef0f4')], det: [{ p: 0, f: 'S', u: [0.2, 0.64], v: [6, 16], c: '#9aa3ad' }, { p: 0, f: 'S', u: [0.28, 0.56], v: [8, 14], c: '#bfe6f2' }] });
-  def('shoe', { name: '신발장', w: 2, d: 1, parts: [P(0, 0.3, 0, 2, 0.6, 12, '#c9b48c'), P(-0.02, 0.28, 12, 2.04, 0.64, 1, '#a89470')] });
-  def('cartstand', { name: '포장마차', w: 3, d: 2, use: 'stall', parts: [P(0, 0.4, 0, 3, 1.4, 12, '#c43d4b'), P(0.05, 0.4, 12, 2.9, 1.4, 1, '#9aa3ad'), P(0.1, 0.3, 30, 2.8, 1.6, 2, '#ff8a3a'), P(0.1, 0.4, 13, 0.08, 0.08, 17, '#5a5f66'), P(2.82, 0.4, 13, 0.08, 0.08, 17, '#5a5f66')], light: { r: 3.5, c: '#ffb070', z: 26, night: true } });
+  Object.assign(SP.spring, { sand: '#c9c2b6', sand2: '#d6d0c4', grass: '#6aa95a', grass2: '#86c06e', flower: '#ffb3d1', leaf: '#ff9ec2', leaf2: '#ffd1e3', glow: '#fff3c4' });
+  Object.assign(SP.summer, { sand: '#c3bcb0', sand2: '#d1cabe', grass: '#4f9a4a', grass2: '#6cb862', flower: '#ffd166', leaf: '#3f9a48', leaf2: '#78c46a', glow: '#fff3c4' });
+  Object.assign(SP.autumn, { sand: '#c5baa9', sand2: '#d3c8b7', grass: '#a59a4a', grass2: '#c2b25a', flower: '#ff8b5e', leaf: '#d9553a', leaf2: '#f2994a', glow: '#ffe2a0' });
+  Object.assign(SP.winter, { sand: '#cfcdd1', sand2: '#e0dee2', grass: '#a9b8ad', grass2: '#cfdad2', flower: '#e8f2ff', leaf: '#b7c4bd', leaf2: '#f2f6f8', glow: '#fff3c4' });
 
   const M = PX.MAPS = {};
   const room = (id, o) => { M[id] = Object.assign({ id, kind: 'in', wallH: 84 }, o); };
+  const out = (id, o) => { M[id] = Object.assign({ id, kind: 'out', buildings: [], decor: [], zones: [], spots: {}, portals: [], apron: 'granite' }, o); };
 
-  // ---------- 예슬의 집 (복층 아님, 투룸 오피스텔) ----------
-  room('home', { name: '예슬의 집', w: 14, h: 12, floor: 'wood', wall: '#efe3d6', exit: 11, parent: 'town',
+  // =============== 마당 (34×30) ===============
+  const yard = { name: '우리 집 · 마당', w: 34, h: 30, fill: 'lawn', arrive: [13, 27] };
+  yard.buildings = [
+    { id: 'b_house', villa: true, pal: 'white', upper: 0.6, name: '우리 집', to: '1f', x: 6, y: 3, w: 14, d: 9, h: 84, sign: '#ff7aa2', door: { f: 'L', u: 5, wide: true } },
+  ];
+  yard.zones = [
+    { t: 'granite', x0: 12, y0: 12, x1: 14, y1: 29 },                  // 현관 → 대문 돌길
+    { t: 'deck', x0: 21, y0: 3, x1: 32, y1: 12 }, { t: 'pooltile', x0: 23, y0: 5, x1: 30, y1: 9 }, // 수영장 데크
+    { t: 'granite', x0: 21, y0: 15, x1: 28, y1: 29 },                  // 차고 앞
+    { t: 'deck', x0: 1, y0: 16, x1: 9, y1: 24 },                       // 바비큐 데크
+  ];
+  const yd = yard.decor = [];
+  for (let x = 0; x <= 30; x += 3) yd.push(['hedge3', x, 0, 0]);
+  yd.push(['hedge', 33, 0, 0]);
+  for (let y = 1; y < 28; y++) { yd.push(['hedge', 0, y, 0]); yd.push(['hedge', 33, y, 0]); }
+  for (const x of [0, 3, 6, 9]) yd.push(['stonewall', x, 28, 0]);
+  yd.push(['gatepost', 11, 28, 0], ['gatepost', 15, 28, 0], ['stonewall', 16, 28, 0], ['gatepost', 19, 28, 0], ['gatepost', 29, 28, 0], ['stonewall', 30, 28, 0]);
+  yd.push(['pine', 1, 1, 0], ['pine', 32, 1, 0], ['pine', 1, 26, 0], ['pine', 32, 26, 0], ['maple', 2, 10, 0], ['maple', 31, 14, 0], ['maple', 10, 25, 0], ['maple', 17, 24, 0]);
+  yd.push(['topiary', 6, 13, 0], ['topiary', 19, 13, 0], ['flowerpot', 11, 13, 0], ['flowerpot', 15, 13, 0], ['sculpture', 17, 18, 0]);
+  for (const y of [16, 20, 24]) { yd.push(['bollard', 11, y, 0], ['bollard', 15, y, 0]); }
+  // 수영장
+  yd.push(['sunbed', 24, 10, 0, 'yard.sunbed'], ['sunbed', 26, 10, 0, 'yard.sunbed2'], ['sunbed', 28, 10, 0], ['poolladder', 22, 6, 0], ['flowerpot', 31, 3, 0], ['flowerpot', 21, 12, 0]);
+  // 차고
+  yd.push(['car', 23, 18, 0], ['bollard', 21, 16, 0], ['bollard', 28, 16, 0]);
+  // 바비큐 데크
+  yd.push(['bbq', 2, 17, 0, 'yard.bbq'], ['patiotable', 5, 19, 0], ['patiochair', 4, 19, 1, 'yard.chair1'], ['patiochair', 7, 20, 3, 'yard.chair2'], ['patiochair', 5, 21, 2, 'yard.chair3'], ['patiochair', 6, 18, 0], ['benchout', 3, 23, 0, 'yard.moon'], ['bollard', 1, 16, 0], ['bollard', 9, 24, 0]);
+  // 구달의 흡연 구역 (집 안은 금연)
+  yd.push(['ashtray', 31, 23, 0]);
+  yard.spots = { 'yard.smoke': [30, 23, 1, 'stand'], 'yard.lawn': [9, 27, 0, 'stand'], 'yard.pool': [22, 8, 1, 'stand'], 'yard.gate': [13, 27, 0, 'stand'], 'yard.grill': [3, 18, 2, 'stand'] };
+  yard.portals = [{ x: 13, y: 29, to: 'town', at: [10.5, 16.5], label: '🚪 대문 밖으로' }];
+  out('yard', yard);
+
+  // =============== 1층 (16×13) ===============
+  room('1f', { name: '우리 집 · 1층 거실', w: 16, h: 13, floor: 'marble', wall: '#f3f0eb', exit: 8, parent: 'yard',
     furn: [
-      ['bigbed', 0, 0, 0, 'home.bed'], ['sidetable', 2, 0, 0], ['vanity', 3, 0, 0, 'home.vanity'], ['wardrobe', 4, 0, 0, 'home.wardrobe'], ['moodlamp', 6, 0, 0],
-      ['kitchen', 8, 0, 0, 'home.kitchen'], ['@', 9, 1, 2, 'home.cook', 'work'], ['fridge', 10, 0, 0, 'home.fridge'], ['sink', 11, 0, 0, 'home.sink'], ['washer', 12, 0, 0, 'home.washer'], ['bigplant', 13, 0, 0],
-      ['table', 9, 3, 0], ['chair', 8, 3, 3, 'home.chair1'], ['chair', 8, 4, 3, 'home.chair2'], ['chair', 11, 4, 1, 'home.chair3'],
-      ['tv', 0, 5, 3, 'home.tv'], ['rug', 2, 5, 0], ['sofa', 4, 5, 1, 'home.sofa'], ['lamp', 4, 7, 0], ['sidetable', 4, 4, 0],
-      ['futon', 13, 7, 0, 'home.futon'], ['crates', 12, 10, 1], ['@', 12, 7, 1, 'home.window', 'stand'],
-      ['laundry', 6, 9, 0, 'home.laundry'], ['@', 7, 8, 0, 'home.fold', 'work'],
-      ['shoe', 9, 10, 0], ['plant', 0, 11, 0], ['mirror', 0, 9, 3],
-      ['@', 3, 3, 0, 'home.clean1', 'work'], ['@', 6, 4, 1, 'home.clean2', 'work'], ['@', 10, 7, 3, 'home.clean3', 'work'], ['@', 2, 9, 0, 'home.clean4', 'work'],
-      ['@', 6, 6, 3, 'home.stand', 'stand'], ['@', 11, 9, 2, 'home.door', 'stand'],
+      ['washer', 0, 0, 0, '1f.washer'], ['laundry', 1, 2, 0, '1f.laundry'], ['@', 2, 3, 2, '1f.fold', 'work'],
+      ['kitchen', 5, 0, 0, '1f.kitchen'], ['@', 6, 1, 2, '1f.cook', 'work'], ['fridge', 7, 0, 0, '1f.fridge'], ['sink', 8, 0, 0, '1f.sink'], ['cabinet', 9, 0, 0], ['bigplant', 10, 0, 0],
+      ['island', 5, 3, 0], ['stool_black', 5, 4, 2, '1f.stool1'], ['stool_black', 6, 4, 2, '1f.stool2'], ['stool_black', 7, 4, 2, '1f.stool3'],
+      ['table', 10, 3, 0], ['chair', 9, 3, 3], ['chair', 9, 4, 3, '1f.chair'], ['chair', 12, 3, 1], ['chair', 12, 4, 1],
+      ['stairs', 14, 0, 0, '1f.stairs'],
+      ['bigtv', 0, 6, 3, '1f.tv'], ['leopard', 2, 6, 0], ['sofa_black', 5, 6, 1, '1f.sofa'], ['floorlamp', 5, 9, 0], ['neonheart', 0, 10, 0], ['dogbed', 2, 10, 0, '1f.dogbed'],
+      ['futon', 15, 9, 0, '1f.futon'], ['crates', 14, 12, 0], ['@', 14, 9, 1, '1f.gdroom', 'stand'],
+      ['shoeshelf', 9, 12, 0], ['bigplant', 7, 12, 0],
+      ['@', 3, 4, 0, '1f.clean1', 'work'], ['@', 11, 7, 3, '1f.clean2', 'work'], ['@', 8, 9, 0, '1f.clean3', 'work'],
     ],
-    walls: [['B', 1.0, 'window', 1.0], ['B', 6.8, 'poster', 0.7], ['L', 2.4, 'clock', 0.5], ['L', 7.6, 'window', 1.0]] });
+    walls: [['B', 1.6, 'window', 1.2], ['B', 11.6, 'window', 1.8], ['L', 2.6, 'window', 1.4], ['L', 9.2, 'clock', 0.5]],
+    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 9.5], label: '⬆️ 2층으로' }] });
 
-  // ---------- 편의점 ----------
-  room('store', { name: '24시 편의점 「쓰리세븐」', w: 12, h: 9, floor: 'tile', wall: '#e9eef2', exit: 9, parent: 'town',
+  // =============== 2층 (14×11) — 블랙 & 핑크 ===============
+  room('2f', { name: '우리 집 · 2층 침실', w: 14, h: 11, floor: 'oak', wall: '#f6ecf0', exit: 12, exitTo: ['1f', 14.5, 3.5], exitLabel: '⬇️ 1층으로',
+    furn: [
+      ['neonheart', 0, 0, 0], ['bed_gal', 1, 0, 0, '2f.bed'], ['sidetable', 3, 0, 0], ['vanity', 5, 0, 0, '2f.vanity'], ['mirror', 6, 0, 0],
+      ['wardrobe_black', 8, 0, 0, '2f.wardrobe'], ['wardrobe_black', 10, 0, 0], ['shoeshelf', 12, 0, 0],
+      ['glassdoor', 0, 4, 0, '2f.veranda'], ['leopard', 3, 4, 0], ['bunnyplush', 3, 2, 0], ['sofa_pink', 6, 4, 1, '2f.sofa'], ['floorlamp', 6, 7, 0],
+      ['stairsdown', 12, 8, 0], ['bigplant', 0, 10, 0],
+      ['@', 9, 6, 0, '2f.clean1', 'work'], ['@', 3, 8, 0, '2f.clean2', 'work'],
+    ],
+    walls: [['B', 3.7, 'window', 1.0], ['B', 7.2, 'poster', 0.6], ['L', 7.6, 'window', 1.2]],
+    portals: [{ spot: '2f.veranda', to: 'veranda', at: [1.5, 1.5], label: '🌙 베란다로' }] });
+
+  // =============== 2층 베란다 (9×6) ===============
+  out('veranda', { name: '우리 집 · 2층 베란다', w: 9, h: 6, fill: 'deck', bg: '#16142a',
+    decor: [['glassrail', 0, 5, 0], ['glassrail', 3, 5, 0], ['glassrail', 6, 5, 0], ['glassrailv', 8, 0, 0], ['glassrailv', 8, 3, 0],
+      ['glassdoor', 0, 1, 0, null], ['flowerpot', 1, 4, 0], ['flowerpot', 7, 0, 0], ['patiochair', 5, 2, 0, null], ['ashtray', 7, 4, 0], ['bollard', 4, 0, 0]],
+    spots: { 'ver.knock': [1, 2, 3, 'stand'], 'ver.chair': [5, 3, 0, 'stand'] },
+    portals: [{ x: 1, y: 1, to: '2f', at: [1.5, 5.5], label: '🚪 안으로', door: true }] });
+
+  // =============== 편의점 ===============
+  room('store', { name: '24시 편의점', w: 12, h: 9, floor: 'tile', wall: '#f2f2ee', exit: 9, parent: 'town',
     furn: [
       ['fridge', 0, 0, 0], ['fridge', 1, 0, 0], ['fridge', 2, 0, 0], ['fridge', 3, 0, 0], ['vending', 5, 0, 0], ['crates', 10, 0, 0],
-      ['pxshelf', 1, 3, 0, 'store.shelf1'], ['pxshelf', 5, 3, 0, 'store.shelf2'], ['pxshelf', 1, 6, 0, 'store.shelf3'], ['pxshelf', 5, 6, 0, 'store.shelf4'],
-      ['shopcounter', 9, 4, 1, 'store.counter'], ['@', 11, 4, 3, 'store.clerk', 'stand'], ['@', 8, 5, 1, 'store.pay', 'stand'], ['@', 3, 5, 2, 'store.browse', 'stand'],
+      ['pxshelf', 1, 3, 0], ['pxshelf', 5, 3, 0], ['pxshelf', 1, 6, 0], ['pxshelf', 5, 6, 0],
+      ['shopcounter', 9, 4, 1, 'store.counter'], ['@', 3, 5, 2, 'store.browse', 'stand'],
     ],
     walls: [['B', 7.0, 'notice', 0.9], ['L', 2.0, 'window', 1.0], ['L', 5.2, 'window', 1.0]] });
 
-  // ---------- 동네 ----------
-  const town = { id: 'town', name: '망원동 골목', kind: 'out', w: 40, h: 36, fill: 'concrete', buildings: [], decor: [], zones: [] };
-  town.buildings = [
-    { id: 'b_home', name: '예슬의 오피스텔 「하이빌 302호」', to: 'home', x: 4, y: 4, w: 10, d: 8, h: 70, wall: '#d9cbb8', roof: '#8a7a6a', stripe: '#c25b6a', icon: 'home', door: { f: 'L', u: 5 }, roofDeco: ['ac', 'solar'] },
-    { id: 'b_store', name: '24시 편의점 「쓰리세븐」', to: 'store', x: 24, y: 4, w: 9, d: 7, h: 44, wall: '#f2f2ee', roof: '#3b7dd8', stripe: '#ff8a3a', icon: 'box', door: { f: 'L', u: 4 }, roofDeco: ['ac'] },
-    { id: 'b_laundry', name: '빨래방 「뽀송」', x: 26, y: 20, w: 7, d: 6, h: 40, wall: '#bfe6f2', roof: '#5b8fd0', stripe: '#ffffff', icon: 'drop', closed: true, door: { f: 'L', u: 3 }, closedMsg: '🫧 빨래방 「뽀송」 — 구달이 맨날 메이드복 빨러 오는 곳. 지금은 공사 중.', roofDeco: ['vents'] },
-    { id: 'b_chicken', name: '치킨집 「두마리 형님」', x: 4, y: 22, w: 8, d: 6, h: 42, wall: '#ffd166', roof: '#c43d4b', stripe: '#1d1420', icon: 'fork', closed: true, door: { f: 'L', u: 4 }, closedMsg: '🍗 「두마리 형님」 — 사장님이 구달 옛 부하라는 소문이 있다. 오늘은 휴무.', roofDeco: ['vents'] },
-    { id: 'b_mart', name: '부동산 「대박」', x: 33, y: 20, w: 5, d: 5, h: 38, wall: '#c9c1b6', roof: '#7f7560', stripe: '#3b7dd8', icon: 'doc', closed: true, door: { f: 'L', u: 3 }, closedMsg: '🏠 부동산 「대박」 — 유리창에 "보증금 0원 원룸 없음"이라고 써 붙여 있다.', roofDeco: [] },
-  ];
-  town.roads = [{ x0: 17, y0: 0, x1: 20, y1: 35, axis: 'y' }, { x0: 0, y0: 15, x1: 39, y1: 17, axis: 'x' }];
+  // =============== 동네 (48×40): 넓직한 고급 주택가 ===============
+  const town = { name: '주택가 언덕길', w: 48, h: 40, fill: 'lawn' };
   town.zones = [
-    { t: 'grass', x0: 23, y0: 28, x1: 37, y1: 34 }, { t: 'dirt', x0: 26, y0: 30, x1: 34, y1: 33 },
-    { t: 'grass', x0: 1, y0: 30, x1: 10, y1: 34 },
+    { t: 'paving', x0: 0, y0: 16, x1: 47, y1: 16 }, { t: 'road', x0: 0, y0: 17, x1: 47, y1: 20 }, { t: 'paving', x0: 0, y0: 21, x1: 47, y1: 21 },
+    { t: 'paving', x0: 21, y0: 0, x1: 21, y1: 39 }, { t: 'road', x0: 22, y0: 0, x1: 25, y1: 39 }, { t: 'paving', x0: 26, y0: 0, x1: 26, y1: 39 },
+    { t: 'granite', x0: 8, y0: 13, x1: 11, y1: 15 }, { t: 'granite', x0: 39, y0: 34, x1: 45, y1: 38 },
   ];
-  const D = town.decor;
-  for (const y of [3, 10, 22, 29]) D.push(['streetlamp', 16, y, 0]);
-  for (const x of [4, 11, 26, 34]) D.push(['streetlamp', x, 14, 0]);
-  D.push(['ashtray', 34, 9, 0, null], ['benchout', 34, 6, 1], ['vending', 33, 4, 0], ['trashbins', 22, 9, 1]);
-  D.push(['trashbins', 2, 12, 0], ['bush', 1, 5, 0], ['bush', 1, 8, 0], ['planter', 13, 13, 0]);
-  D.push(['tree', 24, 28, 0], ['tree2', 36, 29, 0], ['tree', 37, 33, 0], ['tree2', 23, 33, 0], ['benchout', 28, 28, 0], ['benchout', 31, 34, 2], ['parasol', 27, 31, 0]);
-  D.push(['tree', 2, 31, 0], ['tree2', 8, 33, 0], ['bush', 5, 30, 0], ['benchout', 4, 33, 0]);
-  D.push(['cartstand', 11, 19, 0], ['crates', 22, 23, 1], ['tree', 38, 18, 0]);
-  town.spots = {
-    'town.smoke': [34, 10, 1, 'stand'], 'town.bench': [35, 7, 3, 'stand'], 'town.door': [9, 13, 0, 'stand'], 'town.storefront': [28, 12, 0, 'stand'],
-    'town.park': [30, 30, 2, 'stand'], 'town.cart': [12, 21, 2, 'stand'], 'town.corner': [21, 18, 0, 'stand'],
-  };
-  M.town = town;
+  town.buildings = [
+    { id: 't_home', villa: true, pal: 'white', upper: 0.6, name: '우리 집', to: 'yard', x: 4, y: 4, w: 12, d: 8, h: 84, sign: '#ff7aa2', door: { f: 'L', u: 4, wide: true } },
+    { id: 't_n1', villa: true, pal: 'grey', upper: 0.55, name: '옆집', x: 30, y: 4, w: 12, d: 8, h: 84, closed: true, door: { f: 'L', u: 4, wide: true }, closedMsg: '🏠 옆집 — 회장님 댁. 구달을 볼 때마다 경비를 한 명씩 늘린다는 소문.' },
+    { id: 't_n2', villa: true, pal: 'beige', upper: 0.6, name: '앞집', x: 4, y: 26, w: 12, d: 8, h: 84, closed: true, door: { f: 'L', u: 4, wide: true }, closedMsg: '🏠 앞집 — 은퇴한 배우 부부. 구달을 「메이드 총각」이라 부르며 귤을 준다.' },
+    { id: 't_store', villa: true, pal: 'shop', shop: true, shopSign: '#3b7dd8', name: '24시 편의점', to: 'store', x: 29, y: 24, w: 7, d: 5, h: 44, door: { f: 'L', u: 2 } },
+    { id: 't_n3', villa: true, pal: 'dark', upper: 0.65, name: '건너편 집', x: 38, y: 23, w: 8, d: 7, h: 84, closed: true, door: { f: 'L', u: 2, wide: true }, closedMsg: '🏠 건너편 집 — 아무도 안 사는 것 같은데 밤마다 불이 켜진다.' },
+  ];
+  const td = town.decor = [];
+  for (const y of [2, 8, 14, 26, 32, 38]) { td.push(['maple', 19, y, 0], ['lamp2', 27, y + 1, 0]); }
+  for (const x of [2, 6, 16, 30, 37, 44]) { td.push(['lamp2', x, 15, 0], ['maple', x + 2, 22, 0]); }
+  td.push(['hedge3', 1, 14, 0], ['hedge3', 4, 14, 0], ['hedge3', 13, 14, 0], ['hedge3', 16, 14, 0]);
+  td.push(['gatepost', 7, 14, 0], ['gatepost', 12, 14, 0], ['mailbox', 13, 15, 0], ['pine', 1, 1, 0], ['pine', 17, 1, 0], ['topiary', 3, 12, 0], ['topiary', 16, 12, 0]);
+  for (let x = 28; x < 46; x += 3) td.push(['hedge3', x, 14, 0]);
+  td.push(['pine', 44, 1, 0], ['pine', 28, 1, 0], ['topiary', 29, 12, 0], ['topiary', 42, 12, 0]);
+  for (let x = 1; x < 20; x += 3) td.push(['hedge3', x, 24, 0]);
+  td.push(['pine', 2, 36, 0], ['pine', 17, 36, 0], ['topiary', 3, 34, 0], ['topiary', 16, 34, 0]);
+  td.push(['ashtray', 36, 31, 0], ['cafe2', 30, 31, 0], ['cafe2', 32, 31, 0], ['vending', 28, 24, 0]);
+  td.push(['fountain2', 41, 35, 0], ['benchout', 39, 38, 0, 'town.bench'], ['benchout', 44, 38, 0], ['maple', 38, 33, 0], ['maple', 46, 33, 0], ['flowerpot', 40, 34, 0], ['flowerpot', 45, 34, 0]);
+  town.spots = { 'town.smoke': [35, 31, 1, 'stand'], 'town.gate': [10, 16, 0, 'stand'], 'town.storefront': [31, 30, 0, 'stand'], 'town.park': [42, 38, 2, 'stand'] };
+  town.portals = [];
+  out('town', town);
 })();

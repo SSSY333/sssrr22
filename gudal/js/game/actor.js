@@ -70,6 +70,7 @@ PX.A = (() => {
       if ((face === 'normal' || face === 'bored') && this.blinkT < 0) face = 'sleep';
       if (pose === 'lie') face = 'sleep';
       let view = DIR_VIEW[this.dir], flip = DIR_FLIP[this.dir];
+      if (this.app.critter) flip = !flip;
       if (pose === 'lie' || pose === 'smoke') { view = 'F'; flip = pose === 'smoke' ? DIR_FLIP[this.dir] : false; }
       const f = PX.S.get(this.app, pose, fr, view, face);
       return { c: f.c, ax: f.ax, ay: f.ay, headY: f.headY, flip };

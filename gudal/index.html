@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1d1a22" />
   <title>메이드 구달</title>
-  <meta name="description" content="전직 조폭 두목이 내 집 입주 메이드가 됐다 — 쿼터뷰 도트 연애 시뮬레이션" />
+  <meta name="description" content="전직 조폭 두목이 우리 집 입주 메이드가 됐다 — 쿼터뷰 도트 연애 시뮬레이션" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -20,9 +20,10 @@
       <p class="eyebrow">전직 조폭 두목 × 입주 메이드</p>
       <h1>메이드 <em>구달</em></h1>
       <p class="sub">"…네, 주인님. 이건 녹음하면 진짜 죽어요."</p>
-      <label class="name">내 이름 <input id="nameIn" maxlength="8" autocomplete="off" /></label>
+      <div class="names"><label class="name">내 이름 <input id="nameIn" maxlength="8" autocomplete="off" placeholder="이름" /></label>
+      <label class="name">🐶 강아지 <input id="dogIn" maxlength="8" autocomplete="off" placeholder="하얀 페키니즈 이름" /></label></div>
       <div id="titleBtns"></div>
-      <p class="hint">누르면 이동 · 사람·가구를 누르면 상호작용 · PC: WASD/방향키, E 행동, 숫자키 선택</p>
+      <p class="hint">누르면 이동 · 왼쪽 아래를 끌면 조이스틱 · 두 손가락으로 확대·축소<br />PC: WASD/방향키 이동, E 행동, 숫자키 선택, 휠·+/- 확대·축소</p>
     </div>
   </section>
 
@@ -34,9 +35,9 @@
     <button id="gdChip" aria-label="구달 정보"></button>
     <div class="side">
       <button id="callBtn" aria-label="구달 부르기">📣</button>
-      <button id="zoomIn" aria-label="확대">＋</button>
-      <button id="zoomOut" aria-label="축소">－</button>
     </div>
+    <div class="zoom"><button id="zoomIn" aria-label="확대">＋</button><button id="zoomOut" aria-label="축소">－</button></div>
+    <div id="joy" aria-label="이동 조이스틱 (끝까지 밀면 달리기)"><div id="knob"></div></div>
     <button id="actBtn" class="hidden"></button>
   </div>
 
@@ -52,6 +53,7 @@
   <script src="js/engine/gfx.js"></script>
   <script src="js/data/furniture.js"></script>
   <script src="js/engine/objects.js"></script>
+  <script src="js/engine/villa.js"></script>
   <script src="js/engine/sprites.js"></script>
   <script src="js/engine/path.js"></script>
   <script src="js/engine/world.js"></script>

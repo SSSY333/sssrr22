@@ -36,7 +36,7 @@ PX.W = (() => {
       }
       const plaza = (def.zones || []).find(z => z.t === 'plaza');
       if (plaza) fill(plaza.x0, plaza.y0, plaza.x1, plaza.y1, 'plaza');
-      for (const b of def.buildings) fill(b.x - 1, b.y - 1, b.x + b.w, b.y + b.d, def.dome ? 'concrete' : 'concrete');
+      for (const b of def.buildings) fill(b.x - 1, b.y - 1, b.x + b.w, b.y + b.d, def.apron || 'concrete');
       for (const r of def.roads || []) if (!r.walk) { // 도로는 건물 앞마당보다 우선
         fill(r.x0, r.y0, r.x1, r.y1, 'asphalt');
         const mid = r.axis === 'y' ? Math.floor((r.x0 + r.x1) / 2) : Math.floor((r.y0 + r.y1) / 2);
@@ -75,7 +75,7 @@ PX.W = (() => {
       m.links = (def.links || []).map(l => Object.assign({}, l));
       for (const k in def.spots || {}) { const [x, y, dir, pose] = def.spots[k]; m.spots[k] = { x: x + 0.5, y: y + 0.5, dir, pose, z: 0 }; }
       // 물 타일은 못 걷는다
-      for (let i = 0; i < m.tiles.length; i++) if (m.tiles[i] === 'water' || m.tiles[i] === 'deepwater' || m.tiles[i] === 'void') m.walk[i] = 0;
+      for (let i = 0; i < m.tiles.length; i++) if (m.tiles[i] === 'water' || m.tiles[i] === 'pooltile' || m.tiles[i] === 'deepwater' || m.tiles[i] === 'void') m.walk[i] = 0;
     }
     // 가구 막힘 반영
     for (const o of m.objs) if (o.kind === 'furn' && o.blocks) for (let y = o.y; y < o.y + o.fd; y++) for (let x = o.x; x < o.x + o.fw; x++) if (x >= 0 && y >= 0 && x < m.w && y < m.h) m.walk[y * m.w + x] = 0;
@@ -121,7 +121,7 @@ PX.W = (() => {
     const g = new Uint8Array(m.w * m.h).fill(1);
     if (m.kind === 'out') {
       for (const o of m.objs) if (o.kind === 'bld' || o.kind === 'wall') for (let y = o.y; y < o.y + o.fd; y++) for (let x = o.x; x < o.x + o.fw; x++) if (x >= 0 && y >= 0 && x < m.w && y < m.h) g[y * m.w + x] = 0;
-      for (let i = 0; i < m.tiles.length; i++) if (m.tiles[i] === 'water' || m.tiles[i] === 'deepwater' || m.tiles[i] === 'void') g[i] = 0;
+      for (let i = 0; i < m.tiles.length; i++) if (m.tiles[i] === 'water' || m.tiles[i] === 'pooltile' || m.tiles[i] === 'deepwater' || m.tiles[i] === 'void') g[i] = 0;
       if (m.def.desert) for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (x < 2 || y < 2 || x > 61 || y > 61) g[y * m.w + x] = 0;
     }
     return g;
