@@ -8,7 +8,7 @@ pernox 엔진(쿼터뷰 렌더러 · SD 도트 캐릭터 생성기 · A* 길찾�
 | --- | --- |
 | 개발용 (파일 분리) | `gudal/index.html` 을 브라우저로 열기 |
 | HTML 한 파일 | `gudal/dist/gudal.html` (글꼴까지 포함, 인터넷 없이 실행) |
-| claude.ai 아티팩트 | `gudal/dist/gudal-artifact.html` |
+| claude.ai 아티팩트 | `gudal/dist/gudal-artifact.html` → https://claude.ai/artifact/9LC24QXsU9A9PRaXQPvMuN |
 
 빌드: `node tools/build.js`
 
