@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d1a22" />
+  <title>메이드 구달</title>
+  <meta name="description" content="전직 조폭 두목이 내 집 입주 메이드가 됐다 — 쿼터뷰 도트 연애 시뮬레이션" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="bubbles"></div>
+  <div id="fade"></div>
+  <div id="loading"><b>구달이 메이드복 입는 중…</b></div>
+
+  <section id="title" class="screen hidden">
+    <div class="tcard">
+      <canvas id="titleArt" width="260" height="190"></canvas>
+      <p class="eyebrow">전직 조폭 두목 × 입주 메이드</p>
+      <h1>메이드 <em>구달</em></h1>
+      <p class="sub">"…네, 주인님. 이건 녹음하면 진짜 죽어요."</p>
+      <label class="name">내 이름 <input id="nameIn" maxlength="8" autocomplete="off" /></label>
+      <div id="titleBtns"></div>
+      <p class="hint">누르면 이동 · 사람·가구를 누르면 상호작용 · PC: WASD/방향키, E 행동, 숫자키 선택</p>
+    </div>
+  </section>
+
+  <div id="hud" class="hidden">
+    <div class="top">
+      <div class="clock"><b id="hTime">09:00</b><span id="hDate"></span></div>
+      <div class="info"><span id="hWx"></span><span id="hLoc"></span></div>
+    </div>
+    <button id="gdChip" aria-label="구달 정보"></button>
+    <div class="side">
+      <button id="callBtn" aria-label="구달 부르기">📣</button>
+      <button id="zoomIn" aria-label="확대">＋</button>
+      <button id="zoomOut" aria-label="축소">－</button>
+    </div>
+    <button id="actBtn" class="hidden"></button>
+  </div>
+
+  <div id="dlg" class="hidden">
+    <canvas width="64" height="68"></canvas>
+    <div class="dbody"><b class="dname"></b><p class="dtext"></p><span class="dnext hidden">▼</span></div>
+  </div>
+  <div id="choices" class="hidden"></div>
+  <div id="sheet" class="hidden"></div>
+  <div id="toasts"></div>
+
+  <script src="js/core/util.js"></script>
+  <script src="js/engine/gfx.js"></script>
+  <script src="js/data/furniture.js"></script>
+  <script src="js/engine/objects.js"></script>
+  <script src="js/engine/sprites.js"></script>
+  <script src="js/engine/path.js"></script>
+  <script src="js/engine/world.js"></script>
+  <script src="js/data/world.js"></script>
+  <script src="js/data/gudal.js"></script>
+  <script src="js/game/actor.js"></script>
+  <script src="js/game/main.js"></script>
+</body>
+</html>
