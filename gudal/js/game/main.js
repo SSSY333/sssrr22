@@ -1018,9 +1018,9 @@
     const cv = $('titleArt'), g = cv.getContext('2d');
     g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
     const f = PX.S.get(GD.APP, 'smoke', 1, 'F', 'bored'), f2 = PX.S.get(GD.PLAYER_APP, 'idle', 0, 'F', 'normal'), f3 = PX.S.get(GD.DOG_APP, 'idle', 0, 'F', 'smile');
-    g.drawImage(f.c, 20, 0, f.c.width * 3, f.c.height * 3);
-    g.drawImage(f2.c, 150, 46, f2.c.width * 3, f2.c.height * 3);
-    g.drawImage(f3.c, 172, 140, f3.c.width * 2, f3.c.height * 2);
+    // 구달 · 강아지 · 나 (바닥선 맞춤, 강아지는 가운데)
+    const put = (fr, x, sc) => g.drawImage(fr.c, Math.round(x), Math.round(cv.height - 4 - fr.c.height * sc), Math.round(fr.c.width * sc), Math.round(fr.c.height * sc));
+    put(f, 4, 2.6); put(f3, 112, 2.4); put(f2, 168, 2.8);
   }
 
   function boot() {

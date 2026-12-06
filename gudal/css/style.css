@@ -120,3 +120,5 @@ h1 em { font-style: normal; color: var(--frill); text-shadow: 3px 3px 0 #000, 0 
 #edObj { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; } #edObj b { width: 100%; font-size: 13px; color: var(--gold); }
 #edObj button { flex: 1; min-width: 40px; }
 body:has(#editBar:not(.hidden)) #joy { bottom: calc(190px + var(--safe-b)); }
+
+h1 .l2 { display: block; font-size: 30px; margin-top: 4px; color: var(--ink); }
