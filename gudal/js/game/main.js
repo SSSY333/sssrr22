@@ -906,11 +906,14 @@
   const LAYOUT_KEY = 'gudal.layout.v1';
   const BASE = {};
   let layoutDb = null, userLayouts = {};
+  // 구조를 바꾼 맵은 그 전에 저장한 배치를 버린다 (2층: 거실·침실·드레스룸 분리)
+  const MAP_REV = { '2f': 2, bed2: 2, dress: 2 };
+  const layoutOk = (id, L) => L && (L.rv || 0) >= (MAP_REV[id] || 0);
   function serialize(m) {
     const objs = m.objs.filter(o => o.kind === 'furn').map(o => [o.fid, o.x, o.y, o.r || 0, o.spot || null, o.outside ? 1 : 0]);
     const tiles = {}, bt = BASE[m.id] && BASE[m.id].tiles;
     if (bt) for (let i = 0; i < m.tiles.length; i++) if (m.tiles[i] !== bt[i]) tiles[(i % m.w) + ',' + Math.floor(i / m.w)] = m.tiles[i];
-    return { objs, tiles };
+    return { objs, tiles, rv: MAP_REV[m.id] || 0 };
   }
   function applyLayout(id, L, keepTiles) {
     const m = W.maps[id]; if (!m || !L) return;
@@ -946,14 +949,14 @@
     for (const id in MG.MAPS) BASE[id] = { tiles: W.maps[id].tiles.slice(), layout: null };
     for (const id in MG.MAPS) BASE[id].layout = serialize(W.maps[id]);
     userLayouts = loadLocalLayouts();
-    for (const id in userLayouts) applyLayout(id, userLayouts[id]);
+    for (const id in userLayouts) { if (layoutOk(id, userLayouts[id])) applyLayout(id, userLayouts[id]); else delete userLayouts[id]; }
     afterLayoutChange();
     // 아티팩트 DB에 저장된 배치 (다른 기기에서 저장한 것 포함)
     if (window.claude && window.claude.use) window.claude.use('db').then(db => {
       layoutDb = db; if (!db) return;
       db.collection('layouts').get().then(q => {
         let n = 0;
-        for (const d of q.docs || []) { try { const L = JSON.parse((d.data() || {}).json || 'null'); if (L && MG.MAPS[d.id]) { const local = userLayouts[d.id]; if (!local || (local.at || 0) <= (L.at || 0)) { userLayouts[d.id] = L; applyLayout(d.id, L); n++; } } } catch (e) { /* 손상된 문서는 건너뜀 */ } }
+        for (const d of q.docs || []) { try { const L = JSON.parse((d.data() || {}).json || 'null'); if (L && MG.MAPS[d.id] && layoutOk(d.id, L)) { const local = userLayouts[d.id]; if (!local || (local.at || 0) <= (L.at || 0)) { userLayouts[d.id] = L; applyLayout(d.id, L); n++; } } } catch (e) { /* 손상된 문서는 건너뜀 */ } }
         if (n) { afterLayoutChange(); saveLocalLayouts(); }
       }).catch(() => {});
     }).catch(() => {});
@@ -1118,7 +1121,7 @@
   // 지금 위치를 쫓는 미니맵이 아니라, 동네에 무엇이 어디 있는지 보여 주는 안내 지도.
   const MINI = { key: '', t: 0, open: false };
   const PLACES = [
-    ['2층', [['2f', '🛏️ 침실·드레스룸', '옷장 · 행거'], ['bath2', '🛁 화장실', '침실 왼쪽 문'], ['veranda', '🌙 베란다', '침실 유리문']]],
+    ['2층', [['2f', '🛋️ 거실', '소파 · TV'], ['bed2', '🛏️ 침실', '거실 안쪽 왼문'], ['dress', '👗 드레스룸', '거실 안쪽 오른문']]], ['2층', [['bath2', '🛁 화장실', '거실 왼쪽 문'], ['veranda', '🌙 베란다', '거실 유리문']]],
     ['1층', [['1f', '🛋️ 거실', '주방 · 피아노'], ['bath1', '🚽 화장실', '거실 왼쪽 문'], ['laundry', '🧺 세탁실', '거실 왼쪽 뒤 문']]],
     ['1층', [['spa', '♨️ 스파', '거실 오른쪽 뒷문'], ['sauna', '🔥 사우나', '스파 안쪽']]],
     ['지하', [['b1', '🧹 구달의 방', '거실 오른쪽 계단']]],
@@ -1208,6 +1211,11 @@
   // ---------------- 시작 ----------------
   function start(state, fresh) {
     S = state;
+    if (!W.maps[S.map]) S.map = '1f';
+    { // 맵 구조가 바뀌어 저장 위치가 벽·가구 속이면 가까운 빈칸으로
+      const m = W.maps[S.map], n = !W.walkable(m, Math.floor(S.px), Math.floor(S.py)) && MG.Path.nearestWalkable(m, Math.min(m.w - 1, Math.max(0, Math.floor(S.px))), Math.min(m.h - 1, Math.max(0, Math.floor(S.py))), 8);
+      if (n) { S.px = n[0] + 0.5; S.py = n[1] + 0.5; }
+    }
     Game.mapId = S.map;
     S.myOutfit = S.myOutfit || 'basic'; S.gdOutfit = S.gdOutfit || 'maid';
     Game.player = new A.Actor('me', myApp(), { name: S.name, map: S.map, x: S.px, y: S.py, speed: 3.6 });
