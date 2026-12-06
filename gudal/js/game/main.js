@@ -959,6 +959,39 @@
     $('editBtn').onclick = () => (ED.on ? editOff(true) : editOn());
   }
 
+  // ---------------- 미니맵 (오른쪽 위) ----------------
+  const MINI = { key: '', base: null, t: 0, big: false };
+  function miniColor(t) { try { const d = PX.G.TILE_DEF[t]; return d ? d(PX.G.SEASON_PAL[season()]).base : '#888'; } catch (e) { return '#888'; } }
+  function drawMini(dt) {
+    const cv = $('mini'); if (!cv || !S) return;
+    MINI.t -= dt; if (MINI.t > 0) return; MINI.t = 0.25;
+    const m = W.maps[Game.mapId], big = MINI.big;
+    const Wc = big ? 520 : 240, s = 2 * (Wc - 6) / (m.w + m.h), Hc = Math.ceil((m.w + m.h) * s / 4) + 6;
+    if (cv.width !== Wc || cv.height !== Hc) { cv.width = Wc; cv.height = Hc; MINI.key = ''; }
+    const ox = 3 + m.h * s / 2, oy = 3;
+    const P = (x, y) => [ox + (x - y) * s / 2, oy + (x + y) * s / 4];
+    const key = m.id + '|' + big + '|' + m.objs.length + '|' + (ED.undo.length) + '|' + season();
+    const g = cv.getContext('2d');
+    if (key !== MINI.key || !MINI.base) {
+      MINI.key = key; const b = document.createElement('canvas'); b.width = Wc; b.height = Hc; const bg = b.getContext('2d');
+      const dia = (x, y, w, d, col) => { const a = P(x, y), b2 = P(x + w, y), c = P(x + w, y + d), e = P(x, y + d); bg.fillStyle = col; bg.beginPath(); bg.moveTo(a[0], a[1]); bg.lineTo(b2[0], b2[1]); bg.lineTo(c[0], c[1]); bg.lineTo(e[0], e[1]); bg.closePath(); bg.fill(); };
+      const cache = {};
+      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const t = m.tiles[y * m.w + x]; dia(x, y, 1.04, 1.04, cache[t] || (cache[t] = miniColor(t))); }
+      for (const o of m.objs) {
+        if (o.desert) continue;
+        if (o.kind === 'bld') dia(o.x, o.y, o.fw, o.fd, o.b.roof || '#555');
+        else if (o.kind === 'furn' && o.blocks) dia(o.x, o.y, o.fw, o.fd, 'rgba(30,24,36,0.55)');
+        else if (o.kind === 'wall') dia(o.x, o.y, o.fw, o.fd, '#666');
+      }
+      for (const p of PORTALS) if (p.from === m.id) { const [x, y] = P(p.tx + 0.5, p.ty + 0.5); bg.fillStyle = '#ffd166'; bg.fillRect(x - 2, y - 2, 4, 4); }
+      MINI.base = b;
+    }
+    g.clearRect(0, 0, Wc, Hc); g.drawImage(MINI.base, 0, 0);
+    const dot = (a, col, r) => { if (!a || a.map !== m.id) return; const [x, y] = P(a.x, a.y); g.fillStyle = '#1d1420'; g.beginPath(); g.arc(x, y, r + 1.5, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    dot(dog, '#ffffff', big ? 3.5 : 2.5); dot(gd, '#2a2733', big ? 5 : 3.5); dot(Game.player, '#ff4fa0', big ? 5 : 3.5);
+    $('miniName').textContent = PX.MAPS[m.id].name.replace('우리 집 · ', '') + (gd.map === m.id ? '' : ' · 구달은 다른 곳');
+  }
+
   // ---------------- 루프 ----------------
   let last = performance.now(), saveT = 0, hudT = 0;
   function loop(now) {
@@ -982,7 +1015,7 @@
       const env = { season: season(), night: isNight(), min: S.min, weather: weather(), dt, low: false };
       { const d = PX.MAPS[Game.mapId]; if (d.outer === 'lawn') d.bg = season() === 'winter' ? '#93ad8e' : '#5c9e4c'; } // 맵 끝 바탕을 잔디색으로
       W.render(W.maps[Game.mapId], Game.actors, env, { overlay: g => { overlay(g); sky(g); edOverlay(g); } });
-      updBubbles(dt);
+      updBubbles(dt); drawMini(dt);
       const it = Game.modal || Game.editing ? null : Game.player.seat ? { label: '⬆️ 일어나기' } : nearest();
       const ab = $('actBtn'); if (it) { ab.textContent = it.label; ab.classList.remove('hidden'); } else ab.classList.add('hidden');
       hudT -= dt; if (hudT <= 0) { hudT = 0.5; hud(); }
@@ -1093,6 +1126,7 @@
       startTask({ label: '불려 오는 중', near: true, min: 4, pose: 'idle', finish() { endTask(); bubble(gd, U.pick(['불렀어요? 왜요.', '왜요. 또 뭔데요.', '…네네, 왔어요. 이 집 넓어서 오는 데 한참 걸려요.']), 2.5); } });
       toast('📣 구달을 불렀다. 투덜대며 오는 중…');
     };
+    $('miniBox').onclick = () => { MINI.big = !MINI.big; $('miniBox').classList.toggle('big', MINI.big); MINI.t = 0; };
     $('zoomIn').onclick = () => zoom(1);
     $('zoomOut').onclick = () => zoom(-1);
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });

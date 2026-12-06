@@ -64,7 +64,7 @@
   yd.push(['ashtray', 31, 23, 0]);
   yd.push(['doghouse', 6, 26, 0], ['swing', 18, 21, 0, 'yard.swing'], ['flowerbox', 8, 13, 0], ['flowerbox', 16, 13, 0], ['flowerbox', 2, 13, 0], ['flowerpot', 21, 14, 0], ['dogtoys', 7, 24, 0]);
   yard.spots = { 'yard.smoke': [30, 23, 1, 'stand'], 'yard.lawn': [9, 27, 0, 'stand'], 'yard.pool': [22, 8, 1, 'stand'], 'yard.gate': [13, 27, 0, 'stand'], 'yard.grill': [3, 18, 2, 'stand'] };
-  yard.portals = [{ x: 13, y: 29, to: 'town', at: [10.5, 16.5], label: '🚪 대문 밖으로' }];
+  yard.portals = [{ x: 13, y: 29, to: 'town', at: [9.5, 15.5], label: '🚪 대문 밖으로' }];
   out('yard', yard);
 
   // =============== 1층 (16×13) ===============
@@ -172,10 +172,10 @@
   town.zones = [
     { t: 'paving', x0: 0, y0: 16, x1: 47, y1: 16 }, { t: 'road', x0: 0, y0: 17, x1: 47, y1: 20 }, { t: 'paving', x0: 0, y0: 21, x1: 47, y1: 21 },
     { t: 'paving', x0: 21, y0: 0, x1: 21, y1: 39 }, { t: 'road', x0: 22, y0: 0, x1: 25, y1: 39 }, { t: 'paving', x0: 26, y0: 0, x1: 26, y1: 39 },
-    { t: 'granite', x0: 8, y0: 13, x1: 11, y1: 15 }, { t: 'granite', x0: 39, y0: 34, x1: 45, y1: 38 },
+    { t: 'granite', x0: 8, y0: 9, x1: 11, y1: 15 }, { t: 'granite', x0: 39, y0: 34, x1: 45, y1: 38 },
   ];
   town.buildings = [
-    { id: 't_home', villa: true, pal: 'white', upper: 0.6, name: '우리 집', to: 'yard', x: 4, y: 4, w: 12, d: 8, h: 84, sign: '#ff7aa2', door: { f: 'L', u: 4, wide: true } },
+    { id: 't_home', villa: true, pal: 'white', upper: 0.6, name: '우리 집', x: 4, y: 1, w: 12, d: 7, h: 84, sign: '#ff7aa2', closed: true, closedMsg: '🏡 우리 집 — 앞마당 대문으로 들어가요', door: { f: 'L', u: 4, wide: true } },
     { id: 't_n1', villa: true, pal: 'grey', upper: 0.55, name: '옆집', x: 30, y: 4, w: 12, d: 8, h: 84, closed: true, door: { f: 'L', u: 4, wide: true }, closedMsg: '🏠 옆집 — 회장님 댁. 구달을 볼 때마다 경비를 한 명씩 늘린다는 소문.' },
     { id: 't_n2', villa: true, pal: 'beige', upper: 0.6, name: '앞집', x: 4, y: 26, w: 12, d: 8, h: 84, closed: true, door: { f: 'L', u: 4, wide: true }, closedMsg: '🏠 앞집 — 은퇴한 배우 부부. 구달을 「메이드 총각」이라 부르며 귤을 준다.' },
     { id: 't_store', villa: true, pal: 'shop', shop: true, shopSign: '#3b7dd8', name: '24시 편의점', to: 'store', x: 29, y: 24, w: 7, d: 5, h: 44, door: { f: 'L', u: 2 } },
@@ -186,6 +186,8 @@
   for (const x of [2, 6, 16, 30, 37, 44]) { td.push(['lamp2', x, 15, 0], ['maple', x + 2, 22, 0]); }
   td.push(['hedge3', 1, 14, 0], ['hedge3', 4, 14, 0], ['hedge3', 13, 14, 0], ['hedge3', 16, 14, 0]);
   td.push(['gatepost', 7, 14, 0], ['gatepost', 12, 14, 0], ['mailbox', 13, 15, 0], ['pine', 1, 1, 0], ['pine', 17, 1, 0], ['topiary', 3, 12, 0], ['topiary', 16, 12, 0]);
+  // 앞마당 (집을 뒤로 물리고 대문 안쪽이 보이게)
+  td.push(['topiary', 5, 10, 0], ['topiary', 14, 10, 0], ['flowerbox', 5, 12, 0], ['flowerbox', 13, 12, 0], ['maple', 2, 10, 0], ['maple', 17, 10, 0], ['bollard', 7, 10, 0], ['bollard', 12, 10, 0], ['bollard', 7, 12, 0], ['bollard', 12, 12, 0], ['flowerpot', 7, 8, 0], ['flowerpot', 12, 8, 0]);
   for (let x = 28; x < 46; x += 3) td.push(['hedge3', x, 14, 0]);
   td.push(['pine', 44, 1, 0], ['pine', 28, 1, 0], ['topiary', 29, 12, 0], ['topiary', 42, 12, 0]);
   for (let x = 1; x < 18; x += 3) td.push(['hedge3', x, 24, 0]);
@@ -194,6 +196,6 @@
   td.push(['ashtray', 36, 31, 0], ['cafe2', 30, 31, 0], ['cafe2', 32, 31, 0], ['vending', 28, 24, 0]);
   td.push(['fountain2', 41, 35, 0], ['benchout', 39, 38, 0, 'town.bench'], ['benchout', 44, 38, 0], ['maple', 38, 33, 0], ['maple', 46, 33, 0], ['flowerpot', 40, 34, 0], ['flowerpot', 45, 34, 0]);
   town.spots = { 'town.smoke': [35, 31, 1, 'stand'], 'town.gate': [10, 16, 0, 'stand'], 'town.storefront': [31, 30, 0, 'stand'], 'town.park': [42, 38, 2, 'stand'] };
-  town.portals = [];
+  town.portals = [8, 9, 10, 11].map(x => ({ x, y: 14, to: 'yard', at: [13.5, 27.5], label: '🏡 대문 안 마당으로' }));
   out('town', town);
 })();

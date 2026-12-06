@@ -67,7 +67,7 @@ h1 em { font-style: normal; color: var(--frill); text-shadow: 3px 3px 0 #000, 0 
 /* 말풍선 · 토스트 */
 .bubble { position: absolute; transform: translate(-50%, -100%); background: var(--frill); color: #1d1a22; font-size: 13px; padding: 5px 9px; border-radius: 10px; border: 2px solid var(--line); white-space: nowrap; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; }
 .bubble::after { content: ''; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--line); }
-#toasts { position: fixed; left: 0; right: 0; top: calc(120px + var(--safe-t)); z-index: 35; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+#toasts { position: fixed; left: 0; right: 0; top: calc(170px + var(--safe-t)); z-index: 35; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .toast { background: rgba(20, 16, 24, .92); border: 2px solid var(--frill); border-radius: 12px; padding: 8px 14px; font-size: 14px; max-width: calc(100vw - 32px); text-align: center; animation: pop .2s ease-out; }
 .float { font-size: 18px; text-shadow: 2px 2px 0 #000; animation: up 1.6s ease-out forwards; }
 @keyframes pop { from { transform: scale(.9); opacity: 0; } }
@@ -122,3 +122,12 @@ h1 em { font-style: normal; color: var(--frill); text-shadow: 3px 3px 0 #000, 0 
 body:has(#editBar:not(.hidden)) #joy { bottom: calc(190px + var(--safe-b)); }
 
 h1 .l2 { display: block; font-size: 30px; margin-top: 4px; color: var(--ink); }
+
+/* 미니맵 */
+#miniBox { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(70px + var(--safe-t)); width: 128px; padding: 5px 5px 3px; border-radius: 12px;
+  background: rgba(20, 16, 24, .78); border: 2px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 2; }
+#miniBox canvas { width: 100%; height: auto; image-rendering: pixelated; }
+#miniBox span { font-size: 10px; color: var(--muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#miniBox.big { width: min(92vw, 520px); top: calc(64px + var(--safe-t)); right: 4vw; z-index: 30; background: rgba(20, 16, 24, .94); border-color: var(--gold); }
+#miniBox.big span { font-size: 13px; }
+.side { top: calc(150px + var(--safe-t)) !important; }
