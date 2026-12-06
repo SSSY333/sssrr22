@@ -1465,7 +1465,7 @@ PX.S = (() => {
         case 'hug': case 'carry': case 'work': {
           const o = pose === 'work' ? (fr % 2) : 0;
           R(L + 1, ay0 + 2 - o, aw + 2, aw + 1, sleeveLen ? slv : skin); R(Rr - 3, ay0 + 2 + o, aw + 2, aw + 1, sleeveLen ? slv : skin);
-          R(tx + 1, ay0 + 4 - o, 3, 2, skin); R(tx + B.tw - 4, ay0 + 4 + o, 3, 2, skin);
+          if (view !== 'B') { R(tx + 1, ay0 + 4 - o, 3, 2, skin); R(tx + B.tw - 4, ay0 + 4 + o, 3, 2, skin); } // 뒷모습: 앞으로 모은 손은 안 보인다
           if (pose === 'carry') R(tx - 1, ay0 + 1, B.tw + 2, 5, '#c9a86a');
           break;
         }
@@ -1678,7 +1678,7 @@ PX.S = (() => {
     const hl = shade(col, 0.25), dk = shade(col, -0.18);
     const st = app.hair;
     if (view === 'B') { // 뒷모습: 머리 전체
-      const len = { twin: hh - 3, braid: hh - 2, halfup: hh + 4, pixie: hh - 5, wave: hh + 8, hime: hh + 7, lowbun: hh - 3, highpony: hh - 3, twoblock: hh - 5, perm: hh - 3, messybun: hh - 2, short: hh - 3, crew: hh - 5, bob: hh, long: hh + 6, pony: hh - 3, bun: hh - 3, curly: hh - 2, wolf: hh + 2, slick: hh - 4 }[st] || hh - 3;
+      const len = { twin: hh - 3, braid: hh - 2, halfup: hh + 2, pixie: hh - 5, wave: hh + 3, hime: hh + 3, lowbun: hh - 3, highpony: hh - 3, twoblock: hh - 5, perm: hh - 3, messybun: hh - 2, short: hh - 3, crew: hh - 5, bob: hh, long: hh + 2, pony: hh - 3, bun: hh - 3, curly: hh - 2, wolf: hh + 2, slick: hh - 4 }[st] || hh - 3;
       if (app.big) { R(hx - 1, hy - 1, hw + 2, Math.min(len, hh) + 1, col); R(hx, hy - 2, hw, 2, col); }
       else { R(hx, hy, hw, Math.min(len, hh), col); R(hx + 2, hy - 1, hw - 4, 1, col); R(hx - 1, hy + 2, hw + 2, Math.min(len, hh) - 2, col); }
       if (len > hh) R(hx - 1, hy + hh, hw + 2, len - hh, col);
