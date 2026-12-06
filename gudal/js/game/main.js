@@ -485,7 +485,7 @@
   }
 
   // ---------------- 플레이어 상호작용 ----------------
-  const USE_LABEL = { iron: '🧺 다리미판', piano: '🎹 피아노', gdshelf: '🔍 구달의 선반', bath: '🛁 욕조', bed: '🛏️ 눕기', sit: '🪑 앉기', fridge: '🧊 냉장고', kitchen: '🍳 주방', tv: '📺 TV', vanity: '💄 화장대', wardrobe: '👗 드레스룸', shop: '🛒 계산대', vending: '🥤 자판기', smoke: '🚬 재떨이', laundry: '👕 빨래 건조대', washer: '🫧 세탁기', sink: '🚰 싱크대', bbq: '🍖 바비큐 그릴', dogbed: '🐶 강아지 방석' };
+  const USE_LABEL = { toilet: '🚽 변기', sauna: '🔥 사우나 스토브', shower: '🚿 샤워 부스', spa: '🚿 스파 샤워', scent: '🌸 디퓨저', sniff: '🌸 향수 선반', iron: '🧺 다리미판', piano: '🎹 피아노', gdshelf: '🔍 구달의 선반', bath: '🛁 욕조', bed: '🛏️ 눕기', sit: '🪑 앉기', fridge: '🧊 냉장고', kitchen: '🍳 주방', tv: '📺 TV', vanity: '💄 화장대', wardrobe: '👗 드레스룸', shop: '🛒 계산대', vending: '🥤 자판기', smoke: '🚬 재떨이', laundry: '👕 빨래 건조대', washer: '🫧 세탁기', sink: '🚰 싱크대', bbq: '🍖 바비큐 그릴', dogbed: '🐶 강아지 방석' };
   function interactables() {
     const m = W.maps[Game.mapId], list = [];
     if (gd.map === Game.mapId) list.push({ type: 'gd', a: gd, x: gd.x, y: gd.y, label: S.lock && Game.mapId === 'veranda' ? '💬 갇힌 구달' : '💬 구달', fn: gudalMenu });
@@ -553,6 +553,14 @@
       case 'gdshelf': await say(['N::구달의 작은 선반. 다 쓴 라이터 세 개, 강아지 털 돌돌이, 접힌 빚 상환표, 그리고 핑크 머리끈 하나.', 'N::…핑크 머리끈은 왜 여기 있지.']); break;
       case 'dogbed': await say([`N::${S.dog}의 핑크 방석. 털이 소복하다. 구달이 매일 아침 돌돌이로 민다.`]); break;
       case 'vending': toast('🥤 자판기 — 현금이 없다. 카드만 있다.'); break;
+      case 'toilet': toast('🚽 변기 시트가 따뜻하다. 핑크 시트 커버까지 씌워져 있다.'); break;
+      case 'shower': case 'spa': await say([U.pick(['N::레인 샤워기에서 따뜻한 물이 쏟아진다. 거품 입욕제 향이 퍼진다.', 'N::샤워 부스 유리에 김이 서린다. 누가 하트를 그려 놨다. …구달인가?'])]); break;
+      case 'scent': case 'sniff': toast('🌸 은은한 머스크 향. 구달 담배 냄새를 덮으려고 산 것 같다.'); break;
+      case 'sauna': {
+        const near = gd.map === Game.mapId;
+        await say(['N::달궈진 돌에 물을 끼얹었다. 치이익— 뜨거운 김이 확 올라온다.'].concat(near ? [U.pick(['G:bored:…이 옷 입고 사우나 들어오는 메이드는 나밖에 없을 거예요.', 'G:smirk:땀 빼니까 좋네요. 옛날엔 사우나가 회의실이었는데.', 'G:angry:덥다고요, 프릴이 몸에 붙어요.'])] : []));
+        S.min += 20; addRel(near ? 1 : 0, -6); break;
+      }
       case 'iron': await say(['N::다리미판 위에 메이드복 프릴이 반듯하게 펴져 있다. 프릴 한 장 한 장 각이 서 있다.', 'N::"대충은 체질에 안 맞아서." 라고 써 붙어 있다.']); break;
       case 'bath': toast('🛁 거품 입욕제가 핑크색이다. 구달이 매일 닦는다.'); break;
       case 'bbq': return bbq();
@@ -835,11 +843,11 @@
   function catOf(id, f) {
     if (/tree|pine|maple|hedge|topiary|bush|flower|planter|fence|stonewall|gatepost|bollard|lamp2|streetlamp|mailbox|bbq|patio|sunbed|parasol|car$|glassrail|sculpture|fountain|swing|doghouse|benchout|rock|lantern|cafe2|ashtray|vending/.test(id)) return '정원·바깥';
     if (/bed|wardrobe|clothes|bagshelf|jewelry|vanity|mirror|maidrack|dresser|neonheart|bunny/.test(id)) return '침실·옷';
-    if (/kitchen|fridge|sink|island|stool|cabinet|bath|washer|laundry|winefridge|barcart|stove|iron/.test(id)) return '주방·욕실';
+    if (/kitchen|fridge|sink|island|stool|cabinet|bath|washer|laundry|winefridge|barcart|stove|iron|toilet|vanity|towel|hottub|sauna|massagebed|shower|spastall|bucket|diffuser|scent/.test(id)) return '주방·욕실';
     if (f.cat === 'home' || /sofa|chair|table|tv|rug|leopard|lamp|plant|shelf|piano|aquarium|art|beanbag|massage|dog/.test(id)) return '거실·가구';
     return '기타';
   }
-  const EDITABLE_SKIP = /^(stairs|stairsdown|stairs_b1|glassdoor)$/;
+  const EDITABLE_SKIP = /^(stairs|stairsdown|stairs_b1|glassdoor|roomdoor|roomdoorL|saunadoor)$/;
   function edToast(t) { $('edHint').textContent = t; }
   function edSnapshot() { const m = W.maps[Game.mapId]; ED.undo.push({ id: m.id, L: serialize(m) }); if (ED.undo.length > 40) ED.undo.shift(); ED.dirty[m.id] = 1; }
   function edRefresh() { const m = W.maps[Game.mapId]; m.lights = (m.staticLights || []).slice(); W.rebuildWalk(m); afterLayoutChange(); }

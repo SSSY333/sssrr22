@@ -77,7 +77,7 @@
       ['island', 8, 4, 0], ['stool_black', 8, 5, 2, '1f.stool1'], ['stool_black', 9, 5, 2, '1f.stool2'], ['stool_black', 10, 5, 2, '1f.stool3'],
       // 식사 공간 (오른쪽)
       ['table', 15, 4, 0], ['chair', 14, 4, 3], ['chair', 14, 5, 3, '1f.chair'], ['chair', 17, 4, 1], ['chair', 17, 5, 1],
-      ['plant', 18, 0, 0], ['stairs', 20, 0, 0, '1f.stairs'],
+      ['plant', 18, 0, 0], ['stairs', 20, 0, 0, '1f.stairs'], ['roomdoor', 17, 0, 0, '1f.spa'], ['roomdoorL', 0, 6, 0, '1f.bath'],
       // 거실 (왼쪽 앞)
       ['aquarium2', 0, 3, 3], ['bigtv', 0, 8, 3, '1f.tv'], ['leopard', 3, 8, 0], ['coffeetable', 3, 10, 0], ['sofa_black', 6, 8, 1, '1f.sofa'], ['floorlamp', 6, 11, 0], ['neonheart', 0, 13, 0],
       ['dogbed', 2, 14, 0, '1f.dogbed'], ['dogtoys', 3, 14, 0], ['beanbag', 5, 14, 0, '1f.beanbag'],
@@ -89,8 +89,8 @@
       ['shoeshelf', 13, 15, 0], ['bigplant', 9, 15, 0],
       ['@', 4, 5, 0, '1f.clean1', 'work'], ['@', 15, 8, 3, '1f.clean2', 'work'], ['@', 12, 12, 0, '1f.clean3', 'work'],
     ],
-    walls: [['B', 2.8, 'window', 1.2], ['B', 16.4, 'window', 1.8], ['L', 5.6, 'window', 1.4], ['L', 11.2, 'window', 1.4], ['L', 15.0, 'clock', 0.5]],
-    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 12.5], label: '⬆️ 2층으로' }, { spot: '1f.basement', to: 'b1', at: [9.5, 8.5], label: '⬇️ 지하 · 구달의 방' }] });
+    walls: [['B', 2.8, 'window', 1.2], ['B', 15.2, 'window', 1.2], ['L', 11.2, 'window', 1.4], ['L', 15.0, 'clock', 0.5]],
+    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 12.5], label: '⬆️ 2층으로' }, { spot: '1f.basement', to: 'b1', at: [9.5, 8.5], label: '⬇️ 지하 · 구달의 방' }, { spot: '1f.spa', to: 'spa', at: [7.5, 9.5], label: '🫧 스파' }, { spot: '1f.bath', to: 'bath1', at: [4.5, 5.5], label: '🚽 1층 화장실' }] });
 
   // =============== 지하 (12×10) — 구달의 방 (입주 메이드 방) ===============
   room('b1', { name: '우리 집 · 지하 · 구달의 방', w: 12, h: 10, floor: 'darkwood', wall: '#d9d2c6', exit: 9, exitTo: ['1f', 19.5, 12.5], exitLabel: '⬆️ 1층으로', wallH: 76,
@@ -113,12 +113,42 @@
       ['glassdoor', 0, 5, 0, '2f.veranda'], ['bunnyplush', 3, 3, 0], ['leopard', 3, 6, 0], ['sofa_pink', 7, 6, 1, '2f.sofa'], ['coffeetable', 3, 8, 0], ['floorlamp', 7, 9, 0],
       ['beanbag', 2, 10, 0, '2f.beanbag'], ['artframe', 0, 10, 0], ['dogbed', 5, 12, 0, '2f.dogbed'], ['dogtoys', 6, 12, 0], ['bigplant', 0, 14, 0],
       // 욕실 코너 (오른쪽 앞)
-      ['bathtub', 16, 10, 0, '2f.bath'], ['sink', 19, 12, 0], ['candles', 15, 12, 0], ['plant', 19, 9, 0],
+      ['bigplant', 19, 12, 0], ['beanbag', 16, 10, 0], ['flowerpot', 19, 9, 0], ['roomdoorL', 0, 8, 0, '2f.bath'],
       ['stairsdown', 12, 11, 0],
       ['@', 10, 7, 0, '2f.clean1', 'work'], ['@', 4, 11, 0, '2f.clean2', 'work'],
     ],
-    walls: [['B', 4.7, 'window', 1.0], ['B', 9.2, 'poster', 0.6], ['L', 8.0, 'window', 1.2], ['L', 12.4, 'window', 0.9]],
-    portals: [{ spot: '2f.veranda', to: 'veranda', at: [1.5, 1.5], label: '🌙 베란다로' }] });
+    walls: [['B', 4.7, 'window', 1.0], ['B', 9.2, 'poster', 0.6], ['L', 3.2, 'window', 1.0], ['L', 12.4, 'window', 0.9]],
+    portals: [{ spot: '2f.veranda', to: 'veranda', at: [1.5, 1.5], label: '🌙 베란다로' }, { spot: '2f.bath', to: 'bath2', at: [5.5, 6.5], label: '🛁 2층 화장실' }] });
+
+  // =============== 1층 파우더룸 화장실 (9×7) ===============
+  room('bath1', { name: '우리 집 · 1층 화장실', w: 9, h: 7, floor: 'pinkmarble', wall: '#f7e4ea', exit: 4, exitTo: ['1f', 1.5, 6.5], exitLabel: '🚪 거실로', wallH: 78,
+    furn: [['doublevanity', 1, 0, 0, 'bath1.vanity'], ['goldmirror', 3, 0, 0], ['toilet', 7, 0, 0, 'bath1.toilet'], ['scentshelf', 4, 0, 0], ['towelrack', 0, 3, 3], ['chandelier', 8, 4, 0], ['flowerpot', 0, 6, 0], ['candles', 6, 3, 0], ['flowerpot', 8, 6, 0]],
+    walls: [['B', 6.2, 'window', 0.6], ['L', 1.4, 'poster', 0.6]] });
+
+  // =============== 1층 스파 (14×11) ===============
+  room('spa', { name: '우리 집 · 1층 스파', w: 14, h: 11, floor: 'blackmarble', wall: '#efe6dc', exit: 7, exitTo: ['1f', 17.5, 1.5], exitLabel: '🚪 거실로', wallH: 84,
+    furn: [
+      ['bigplant', 0, 0, 0], ['towelshelf', 1, 0, 0], ['spastall', 3, 0, 0, 'spa.shower'], ['spastall', 4, 0, 0], ['candles', 5, 0, 0], ['diffuser', 6, 0, 0],
+      ['saunadoor', 8, 0, 0, 'spa.sauna'], ['chandelier', 10, 0, 0], ['bigplant', 13, 0, 0],
+      ['hottub', 5, 3, 0, 'spa.tub'], ['candles', 4, 4, 0], ['candles', 8, 6, 0],
+      ['sunbed', 0, 4, 0, 'spa.lounge1'], ['sunbed', 1, 4, 0, 'spa.lounge2'], ['flowerpot', 0, 7, 0],
+      ['massagebed', 11, 3, 0, 'spa.massage'], ['towelrack', 13, 3, 3], ['massagebed', 11, 6, 0], ['floorlamp', 13, 6, 0],
+      ['chandelier', 0, 10, 0], ['bigplant', 13, 10, 0], ['flowerpot', 4, 10, 0], ['flowerpot', 10, 10, 0],
+    ],
+    walls: [['B', 9.8, 'window', 1.6], ['L', 2.0, 'mirrorw', 1.4], ['L', 7.4, 'window', 1.2]],
+    portals: [{ spot: 'spa.sauna', to: 'sauna', at: [4.5, 5.5], label: '🔥 사우나' }] });
+
+  // =============== 사우나 (8×7) — 스파 안쪽 ===============
+  room('sauna', { name: '우리 집 · 사우나', w: 8, h: 7, floor: 'saunawood', wall: '#b98251', exit: 4, exitTo: ['spa', 8.5, 1.5], exitLabel: '🚪 스파로', wallH: 70, amb: 0.15, tint: ['#ff9a4a', 0.12],
+    furn: [['saunabench', 0, 0, 0, 'sauna.bench'], ['saunabench', 4, 0, 0, 'sauna.bench2'], ['saunastove', 7, 3, 0, 'sauna.stove'], ['bucket', 6, 3, 0], ['towelrack', 0, 4, 3]],
+    walls: [['B', 3.4, 'clock', 0.5]] });
+
+  // =============== 2층 화장실 (11×8) — 블랙 & 핑크 ===============
+  room('bath2', { name: '우리 집 · 2층 화장실', w: 11, h: 8, floor: 'blackmarble', wall: '#f6d6e2', exit: 5, exitTo: ['2f', 1.5, 8.5], exitLabel: '🚪 침실로', wallH: 80,
+    furn: [['bathtub', 0, 0, 0, 'bath2.tub'], ['candles', 2, 0, 0], ['doublevanity', 3, 0, 0, 'bath2.vanity'], ['goldmirror', 5, 0, 0], ['neonheart', 6, 0, 0], ['showerstall', 8, 0, 0, 'bath2.shower'], ['toilet', 10, 0, 0, 'bath2.toilet'],
+      ['towelrack', 0, 4, 3], ['scentshelf', 9, 3, 1], ['chandelier', 3, 4, 0], ['flowerpot', 0, 7, 0], ['flowerpot', 10, 7, 0], ['leopard', 4, 3, 0]],
+    walls: [['B', 1.2, 'window', 0.8], ['L', 5.4, 'mirrorw', 1.2]] });
+
 
   // =============== 2층 베란다 (9×6) ===============
   out('veranda', { name: '우리 집 · 2층 베란다', w: 9, h: 6, fill: 'deck', bg: '#16142a',

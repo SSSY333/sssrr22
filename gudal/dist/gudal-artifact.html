@@ -1207,6 +1207,25 @@ PX.O = (() => {
   def('ironboard', { name: '다리미판', w: 2, d: 1, use: 'iron', parts: [P(0.3, 0.45, 0, 0.06, 0.1, 12, '#9aa3ad'), P(1.6, 0.45, 0, 0.06, 0.1, 12, '#9aa3ad'), P(0.05, 0.3, 12, 1.9, 0.4, 1, '#f4efe8'), P(1.4, 0.35, 13, 0.35, 0.25, 3, '#c9ced4')] });
   def('maidrack', { name: '메이드복 행거', w: 2, d: 1, use: 'wardrobe', parts: [P(0.05, 0.45, 0, 0.06, 0.1, 30, '#2f2f35'), P(1.89, 0.45, 0, 0.06, 0.1, 30, '#2f2f35'), P(0.05, 0.46, 29, 1.9, 0.08, 1, '#2f2f35'), P(0.2, 0.36, 8, 0.36, 0.28, 20, '#1d1a22'), P(0.24, 0.35, 12, 0.28, 0.02, 14, '#f4efe4'), P(0.7, 0.36, 8, 0.36, 0.28, 20, '#1d1a22'), P(0.74, 0.35, 12, 0.28, 0.02, 14, '#f4efe4'), P(1.2, 0.36, 8, 0.36, 0.28, 20, '#ff8fb5'), P(1.24, 0.35, 12, 0.28, 0.02, 14, '#1d1a22')] });
 
+  // 욕실 · 스파 · 사우나
+  T.pinkmarble = () => ({ base: '#f6dbe3', dots: [['#fbe9ee', .1], ['#e9c3cf', .05], ['#ffffff', .02]], seam: '#efd0da' });
+  T.blackmarble = () => ({ base: '#2a2730', dots: [['#353240', .1], ['#d8b56a', .015], ['#4a4652', .04]], seam: '#3a3642' });
+  T.saunawood = () => ({ base: '#c08a56', planks: '#9c6a3e', dots: [['#cc9864', .06]] });
+  def('roomdoor', { name: '문', use: 'portal', blocks: true, parts: [P(0.08, 0, 0, 0.84, 0.12, 40, '#2a2830'), P(0.14, 0.02, 0, 0.72, 0.12, 37, '#f4efe8')], det: [{ p: 1, f: 'S', u: [0.56, 0.62], v: [16, 20], c: '#d8b56a' }] });
+  def('roomdoorL', { name: '문', use: 'portal', blocks: true, parts: [P(0, 0.08, 0, 0.12, 0.84, 40, '#2a2830'), P(0.02, 0.14, 0, 0.12, 0.72, 37, '#f4efe8')], det: [{ p: 1, f: 'E', u: [0.56, 0.62], v: [16, 20], c: '#d8b56a' }] });
+  def('saunadoor', { name: '사우나 문', use: 'portal', blocks: true, parts: [P(0.08, 0, 0, 0.84, 0.12, 40, '#6a4a34'), P(0.18, 0.02, 6, 0.64, 0.12, 30, '#e6b98a', { a: 1 })] });
+  def('toilet', { name: '변기', use: 'toilet', parts: [P(0.25, 0.1, 0, 0.5, 0.25, 22, '#f4f1ee'), P(0.22, 0.3, 0, 0.56, 0.55, 10, '#f4f1ee'), P(0.24, 0.32, 10, 0.52, 0.5, 1, '#e8c56a')] });
+  def('doublevanity', { name: '더블 세면대', w: 2, d: 1, use: 'vanity', parts: [P(0.05, 0.25, 0, 1.9, 0.7, 13, '#1d1a22'), P(0, 0.2, 13, 2, 0.8, 2, '#f6dbe3'), P(0.3, 0.35, 15, 0.45, 0.4, 1, '#ffffff'), P(1.25, 0.35, 15, 0.45, 0.4, 1, '#ffffff'), P(0.05, 0.1, 15, 1.9, 0.08, 24, '#d8b56a'), P(0.1, 0.12, 17, 1.8, 0.08, 20, '#dff3fb')] });
+  def('towelrack', { name: '수건 선반', parts: [P(0.1, 0.35, 0, 0.8, 0.4, 30, '#d8b56a'), P(0.15, 0.4, 4, 0.7, 0.3, 5, '#ffffff'), P(0.15, 0.4, 12, 0.7, 0.3, 5, '#ffc0d6'), P(0.15, 0.4, 20, 0.7, 0.3, 5, '#ffffff')] });
+  def('hottub', { name: '월풀 스파', w: 3, d: 3, use: 'sit', seats: [[0.8, 1.5, 1, 3], [2.2, 1.5, 3, 3], [1.5, 0.8, 0, 3]], parts: [P(0, 0, 0, 3, 3, 9, '#2a2730'), P(0.2, 0.2, 9, 2.6, 2.6, 1, '#7fd3ef'), P(-0.03, -0.03, 9, 3.06, 0.2, 2, '#d8b56a'), P(-0.03, 2.83, 9, 3.06, 0.2, 2, '#d8b56a')], det: [{ p: 1, f: 'T', r: [0.6, 0.6, 1.0, 0.9], c: '#ffffff' }, { p: 1, f: 'T', r: [1.8, 1.6, 2.2, 1.9], c: '#ffffff' }], light: { r: 2.4, c: '#9fe6ff', z: 10 } });
+  def('massagebed', { name: '마사지 베드', w: 1, d: 2, use: 'sit', seats: [[0.5, 1.0, 0, 9]], parts: [...legs4(1, 2, 8, '#d8b56a', 0.12), P(0.05, 0.05, 8, 0.9, 1.9, 3, '#f4efe8'), P(0.1, 0.1, 11, 0.8, 0.4, 2, '#ffc0d6')] });
+  def('towelshelf', { name: '타월 · 오일 장', w: 2, d: 1, parts: [P(0, 0.35, 0, 2, 0.55, 28, '#f4efe8'), ...[0.15, 0.6, 1.05, 1.5].map((x, i) => P(x, 0.45, 4 + (i % 2) * 10, 0.35, 0.35, 5, i % 2 ? '#ffc0d6' : '#ffffff')), P(0.3, 0.45, 20, 0.12, 0.12, 6, '#e8c56a'), P(1.2, 0.45, 20, 0.12, 0.12, 5, '#7a2f45')] });
+  def('saunabench', { name: '사우나 계단 벤치', w: 4, d: 2, use: 'sit', seats: [[0.7, 0.5, 0, 16], [2.0, 0.5, 0, 16], [3.3, 0.5, 0, 16], [0.7, 1.5, 0, 8], [2.0, 1.5, 0, 8], [3.3, 1.5, 0, 8]], parts: [P(0, 0, 0, 4, 1, 16, '#b07a4a'), P(0, 1, 0, 4, 1, 8, '#c48c56')], det: [{ p: 0, f: 'T', r: [0, 0.45, 4, 0.55], c: '#9c6a3e' }, { p: 1, f: 'T', r: [0, 0.45, 4, 0.55], c: '#9c6a3e' }] });
+  def('saunastove', { name: '사우나 스토브', use: 'sauna', parts: [P(0.1, 0.1, 0, 0.8, 0.8, 16, '#3a3a40'), P(0.15, 0.15, 16, 0.7, 0.7, 6, '#7a7f86'), P(0.25, 0.25, 22, 0.2, 0.2, 2, '#9aa3ad'), P(0.55, 0.45, 22, 0.2, 0.2, 2, '#9aa3ad')], det: [{ p: 0, f: 'S', u: [0.2, 0.6], v: [4, 9], c: '#ff6a2a' }], light: { r: 2.6, c: '#ffb070', z: 12 } });
+  def('bucket', { name: '나무 바가지 · 통', blocks: false, parts: [P(0.3, 0.3, 0, 0.4, 0.4, 7, '#b07a4a'), P(0.32, 0.32, 7, 0.36, 0.36, 1, '#7fd3ef'), P(0.55, 0.45, 8, 0.3, 0.06, 1, '#9c6a3e')] });
+  def('goldmirror', { name: '골드 거울', parts: [P(0.2, 0.42, 0, 0.6, 0.12, 34, '#d8b56a')], det: [{ p: 0, f: 'S', u: [0.05, 0.55], v: [3, 31], c: '#dff3fb' }] });
+  def('chandelier', { name: '샹들리에 스탠드', parts: [P(0.4, 0.4, 0, 0.2, 0.2, 2, '#d8b56a'), P(0.47, 0.47, 2, 0.06, 0.06, 30, '#d8b56a'), P(0.2, 0.2, 30, 0.6, 0.6, 5, '#fff3c4'), P(0.3, 0.3, 26, 0.4, 0.4, 3, '#ffe2a8')], light: { r: 3, c: '#ffe8b8', z: 32 } });
+
   // ---------------- 2층 모던 주택 ----------------
   const baseBuilding = O.building;
   const PAL = {
@@ -2488,7 +2507,7 @@ PX.W = (() => {
       ['island', 8, 4, 0], ['stool_black', 8, 5, 2, '1f.stool1'], ['stool_black', 9, 5, 2, '1f.stool2'], ['stool_black', 10, 5, 2, '1f.stool3'],
       // 식사 공간 (오른쪽)
       ['table', 15, 4, 0], ['chair', 14, 4, 3], ['chair', 14, 5, 3, '1f.chair'], ['chair', 17, 4, 1], ['chair', 17, 5, 1],
-      ['plant', 18, 0, 0], ['stairs', 20, 0, 0, '1f.stairs'],
+      ['plant', 18, 0, 0], ['stairs', 20, 0, 0, '1f.stairs'], ['roomdoor', 17, 0, 0, '1f.spa'], ['roomdoorL', 0, 6, 0, '1f.bath'],
       // 거실 (왼쪽 앞)
       ['aquarium2', 0, 3, 3], ['bigtv', 0, 8, 3, '1f.tv'], ['leopard', 3, 8, 0], ['coffeetable', 3, 10, 0], ['sofa_black', 6, 8, 1, '1f.sofa'], ['floorlamp', 6, 11, 0], ['neonheart', 0, 13, 0],
       ['dogbed', 2, 14, 0, '1f.dogbed'], ['dogtoys', 3, 14, 0], ['beanbag', 5, 14, 0, '1f.beanbag'],
@@ -2500,8 +2519,8 @@ PX.W = (() => {
       ['shoeshelf', 13, 15, 0], ['bigplant', 9, 15, 0],
       ['@', 4, 5, 0, '1f.clean1', 'work'], ['@', 15, 8, 3, '1f.clean2', 'work'], ['@', 12, 12, 0, '1f.clean3', 'work'],
     ],
-    walls: [['B', 2.8, 'window', 1.2], ['B', 16.4, 'window', 1.8], ['L', 5.6, 'window', 1.4], ['L', 11.2, 'window', 1.4], ['L', 15.0, 'clock', 0.5]],
-    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 12.5], label: '⬆️ 2층으로' }, { spot: '1f.basement', to: 'b1', at: [9.5, 8.5], label: '⬇️ 지하 · 구달의 방' }] });
+    walls: [['B', 2.8, 'window', 1.2], ['B', 15.2, 'window', 1.2], ['L', 11.2, 'window', 1.4], ['L', 15.0, 'clock', 0.5]],
+    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 12.5], label: '⬆️ 2층으로' }, { spot: '1f.basement', to: 'b1', at: [9.5, 8.5], label: '⬇️ 지하 · 구달의 방' }, { spot: '1f.spa', to: 'spa', at: [7.5, 9.5], label: '🫧 스파' }, { spot: '1f.bath', to: 'bath1', at: [4.5, 5.5], label: '🚽 1층 화장실' }] });
 
   // =============== 지하 (12×10) — 구달의 방 (입주 메이드 방) ===============
   room('b1', { name: '우리 집 · 지하 · 구달의 방', w: 12, h: 10, floor: 'darkwood', wall: '#d9d2c6', exit: 9, exitTo: ['1f', 19.5, 12.5], exitLabel: '⬆️ 1층으로', wallH: 76,
@@ -2524,12 +2543,42 @@ PX.W = (() => {
       ['glassdoor', 0, 5, 0, '2f.veranda'], ['bunnyplush', 3, 3, 0], ['leopard', 3, 6, 0], ['sofa_pink', 7, 6, 1, '2f.sofa'], ['coffeetable', 3, 8, 0], ['floorlamp', 7, 9, 0],
       ['beanbag', 2, 10, 0, '2f.beanbag'], ['artframe', 0, 10, 0], ['dogbed', 5, 12, 0, '2f.dogbed'], ['dogtoys', 6, 12, 0], ['bigplant', 0, 14, 0],
       // 욕실 코너 (오른쪽 앞)
-      ['bathtub', 16, 10, 0, '2f.bath'], ['sink', 19, 12, 0], ['candles', 15, 12, 0], ['plant', 19, 9, 0],
+      ['bigplant', 19, 12, 0], ['beanbag', 16, 10, 0], ['flowerpot', 19, 9, 0], ['roomdoorL', 0, 8, 0, '2f.bath'],
       ['stairsdown', 12, 11, 0],
       ['@', 10, 7, 0, '2f.clean1', 'work'], ['@', 4, 11, 0, '2f.clean2', 'work'],
     ],
-    walls: [['B', 4.7, 'window', 1.0], ['B', 9.2, 'poster', 0.6], ['L', 8.0, 'window', 1.2], ['L', 12.4, 'window', 0.9]],
-    portals: [{ spot: '2f.veranda', to: 'veranda', at: [1.5, 1.5], label: '🌙 베란다로' }] });
+    walls: [['B', 4.7, 'window', 1.0], ['B', 9.2, 'poster', 0.6], ['L', 3.2, 'window', 1.0], ['L', 12.4, 'window', 0.9]],
+    portals: [{ spot: '2f.veranda', to: 'veranda', at: [1.5, 1.5], label: '🌙 베란다로' }, { spot: '2f.bath', to: 'bath2', at: [5.5, 6.5], label: '🛁 2층 화장실' }] });
+
+  // =============== 1층 파우더룸 화장실 (9×7) ===============
+  room('bath1', { name: '우리 집 · 1층 화장실', w: 9, h: 7, floor: 'pinkmarble', wall: '#f7e4ea', exit: 4, exitTo: ['1f', 1.5, 6.5], exitLabel: '🚪 거실로', wallH: 78,
+    furn: [['doublevanity', 1, 0, 0, 'bath1.vanity'], ['goldmirror', 3, 0, 0], ['toilet', 7, 0, 0, 'bath1.toilet'], ['scentshelf', 4, 0, 0], ['towelrack', 0, 3, 3], ['chandelier', 8, 4, 0], ['flowerpot', 0, 6, 0], ['candles', 6, 3, 0], ['flowerpot', 8, 6, 0]],
+    walls: [['B', 6.2, 'window', 0.6], ['L', 1.4, 'poster', 0.6]] });
+
+  // =============== 1층 스파 (14×11) ===============
+  room('spa', { name: '우리 집 · 1층 스파', w: 14, h: 11, floor: 'blackmarble', wall: '#efe6dc', exit: 7, exitTo: ['1f', 17.5, 1.5], exitLabel: '🚪 거실로', wallH: 84,
+    furn: [
+      ['bigplant', 0, 0, 0], ['towelshelf', 1, 0, 0], ['spastall', 3, 0, 0, 'spa.shower'], ['spastall', 4, 0, 0], ['candles', 5, 0, 0], ['diffuser', 6, 0, 0],
+      ['saunadoor', 8, 0, 0, 'spa.sauna'], ['chandelier', 10, 0, 0], ['bigplant', 13, 0, 0],
+      ['hottub', 5, 3, 0, 'spa.tub'], ['candles', 4, 4, 0], ['candles', 8, 6, 0],
+      ['sunbed', 0, 4, 0, 'spa.lounge1'], ['sunbed', 1, 4, 0, 'spa.lounge2'], ['flowerpot', 0, 7, 0],
+      ['massagebed', 11, 3, 0, 'spa.massage'], ['towelrack', 13, 3, 3], ['massagebed', 11, 6, 0], ['floorlamp', 13, 6, 0],
+      ['chandelier', 0, 10, 0], ['bigplant', 13, 10, 0], ['flowerpot', 4, 10, 0], ['flowerpot', 10, 10, 0],
+    ],
+    walls: [['B', 9.8, 'window', 1.6], ['L', 2.0, 'mirrorw', 1.4], ['L', 7.4, 'window', 1.2]],
+    portals: [{ spot: 'spa.sauna', to: 'sauna', at: [4.5, 5.5], label: '🔥 사우나' }] });
+
+  // =============== 사우나 (8×7) — 스파 안쪽 ===============
+  room('sauna', { name: '우리 집 · 사우나', w: 8, h: 7, floor: 'saunawood', wall: '#b98251', exit: 4, exitTo: ['spa', 8.5, 1.5], exitLabel: '🚪 스파로', wallH: 70, amb: 0.15, tint: ['#ff9a4a', 0.12],
+    furn: [['saunabench', 0, 0, 0, 'sauna.bench'], ['saunabench', 4, 0, 0, 'sauna.bench2'], ['saunastove', 7, 3, 0, 'sauna.stove'], ['bucket', 6, 3, 0], ['towelrack', 0, 4, 3]],
+    walls: [['B', 3.4, 'clock', 0.5]] });
+
+  // =============== 2층 화장실 (11×8) — 블랙 & 핑크 ===============
+  room('bath2', { name: '우리 집 · 2층 화장실', w: 11, h: 8, floor: 'blackmarble', wall: '#f6d6e2', exit: 5, exitTo: ['2f', 1.5, 8.5], exitLabel: '🚪 침실로', wallH: 80,
+    furn: [['bathtub', 0, 0, 0, 'bath2.tub'], ['candles', 2, 0, 0], ['doublevanity', 3, 0, 0, 'bath2.vanity'], ['goldmirror', 5, 0, 0], ['neonheart', 6, 0, 0], ['showerstall', 8, 0, 0, 'bath2.shower'], ['toilet', 10, 0, 0, 'bath2.toilet'],
+      ['towelrack', 0, 4, 3], ['scentshelf', 9, 3, 1], ['chandelier', 3, 4, 0], ['flowerpot', 0, 7, 0], ['flowerpot', 10, 7, 0], ['leopard', 4, 3, 0]],
+    walls: [['B', 1.2, 'window', 0.8], ['L', 5.4, 'mirrorw', 1.2]] });
+
 
   // =============== 2층 베란다 (9×6) ===============
   out('veranda', { name: '우리 집 · 2층 베란다', w: 9, h: 6, fill: 'deck', bg: '#16142a',
@@ -4125,7 +4174,7 @@ PX.A = (() => {
   }
 
   // ---------------- 플레이어 상호작용 ----------------
-  const USE_LABEL = { iron: '🧺 다리미판', piano: '🎹 피아노', gdshelf: '🔍 구달의 선반', bath: '🛁 욕조', bed: '🛏️ 눕기', sit: '🪑 앉기', fridge: '🧊 냉장고', kitchen: '🍳 주방', tv: '📺 TV', vanity: '💄 화장대', wardrobe: '👗 드레스룸', shop: '🛒 계산대', vending: '🥤 자판기', smoke: '🚬 재떨이', laundry: '👕 빨래 건조대', washer: '🫧 세탁기', sink: '🚰 싱크대', bbq: '🍖 바비큐 그릴', dogbed: '🐶 강아지 방석' };
+  const USE_LABEL = { toilet: '🚽 변기', sauna: '🔥 사우나 스토브', shower: '🚿 샤워 부스', spa: '🚿 스파 샤워', scent: '🌸 디퓨저', sniff: '🌸 향수 선반', iron: '🧺 다리미판', piano: '🎹 피아노', gdshelf: '🔍 구달의 선반', bath: '🛁 욕조', bed: '🛏️ 눕기', sit: '🪑 앉기', fridge: '🧊 냉장고', kitchen: '🍳 주방', tv: '📺 TV', vanity: '💄 화장대', wardrobe: '👗 드레스룸', shop: '🛒 계산대', vending: '🥤 자판기', smoke: '🚬 재떨이', laundry: '👕 빨래 건조대', washer: '🫧 세탁기', sink: '🚰 싱크대', bbq: '🍖 바비큐 그릴', dogbed: '🐶 강아지 방석' };
   function interactables() {
     const m = W.maps[Game.mapId], list = [];
     if (gd.map === Game.mapId) list.push({ type: 'gd', a: gd, x: gd.x, y: gd.y, label: S.lock && Game.mapId === 'veranda' ? '💬 갇힌 구달' : '💬 구달', fn: gudalMenu });
@@ -4193,6 +4242,14 @@ PX.A = (() => {
       case 'gdshelf': await say(['N::구달의 작은 선반. 다 쓴 라이터 세 개, 강아지 털 돌돌이, 접힌 빚 상환표, 그리고 핑크 머리끈 하나.', 'N::…핑크 머리끈은 왜 여기 있지.']); break;
       case 'dogbed': await say([`N::${S.dog}의 핑크 방석. 털이 소복하다. 구달이 매일 아침 돌돌이로 민다.`]); break;
       case 'vending': toast('🥤 자판기 — 현금이 없다. 카드만 있다.'); break;
+      case 'toilet': toast('🚽 변기 시트가 따뜻하다. 핑크 시트 커버까지 씌워져 있다.'); break;
+      case 'shower': case 'spa': await say([U.pick(['N::레인 샤워기에서 따뜻한 물이 쏟아진다. 거품 입욕제 향이 퍼진다.', 'N::샤워 부스 유리에 김이 서린다. 누가 하트를 그려 놨다. …구달인가?'])]); break;
+      case 'scent': case 'sniff': toast('🌸 은은한 머스크 향. 구달 담배 냄새를 덮으려고 산 것 같다.'); break;
+      case 'sauna': {
+        const near = gd.map === Game.mapId;
+        await say(['N::달궈진 돌에 물을 끼얹었다. 치이익— 뜨거운 김이 확 올라온다.'].concat(near ? [U.pick(['G:bored:…이 옷 입고 사우나 들어오는 메이드는 나밖에 없을 거예요.', 'G:smirk:땀 빼니까 좋네요. 옛날엔 사우나가 회의실이었는데.', 'G:angry:덥다고요, 프릴이 몸에 붙어요.'])] : []));
+        S.min += 20; addRel(near ? 1 : 0, -6); break;
+      }
       case 'iron': await say(['N::다리미판 위에 메이드복 프릴이 반듯하게 펴져 있다. 프릴 한 장 한 장 각이 서 있다.', 'N::"대충은 체질에 안 맞아서." 라고 써 붙어 있다.']); break;
       case 'bath': toast('🛁 거품 입욕제가 핑크색이다. 구달이 매일 닦는다.'); break;
       case 'bbq': return bbq();
@@ -4475,11 +4532,11 @@ PX.A = (() => {
   function catOf(id, f) {
     if (/tree|pine|maple|hedge|topiary|bush|flower|planter|fence|stonewall|gatepost|bollard|lamp2|streetlamp|mailbox|bbq|patio|sunbed|parasol|car$|glassrail|sculpture|fountain|swing|doghouse|benchout|rock|lantern|cafe2|ashtray|vending/.test(id)) return '정원·바깥';
     if (/bed|wardrobe|clothes|bagshelf|jewelry|vanity|mirror|maidrack|dresser|neonheart|bunny/.test(id)) return '침실·옷';
-    if (/kitchen|fridge|sink|island|stool|cabinet|bath|washer|laundry|winefridge|barcart|stove|iron/.test(id)) return '주방·욕실';
+    if (/kitchen|fridge|sink|island|stool|cabinet|bath|washer|laundry|winefridge|barcart|stove|iron|toilet|vanity|towel|hottub|sauna|massagebed|shower|spastall|bucket|diffuser|scent/.test(id)) return '주방·욕실';
     if (f.cat === 'home' || /sofa|chair|table|tv|rug|leopard|lamp|plant|shelf|piano|aquarium|art|beanbag|massage|dog/.test(id)) return '거실·가구';
     return '기타';
   }
-  const EDITABLE_SKIP = /^(stairs|stairsdown|stairs_b1|glassdoor)$/;
+  const EDITABLE_SKIP = /^(stairs|stairsdown|stairs_b1|glassdoor|roomdoor|roomdoorL|saunadoor)$/;
   function edToast(t) { $('edHint').textContent = t; }
   function edSnapshot() { const m = W.maps[Game.mapId]; ED.undo.push({ id: m.id, L: serialize(m) }); if (ED.undo.length > 40) ED.undo.shift(); ED.dirty[m.id] = 1; }
   function edRefresh() { const m = W.maps[Game.mapId]; m.lights = (m.staticLights || []).slice(); W.rebuildWalk(m); afterLayoutChange(); }
