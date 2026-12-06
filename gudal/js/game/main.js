@@ -278,7 +278,6 @@
       await say(o.lines);
       if (!replay) { addRel(o.af, o.st); if (o.outfit) { S.gdOutfit = o.outfit; gd.app = gdApp(); } if (!S.eps[ep.id + '#']) S.eps[ep.id + '#'] = k; }
     } else if (!replay && (ep.af || ep.st)) addRel(ep.af, ep.st);
-    if (!replay && ep.fact) unlock(ep.fact);
     if (!replay) setTimeout(() => toast(`📖 에피소드 「${fill(ep.title)}」`), 300);
   }
   const EP = id => GD.EPISODES.find(e => e.id === id);
@@ -314,7 +313,7 @@
     const act = curActivity(), sleeping = act === '취침' && gd.pose === 'lie';
     const k = await choose([
       { label: '💬 말 걸기' }, { label: '📋 심부름 시키기', sub: S.gd.st >= 90 ? '파업 직전' : '' }, { label: '🎁 챙겨 주기' }, { label: '😈 놀리기' }, { label: '💗 플러팅' },
-      { label: '🔒 베란다에 가두기', sub: '짜증 나게 했을 때' }, { label: dog.carrier === gd ? '🐶 {D} 내려놓으라고 하기' : '🐶 {D} 안고 있으라고 하기' }, { label: '📒 정보 · 에피소드' }, { label: '닫기', dim: true },
+      { label: '🔒 베란다에 가두기', sub: '짜증 나게 했을 때' }, { label: dog.carrier === gd ? '🐶 {D} 내려놓으라고 하기' : '🐶 {D} 안고 있으라고 하기' }, { label: '📖 에피소드 다시 보기' }, { label: '닫기', dim: true },
     ], `구달 · ${sleeping ? '자는 중' : act} · 💗${S.gd.af} 💢${S.gd.st}`);
     if (k === 0) return talk(act, sleeping);
     if (k === 1) return errandMenu(sleeping);
@@ -323,7 +322,7 @@
     if (k === 4) return pickAndRun(GD.FLIRT, '플러팅', sleeping);
     if (k === 5) return lockUp();
     if (k === 6) return gudalDog(sleeping);
-    if (k === 7) return openProfile();
+    if (k === 7) return openProfile('ep');
   }
   async function gudalDog(sleeping) {
     if (sleeping) return wakeGrump();
@@ -387,7 +386,6 @@
     if (c.ep) { await playEpisode(EP(c.ep), !!S.eps[c.ep]); addRel(c.af, c.st); return; }
     await say(c.lines);
     addRel(c.af, c.st);
-    if (c.id === 'cigpack') unlock('cig');
     if (c.go && !AI.task) startTask({ label: '담배 타임', spot: c.go, pose: 'smoke', min: 10, finish() { bubble(gd, '…후우. 살았다.', 2.5); endTask(); } });
   }
   async function pickAndRun(arr, title, sleeping) {
@@ -406,13 +404,11 @@
     if (again && Math.random() < 0.5) lines = [U.pick(['G:bored:그거 아까 했잖아요. 레퍼토리 좀 늘려요.', 'G:smirk:같은 수 두 번 안 통해요. 나 이런 거 선수예요.'])];
     await say(lines);
     addRel(again ? 0 : o.af, again ? Math.max(1, o.st) : o.st);
-    if (o.fact && !again) unlock(o.fact);
   }
-  function unlock(f) { if (S.facts[f]) return; S.facts[f] = 1; setTimeout(() => toast('📒 구달에 대해 새로 알았다'), 600); }
 
   // ---------------- 베란다 감금 ----------------
   async function lockUp() {
-    if (curActivity() === '취침' && gd.pose === 'lie') { await say(['N::자는 198cm는 끌고 갈 수가 없다.']); return; }
+    if (curActivity() === '취침' && gd.pose === 'lie') { await say(['N::자는 거구는 끌고 갈 수가 없다.']); return; }
     const ep = EP('veranda');
     endTask(); gd.stop(); gd.leaveSeat();
     await playEpisode(ep, !!S.eps.veranda);
@@ -439,22 +435,13 @@
   }
 
   // ---------------- 정보창 ----------------
-  function openProfile(tab = 'gd') {
-    const P = GD.PROFILE, ME = GD.ME, st = stage(), bar = (v, c) => `<span class="bar"><i style="width:${v}%;background:${c}"></i></span>`;
+  function openProfile(tab = 'ep') {
+    if (tab === 'gd') tab = 'ep';
+    const ME = GD.ME;
     const li = arr => arr.map(x => `<li>${fill(x)}</li>`).join('');
-    const tabs = [['gd', '구달'], ['me', '나'], ['dog', S.dog], ['ep', '에피소드']].map(([k, n]) => `<button class="tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
+    const tabs = [['ep', '에피소드'], ['me', '나'], ['dog', S.dog]].map(([k, n]) => `<button class="tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
     let body = '';
-    if (tab === 'gd') {
-      const facts = Object.keys(GD.FACTS).map(k => S.facts[k] ? `<li>${fill(GD.FACTS[k])}</li>` : '<li class="lock">??? — 더 친해지거나 말을 걸어 보자</li>').join('');
-      const sched = GD.SCHED.slice(1).map(([t, , a]) => `<li><b>${t}</b> ${a}</li>`).join('');
-      body = `<div class="shead"><canvas id="pfCv" width="96" height="132"></canvas><div><h2>${P.name} <small>${P.age}세 · ${P.gender} · ${P.height}cm</small></h2><p class="job">${P.job}</p><p>${fill(P.summary)}</p></div></div>
-      <div class="stats"><div>💗 호감 ${S.gd.af} ${bar(S.gd.af, '#ff7aa2')}</div><div>💢 스트레스 ${S.gd.st} ${bar(S.gd.st, '#ff8a3a')}</div>
-      <p class="stage">관계: <b>${st.name}</b> — ${fill(st.desc)}</p><p class="stage">지금: ${curActivity()}</p></div>
-      <h3>외모</h3><ul>${li(P.looks)}</ul><h3>성격</h3><ul>${li(P.personality)}</ul>
-      <h3>스트레스 원인</h3><ul>${li(P.stress)}</ul><p class="why">${P.why}</p>
-      <h3>알아낸 것 (${Object.keys(S.facts).length}/${Object.keys(GD.FACTS).length})</h3><ul>${facts}</ul>
-      <h3>구달의 하루</h3><ul class="sched">${sched}</ul>`;
-    } else if (tab === 'me') {
+    if (tab === 'me') {
       body = `<div class="shead"><canvas id="pfCv" width="96" height="132"></canvas><div><h2>${S.name}</h2><p class="job">돈 많은 백수</p><p>${fill(ME.pet)}</p></div></div>
       <h3>외모</h3><ul>${li(ME.looks)}</ul><h3>성격</h3><ul>${li(ME.personality)}</ul><h3>생활</h3><ul>${li(ME.life)}</ul><h3>취향</h3><ul>${li(ME.taste)}</ul>`;
     } else if (tab === 'dog') {
@@ -471,7 +458,7 @@
     if (sheet.classList.contains('hidden')) { sheet.classList.remove('hidden'); Game.modal++; }
     const cv = $('pfCv');
     if (cv) {
-      const app = tab === 'gd' ? gdApp() : tab === 'me' ? myApp() : GD.DOG_APP, f = PX.S.get(app, 'idle', 0, 'F', tab === 'gd' ? 'bored' : 'normal');
+      const app = tab === 'me' ? myApp() : GD.DOG_APP, f = PX.S.get(app, 'idle', 0, 'F', 'normal');
       const g = cv.getContext('2d'), sc = tab === 'dog' ? 3 : 2; g.imageSmoothingEnabled = false;
       g.drawImage(f.c, (cv.width - f.c.width * sc) / 2, cv.height - f.c.height * sc - 4, f.c.width * sc, f.c.height * sc);
     }
@@ -836,7 +823,7 @@
     $('title').classList.add('hidden'); $('hud').classList.remove('hidden');
     W.resize(); snapCam(); hud();
     if (fresh) Game.trigger(async () => {
-      await say(['N::전직 조폭 우두머리, 구달. 34세. 198cm.', 'N::도박으로 집 두 채와 차 세 대, 그리고 자존심을 날린 그는…', 'N::지금, 돈 많은 백수 {Y}의 2층 단독주택에서 프릴 달린 메이드복을 입고 있다.']);
+      await say(['N::전직 조폭 우두머리, 구달. 큰 키에 떡 벌어진 덩치.', 'N::도박으로 집 두 채와 차 세 대, 그리고 자존심을 날린 그는…', 'N::지금, 돈 많은 백수 {Y}의 2층 단독주택에서 프릴 달린 메이드복을 입고 있다.']);
       goNearPlayer();
       await say(['G:bored:…열한 시. 이제 일어났어요? 아침 두 번 데웠어요.', 'Y::응.', 'G:bored:「응」. 네, 알겠습니다.', 'D::왈!', 'G:normal:{D} 씨는 일곱 시에 일어나서 밥 드셨어요. 주인보다 부지런하세요.', 'G:smirk:…오늘도 잘 부탁드립니다, {호}. 심부름은 적당히.']);
       toast('💡 구달·강아지·가구를 누르면 상호작용 · 왼쪽 아래를 끌면 이동');
@@ -906,7 +893,7 @@
     window.addEventListener('keyup', e => { keys[e.code] = false; });
     window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
     $('actBtn').onclick = actionBtn;
-    $('gdChip').onclick = () => { if (!Game.modal) openProfile(); };
+    $('gdChip').onclick = () => { if (!Game.modal) openProfile('ep'); };
     $('callBtn').onclick = async () => {
       if (Game.modal) return;
       if (gd.map === Game.mapId && U.dist(gd.x, gd.y, Game.player.x, Game.player.y) < 2.5) return gudalMenu();

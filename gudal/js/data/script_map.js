@@ -34,9 +34,6 @@
   // 대사집 항목 목록 (장 · 제목 · 경로 · 형식)
   function items(GD) {
     const out = [], add = (sec, title, path, type) => out.push({ sec, title, path, type, key: path.join('/') });
-    add('구달 설정', '한 줄 소개', ['PROFILE', 'summary'], 'text'); add('구달 설정', '외모', ['PROFILE', 'looks'], 'list');
-    add('구달 설정', '성격', ['PROFILE', 'personality'], 'list'); add('구달 설정', '스트레스 원인', ['PROFILE', 'stress'], 'list'); add('구달 설정', '버티는 이유', ['PROFILE', 'why'], 'text');
-    for (const k in GD.FACTS) add('구달 설정', '대화로 알아내는 사실 · ' + k, ['FACTS', k], 'text');
     GD.STAGES.forEach((s, i) => { add('관계 단계', `${i + 1}단계 이름 (호감 ${s.min} 이상)`, ['STAGES', i, 'name'], 'text'); add('관계 단계', `${i + 1}단계 설명`, ['STAGES', i, 'desc'], 'text'); add('관계 단계', `${i + 1}단계 호칭`, ['STAGES', i, 'ho'], 'text'); });
     for (const k of ['looks', 'personality', 'life', 'taste']) add('내 설정', { looks: '외모', personality: '성격', life: '생활', taste: '취향' }[k], ['ME', k], 'list');
     add('내 설정', '반려견 한 줄', ['ME', 'pet'], 'text');
