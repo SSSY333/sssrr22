@@ -72,6 +72,7 @@ PX.W = (() => {
         }
       }
       (def.decor || []).forEach(([fid, x, y, rr, ev]) => { const o = mkDecor(m, fid, x, y, rr || 0); if (ev) o.event = ev; m.objs.push(o); });
+      (def.outerDecor || []).forEach(([fid, x, y, rr]) => m.objs.push(mkDecor(m, fid, x, y, rr || 0, true))); // 맵 밖 장식 (길을 막지 않음)
       m.links = (def.links || []).map(l => Object.assign({}, l));
       for (const k in def.spots || {}) { const [x, y, dir, pose] = def.spots[k]; m.spots[k] = { x: x + 0.5, y: y + 0.5, dir, pose, z: 0 }; }
       // 물 타일은 못 걷는다
@@ -187,11 +188,21 @@ PX.W = (() => {
   function groundCanvas(m, season, night) {
     const key = season + (m.kind === 'in' && night ? 'N' : 'D');
     if (m.ground[key]) return m.ground[key];
-    const W = (m.w + m.h) * 16 + 8, H = (m.w + m.h) * 8 + (m.kind === 'in' ? m.def.wallH + 30 : 16);
+    // 야외: 맵 경계 밖도 땅으로 채운다 (도로·인도는 그대로 이어지고 나머지는 outer 타일)
+    const M = m.kind === 'out' && m.def.margin ? m.def.margin : 0;
+    const W = (m.w + m.h + 2 * M) * 16 + 8, H = (m.w + m.h + 2 * M) * 8 + (m.kind === 'in' ? m.def.wallH + 30 : 16);
     const c = G.canvas(W, H), g = c.getContext('2d');
-    const ox = m.h * 16 + 4, oy = m.kind === 'in' ? m.def.wallH + 20 : 4;
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-      const t = m.tiles[y * m.w + x];
+    const ox = (m.h + M) * 16 + 4, oy = m.kind === 'in' ? m.def.wallH + 20 : 4 + M * 16;
+    const LINE = { road: 1, asphalt: 1, roadline: 1, paving: 1, concrete: 1 };
+    for (let y = -M; y < m.h + M; y++) for (let x = -M; x < m.w + M; x++) {
+      let t;
+      if (x >= 0 && y >= 0 && x < m.w && y < m.h) t = m.tiles[y * m.w + x];
+      else {
+        const cx = Math.max(0, Math.min(m.w - 1, x)), cy = Math.max(0, Math.min(m.h - 1, y)), e = m.tiles[cy * m.w + cx];
+        const straight = (x >= 0 && x < m.w) || (y >= 0 && y < m.h);
+        t = straight && LINE[e] ? e : (m.def.outer || m.def.fill || 'lawn');
+        for (const z of m.def.outerZones || []) if (x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1) t = z.t; // 맵 밖 길
+      }
       const v = U.hash(x + ',' + y + m.id) % 4;
       const p = G.proj(x, y);
       g.drawImage(G.tile(t, season, v), ox + p[0] - 16, oy + p[1]);

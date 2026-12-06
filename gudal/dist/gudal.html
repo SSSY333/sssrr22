@@ -1905,6 +1905,7 @@ PX.W = (() => {
         }
       }
       (def.decor || []).forEach(([fid, x, y, rr, ev]) => { const o = mkDecor(m, fid, x, y, rr || 0); if (ev) o.event = ev; m.objs.push(o); });
+      (def.outerDecor || []).forEach(([fid, x, y, rr]) => m.objs.push(mkDecor(m, fid, x, y, rr || 0, true))); // 맵 밖 장식 (길을 막지 않음)
       m.links = (def.links || []).map(l => Object.assign({}, l));
       for (const k in def.spots || {}) { const [x, y, dir, pose] = def.spots[k]; m.spots[k] = { x: x + 0.5, y: y + 0.5, dir, pose, z: 0 }; }
       // 물 타일은 못 걷는다
@@ -2020,11 +2021,21 @@ PX.W = (() => {
   function groundCanvas(m, season, night) {
     const key = season + (m.kind === 'in' && night ? 'N' : 'D');
     if (m.ground[key]) return m.ground[key];
-    const W = (m.w + m.h) * 16 + 8, H = (m.w + m.h) * 8 + (m.kind === 'in' ? m.def.wallH + 30 : 16);
+    // 야외: 맵 경계 밖도 땅으로 채운다 (도로·인도는 그대로 이어지고 나머지는 outer 타일)
+    const M = m.kind === 'out' && m.def.margin ? m.def.margin : 0;
+    const W = (m.w + m.h + 2 * M) * 16 + 8, H = (m.w + m.h + 2 * M) * 8 + (m.kind === 'in' ? m.def.wallH + 30 : 16);
     const c = G.canvas(W, H), g = c.getContext('2d');
-    const ox = m.h * 16 + 4, oy = m.kind === 'in' ? m.def.wallH + 20 : 4;
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-      const t = m.tiles[y * m.w + x];
+    const ox = (m.h + M) * 16 + 4, oy = m.kind === 'in' ? m.def.wallH + 20 : 4 + M * 16;
+    const LINE = { road: 1, asphalt: 1, roadline: 1, paving: 1, concrete: 1 };
+    for (let y = -M; y < m.h + M; y++) for (let x = -M; x < m.w + M; x++) {
+      let t;
+      if (x >= 0 && y >= 0 && x < m.w && y < m.h) t = m.tiles[y * m.w + x];
+      else {
+        const cx = Math.max(0, Math.min(m.w - 1, x)), cy = Math.max(0, Math.min(m.h - 1, y)), e = m.tiles[cy * m.w + cx];
+        const straight = (x >= 0 && x < m.w) || (y >= 0 && y < m.h);
+        t = straight && LINE[e] ? e : (m.def.outer || m.def.fill || 'lawn');
+        for (const z of m.def.outerZones || []) if (x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1) t = z.t; // 맵 밖 길
+      }
       const v = U.hash(x + ',' + y + m.id) % 4;
       const p = G.proj(x, y);
       g.drawImage(G.tile(t, season, v), ox + p[0] - 16, oy + p[1]);
@@ -2386,11 +2397,30 @@ PX.W = (() => {
   Object.assign(SP.winter, { sand: '#cfcdd1', sand2: '#e0dee2', grass: '#a9b8ad', grass2: '#cfdad2', flower: '#e8f2ff', leaf: '#b7c4bd', leaf2: '#f2f6f8', glow: '#fff3c4' });
 
   const M = PX.MAPS = {};
+  // 맵 바깥(걸을 수 없는 곳)에 나무를 둘러 심는다 — 길이 이어지는 칸은 비운다
+  function ring(w, h, keepX, keepY, seed, zones) {
+    let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    const out = [], kinds = ['pine', 'maple', 'topiary', 'pine', 'maple', 'bush'];
+    const free = (x, y) => !keepX.some(([a, b]) => x >= a - 1 && x <= b + 1) && !keepY.some(([a, b]) => y >= a - 1 && y <= b + 1);
+    for (let y = -12; y < h + 12; y += 2) for (let x = -12; x < w + 12; x += 2) {
+      if (x >= -1 && y >= -1 && x <= w && y <= h) continue;
+      const xx = x + Math.floor(rnd() * 2), yy = y + Math.floor(rnd() * 2);
+      const inX = xx >= 0 && xx < w, inY = yy >= 0 && yy < h;
+      if ((inX && keepX.length && !free(xx, -99)) || (inY && keepY.length && !free(-99, yy))) continue;
+      if ((zones || []).some(z => xx >= z.x0 - 1 && xx <= z.x1 + 1 && yy >= z.y0 - 1 && yy <= z.y1 + 1)) continue;
+      if (rnd() < 0.62) out.push([kinds[Math.floor(rnd() * kinds.length)], xx, yy, 0]);
+    }
+    return out;
+  }
   const room = (id, o) => { M[id] = Object.assign({ id, kind: 'in', wallH: 84 }, o); };
   const out = (id, o) => { M[id] = Object.assign({ id, kind: 'out', buildings: [], decor: [], zones: [], spots: {}, portals: [], apron: 'granite' }, o); };
 
   // =============== 마당 (34×30) ===============
-  const yard = { name: '우리 집 · 마당', w: 34, h: 30, fill: 'lawn', arrive: [13, 27] };
+  const yard = { name: '우리 집 · 마당', w: 34, h: 30, fill: 'lawn', arrive: [13, 27], margin: 24, outer: 'lawn', bg: '#4f7a46' };
+  // 대문 밖: 인도 + 찻길 (동네로 이어지는 길)
+  yard.outerZones = [{ t: 'granite', x0: 12, y0: 30, x1: 14, y1: 30 }, { t: 'granite', x0: 21, y0: 30, x1: 28, y1: 30 },
+    { t: 'paving', x0: -24, y0: 31, x1: 57, y1: 31 }, { t: 'road', x0: -24, y0: 32, x1: 57, y1: 35 }, { t: 'paving', x0: -24, y0: 36, x1: 57, y1: 36 }];
+  yard.outerDecor = ring(34, 30, [[12, 14], [21, 28]], [], 7, yard.outerZones).concat([['lamp2', 11, 31, 0], ['lamp2', 16, 31, 0], ['lamp2', 29, 31, 0], ['mailbox', 15, 30, 0]]);
   yard.buildings = [
     { id: 'b_house', villa: true, pal: 'white', upper: 0.6, name: '우리 집', to: '1f', x: 6, y: 3, w: 14, d: 9, h: 84, sign: '#ff7aa2', door: { f: 'L', u: 5, wide: true } },
   ];
@@ -2404,7 +2434,8 @@ PX.W = (() => {
   for (let x = 0; x <= 30; x += 3) yd.push(['hedge3', x, 0, 0]);
   yd.push(['hedge', 33, 0, 0]);
   for (let y = 1; y < 28; y++) { yd.push(['hedge', 0, y, 0]); yd.push(['hedge', 33, y, 0]); }
-  for (const x of [0, 3, 6, 9]) yd.push(['stonewall', x, 28, 0]);
+  for (const x of [0, 3, 6]) yd.push(['stonewall', x, 28, 0]);
+  yd.push(['hedge', 9, 28, 0], ['hedge', 10, 28, 0]);
   yd.push(['gatepost', 11, 28, 0], ['gatepost', 15, 28, 0], ['stonewall', 16, 28, 0], ['gatepost', 19, 28, 0], ['gatepost', 29, 28, 0], ['stonewall', 30, 28, 0]);
   yd.push(['pine', 1, 1, 0], ['pine', 32, 1, 0], ['pine', 1, 26, 0], ['pine', 32, 26, 0], ['maple', 2, 10, 0], ['maple', 31, 14, 0], ['maple', 10, 25, 0], ['maple', 17, 24, 0]);
   yd.push(['topiary', 6, 13, 0], ['topiary', 19, 13, 0], ['flowerpot', 11, 13, 0], ['flowerpot', 15, 13, 0], ['sculpture', 17, 18, 0]);
@@ -2423,40 +2454,45 @@ PX.W = (() => {
   out('yard', yard);
 
   // =============== 1층 (16×13) ===============
-  room('1f', { name: '우리 집 · 1층 거실', w: 16, h: 13, floor: 'marble', wall: '#f3f0eb', exit: 8, parent: 'yard',
+  room('1f', { name: '우리 집 · 1층 거실', w: 22, h: 17, floor: 'marble', wall: '#f3f0eb', exit: 11, parent: 'yard',
     furn: [
-      ['washer', 0, 0, 0, '1f.washer'], ['laundry', 1, 2, 0, '1f.laundry'], ['@', 2, 3, 2, '1f.fold', 'work'],
-      ['kitchen', 5, 0, 0, '1f.kitchen'], ['@', 6, 1, 2, '1f.cook', 'work'], ['fridge', 7, 0, 0, '1f.fridge'], ['sink', 8, 0, 0, '1f.sink'], ['cabinet', 9, 0, 0], ['bigplant', 10, 0, 0],
-      ['island', 5, 3, 0], ['stool_black', 5, 4, 2, '1f.stool1'], ['stool_black', 6, 4, 2, '1f.stool2'], ['stool_black', 7, 4, 2, '1f.stool3'],
-      ['table', 10, 3, 0], ['chair', 9, 3, 3], ['chair', 9, 4, 3, '1f.chair'], ['chair', 12, 3, 1], ['chair', 12, 4, 1],
-      ['stairs', 14, 0, 0, '1f.stairs'],
-      ['bigtv', 0, 6, 3, '1f.tv'], ['leopard', 2, 6, 0], ['sofa_black', 5, 6, 1, '1f.sofa'], ['floorlamp', 5, 9, 0], ['neonheart', 0, 10, 0], ['dogbed', 2, 10, 0, '1f.dogbed'],
-      ['futon', 15, 9, 0, '1f.futon'], ['crates', 14, 12, 0], ['@', 14, 9, 1, '1f.gdroom', 'stand'],
-      ['shoeshelf', 9, 12, 0], ['bigplant', 7, 12, 0],
-      ['bookshelf', 2, 0, 0], ['winefridge', 11, 0, 0], ['barcart', 12, 0, 0], ['aquarium2', 0, 3, 3], ['coffeetable', 2, 6, 0],
-      ['piano', 11, 9, 0, '1f.piano'], ['beanbag', 4, 11, 0, '1f.beanbag'], ['dogtoys', 3, 11, 0], ['artframe', 13, 5, 0], ['massage', 13, 7, 3, '1f.massage'],
-      ['gdshelf', 13, 11, 0, '1f.gdshelf'], ['plant', 13, 0, 0],
-      ['@', 3, 4, 0, '1f.clean1', 'work'], ['@', 11, 7, 3, '1f.clean2', 'work'], ['@', 8, 9, 0, '1f.clean3', 'work'],
+      // 세탁 코너 (왼쪽 뒤)
+      ['washer', 0, 0, 0, '1f.washer'], ['laundry', 2, 0, 0, '1f.laundry'], ['@', 3, 1, 2, '1f.fold', 'work'], ['bookshelf', 5, 0, 0],
+      // 주방 (가운데 뒤)
+      ['kitchen', 8, 0, 0, '1f.kitchen'], ['@', 9, 1, 2, '1f.cook', 'work'], ['fridge', 10, 0, 0, '1f.fridge'], ['sink', 11, 0, 0, '1f.sink'], ['cabinet', 12, 0, 0], ['winefridge', 14, 0, 0], ['barcart', 15, 0, 0],
+      ['island', 8, 4, 0], ['stool_black', 8, 5, 2, '1f.stool1'], ['stool_black', 9, 5, 2, '1f.stool2'], ['stool_black', 10, 5, 2, '1f.stool3'],
+      // 식사 공간 (오른쪽)
+      ['table', 15, 4, 0], ['chair', 14, 4, 3], ['chair', 14, 5, 3, '1f.chair'], ['chair', 17, 4, 1], ['chair', 17, 5, 1],
+      ['plant', 18, 0, 0], ['stairs', 20, 0, 0, '1f.stairs'],
+      // 거실 (왼쪽 앞)
+      ['aquarium2', 0, 3, 3], ['bigtv', 0, 8, 3, '1f.tv'], ['leopard', 3, 8, 0], ['coffeetable', 3, 10, 0], ['sofa_black', 6, 8, 1, '1f.sofa'], ['floorlamp', 6, 11, 0], ['neonheart', 0, 13, 0],
+      ['dogbed', 2, 14, 0, '1f.dogbed'], ['dogtoys', 3, 14, 0], ['beanbag', 5, 14, 0, '1f.beanbag'],
+      // 피아노 · 그림 · 안마 의자
+      ['piano', 10, 9, 0, '1f.piano'], ['artframe', 16, 8, 0], ['massage', 17, 10, 3, '1f.massage'], ['bigplant', 13, 8, 0],
+      // 구달 구석 (오른쪽 앞)
+      ['futon', 21, 11, 0, '1f.futon'], ['@', 20, 11, 1, '1f.gdroom', 'stand'], ['gdshelf', 21, 14, 0, '1f.gdshelf'], ['crates', 19, 15, 0],
+      // 현관
+      ['shoeshelf', 13, 15, 0], ['bigplant', 9, 15, 0],
+      ['@', 4, 5, 0, '1f.clean1', 'work'], ['@', 15, 8, 3, '1f.clean2', 'work'], ['@', 12, 12, 0, '1f.clean3', 'work'],
     ],
-    walls: [['B', 1.6, 'window', 1.2], ['B', 11.6, 'window', 1.8], ['L', 2.6, 'window', 1.4], ['L', 9.2, 'clock', 0.5]],
-    portals: [{ spot: '1f.stairs', to: '2f', at: [9.5, 10.5], label: '⬆️ 2층으로' }] });
+    walls: [['B', 2.8, 'window', 1.2], ['B', 16.4, 'window', 1.8], ['L', 5.6, 'window', 1.4], ['L', 11.2, 'window', 1.4], ['L', 15.0, 'clock', 0.5]],
+    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 12.5], label: '⬆️ 2층으로' }] });
 
-  // =============== 2층 (14×11) — 블랙 & 핑크 ===============
-  room('2f', { name: '우리 집 · 2층 침실 · 드레스룸', w: 16, h: 13, floor: 'oak', wall: '#f6ecf0', exit: 10, exitTo: ['1f', 14.5, 3.5], exitLabel: '⬇️ 1층으로',
+  // =============== 2층 (20×15) — 블랙 & 핑크 ===============
+  room('2f', { name: '우리 집 · 2층 침실 · 드레스룸', w: 20, h: 15, floor: 'oak', wall: '#f6ecf0', exit: 12, exitTo: ['1f', 20.5, 3.5], exitLabel: '⬇️ 1층으로',
     furn: [
-      ['neonheart', 0, 0, 0], ['bed_gal', 1, 0, 0, '2f.bed'], ['sidetable', 3, 0, 0], ['vanity', 5, 0, 0, '2f.vanity'], ['mirror', 6, 0, 0],
+      ['neonheart', 0, 0, 0], ['bed_gal', 1, 0, 0, '2f.bed'], ['sidetable', 3, 0, 0], ['bigplant', 4, 0, 0], ['vanity', 7, 0, 0, '2f.vanity'], ['mirror', 8, 0, 0],
       // 드레스룸 (오른쪽 뒤)
-      ['wardrobe_black', 8, 0, 0, '2f.wardrobe'], ['clothesrack', 10, 0, 0], ['clothesrack2', 12, 0, 0], ['shoeshelf', 14, 0, 0],
-      ['bagshelf', 15, 2, 3], ['jewelry', 11, 3, 0], ['mirror', 9, 3, 0],
+      ['wardrobe_black', 11, 0, 0, '2f.wardrobe'], ['clothesrack', 13, 0, 0], ['clothesrack2', 15, 0, 0], ['shoeshelf', 17, 0, 0], ['bagshelf', 19, 3, 3], ['jewelry', 14, 4, 0],
       // 거실 공간
-      ['glassdoor', 0, 4, 0, '2f.veranda'], ['leopard', 3, 4, 0], ['bunnyplush', 3, 2, 0], ['sofa_pink', 6, 5, 1, '2f.sofa'], ['coffeetable', 3, 6, 0],
-      ['beanbag', 2, 8, 0, '2f.beanbag'], ['floorlamp', 6, 8, 0], ['artframe', 0, 8, 0], ['dogbed', 4, 11, 0, '2f.dogbed'], ['bigplant', 0, 12, 0], ['dogtoys', 5, 10, 0],
+      ['glassdoor', 0, 5, 0, '2f.veranda'], ['bunnyplush', 3, 3, 0], ['leopard', 3, 6, 0], ['sofa_pink', 7, 6, 1, '2f.sofa'], ['coffeetable', 3, 8, 0], ['floorlamp', 7, 9, 0],
+      ['beanbag', 2, 10, 0, '2f.beanbag'], ['artframe', 0, 10, 0], ['dogbed', 5, 12, 0, '2f.dogbed'], ['dogtoys', 6, 12, 0], ['bigplant', 0, 14, 0],
       // 욕실 코너 (오른쪽 앞)
-      ['bathtub', 13, 9, 0, '2f.bath'], ['sink', 15, 11, 0], ['candles', 12, 11, 0], ['plant', 15, 8, 0],
-      ['stairsdown', 10, 10, 0],
-      ['@', 9, 6, 0, '2f.clean1', 'work'], ['@', 3, 9, 0, '2f.clean2', 'work'],
+      ['bathtub', 16, 10, 0, '2f.bath'], ['sink', 19, 12, 0], ['candles', 15, 12, 0], ['plant', 19, 9, 0],
+      ['stairsdown', 12, 11, 0],
+      ['@', 10, 7, 0, '2f.clean1', 'work'], ['@', 4, 11, 0, '2f.clean2', 'work'],
     ],
-    walls: [['B', 3.7, 'window', 1.0], ['B', 7.2, 'poster', 0.6], ['L', 7.0, 'window', 1.2], ['L', 11.0, 'window', 0.9]],
+    walls: [['B', 4.7, 'window', 1.0], ['B', 9.2, 'poster', 0.6], ['L', 8.0, 'window', 1.2], ['L', 12.4, 'window', 0.9]],
     portals: [{ spot: '2f.veranda', to: 'veranda', at: [1.5, 1.5], label: '🌙 베란다로' }] });
 
   // =============== 2층 베란다 (9×6) ===============
@@ -2464,7 +2500,7 @@ PX.W = (() => {
     decor: [['glassrail', 0, 5, 0], ['glassrail', 3, 5, 0], ['glassrail', 6, 5, 0], ['glassrailv', 8, 0, 0], ['glassrailv', 8, 3, 0],
       ['glassdoor', 0, 1, 0, null], ['flowerpot', 1, 4, 0], ['flowerpot', 7, 0, 0], ['patiochair', 5, 2, 0, null], ['ashtray', 7, 4, 0], ['bollard', 4, 0, 0]],
     spots: { 'ver.knock': [1, 2, 3, 'stand'], 'ver.chair': [5, 3, 0, 'stand'] },
-    portals: [{ x: 1, y: 1, to: '2f', at: [1.5, 5.5], label: '🚪 안으로', door: true }] });
+    portals: [{ x: 1, y: 1, to: '2f', at: [1.5, 6.5], label: '🚪 안으로', door: true }] });
 
   // =============== 편의점 ===============
   room('store', { name: '24시 편의점', w: 12, h: 9, floor: 'tile', wall: '#f2f2ee', exit: 9, parent: 'town',
@@ -2476,7 +2512,8 @@ PX.W = (() => {
     walls: [['B', 7.0, 'notice', 0.9], ['L', 2.0, 'window', 1.0], ['L', 5.2, 'window', 1.0]] });
 
   // =============== 동네 (48×40): 넓직한 고급 주택가 ===============
-  const town = { name: '주택가 언덕길', w: 48, h: 40, fill: 'lawn' };
+  const town = { name: '주택가 언덕길', w: 48, h: 40, fill: 'lawn', arrive: [10, 16], margin: 24, outer: 'lawn', bg: '#4f7a46' };
+  town.outerDecor = ring(48, 40, [[21, 26]], [[16, 21]], 11);
   town.zones = [
     { t: 'paving', x0: 0, y0: 16, x1: 47, y1: 16 }, { t: 'road', x0: 0, y0: 17, x1: 47, y1: 20 }, { t: 'paving', x0: 0, y0: 21, x1: 47, y1: 21 },
     { t: 'paving', x0: 21, y0: 0, x1: 21, y1: 39 }, { t: 'road', x0: 22, y0: 0, x1: 25, y1: 39 }, { t: 'paving', x0: 26, y0: 0, x1: 26, y1: 39 },
@@ -2496,7 +2533,8 @@ PX.W = (() => {
   td.push(['gatepost', 7, 14, 0], ['gatepost', 12, 14, 0], ['mailbox', 13, 15, 0], ['pine', 1, 1, 0], ['pine', 17, 1, 0], ['topiary', 3, 12, 0], ['topiary', 16, 12, 0]);
   for (let x = 28; x < 46; x += 3) td.push(['hedge3', x, 14, 0]);
   td.push(['pine', 44, 1, 0], ['pine', 28, 1, 0], ['topiary', 29, 12, 0], ['topiary', 42, 12, 0]);
-  for (let x = 1; x < 20; x += 3) td.push(['hedge3', x, 24, 0]);
+  for (let x = 1; x < 18; x += 3) td.push(['hedge3', x, 24, 0]);
+  td.push(['hedge', 19, 24, 0], ['hedge', 20, 24, 0]);
   td.push(['pine', 2, 36, 0], ['pine', 17, 36, 0], ['topiary', 3, 34, 0], ['topiary', 16, 34, 0]);
   td.push(['ashtray', 36, 31, 0], ['cafe2', 30, 31, 0], ['cafe2', 32, 31, 0], ['vending', 28, 24, 0]);
   td.push(['fountain2', 41, 35, 0], ['benchout', 39, 38, 0, 'town.bench'], ['benchout', 44, 38, 0], ['maple', 38, 33, 0], ['maple', 46, 33, 0], ['flowerpot', 40, 34, 0], ['flowerpot', 45, 34, 0]);
@@ -2866,6 +2904,12 @@ PX.W = (() => {
 // 대사집에서 고친 내용 (tools/script-import.js 가 자동으로 만든다 — 직접 고치지 않아도 됨)
 'use strict';
 PX.SCRIPT_EDITS = {
+ "STAGES/0/desc": "서로 귀찮음. 구달은 퇴근 시간만 기다린다(하지만 입주메이드라 퇴근이 없다).",
+ "STAGES/0/ho": "주인님",
+ "STAGES/1/ho": "주인님",
+ "STAGES/2/ho": "주인님",
+ "STAGES/3/ho": "주인님",
+ "STAGES/4/ho": "주인님",
  "TALK/취침": [
   [
    "G:angry:…아 뭐요. 지금 몇 신 줄 알아요?",
@@ -3028,7 +3072,7 @@ PX.SCRIPT_EDITS = {
  ],
  "TALK/베란다 감금": [
   [
-   "G:angry:…{호}. 이거 감금이에요. 신고하면 아가씨가 잡혀가요.",
+   "G:angry:…{호}. 이거 감금이에요. 신고하면 주인님이 잡혀가요.",
    "Y::해 봐."
   ],
   [
@@ -3075,7 +3119,7 @@ PX.SCRIPT_EDITS = {
  ],
  "TALK_STAGE/4": [
   [
-   "G:smile:…{Y}아. 오늘 일찍 와. 찌개 끓여 놨어."
+   "G:smile:…주인님. 오늘 일찍 와. 찌개 끓여 놨어."
   ]
  ],
  "MUTTER/기상 · 마당 구석 담배": [
@@ -3233,7 +3277,7 @@ PX.SCRIPT_EDITS = {
  ],
  "FLIRT/4/lo": [
   "G:bored:…무거워.",
-  "G:smirk:5분. 5분 지나면 요금 받는다? {Y} 씨는 부자니까 비싸게."
+  "G:smirk:5분. 5분 지나면 요금 받는다? 주인님은 부자니까 비싸게."
  ],
  "FLIRT/4/mid": [
   "N::구달이 기대기 편하게 슬쩍 자세를 낮춘다.",
@@ -3561,7 +3605,7 @@ PX.A = (() => {
   // ---------------- 상태 ----------------
   let S = null;
   function newState(name, dog) {
-    return { v: 2, name, dog, day: 1, min: 11 * 60, startWd: new Date().getDay(), map: '1f', px: 8.5, py: 10.5,
+    return { v: 2, name, dog, day: 1, min: 11 * 60, startWd: new Date().getDay(), map: '1f', px: 11.5, py: 13.5,
       gd: { af: 8, st: 35, map: '1f', x: 6.5, y: 1.5 }, facts: {}, inv: {}, done: {}, ev: {}, eps: {}, errandCount: {}, lastBonusWeek: -1, outfit: null, lock: null, myOutfit: 'basic', gdOutfit: 'maid' };
   }
   const Game = PX.Game = { mapId: '1f', modal: 0, player: null, actors: [] };
@@ -3583,7 +3627,7 @@ PX.A = (() => {
   // ---------------- 관계 · 글 채우기 ----------------
   const stage = () => { let s = GD.STAGES[0]; for (const t of GD.STAGES) if (S.gd.af >= t.min) s = t; return s; };
   const given = () => { const n = S.name; return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n; };
-  const fill = t => U.fixJosa(String(t).replace(/\{호\}/g, stage().ho.replace(/\{Y\}/g, given())).replace(/\{Y\}/g, S.name).replace(/\{D\}/g, S.dog).replace(/\{날씨\}/g, WX[weather()][1]), [S.name, given(), S.dog]);
+  const fill = t => U.fixJosa(String(t).replace(/\{호\}/g, stage().ho.replace(/\{Y\}/g, given())).replace(/\{Y\}/g, S.name).replace(/\{D\}/g, S.dog).replace(/\{날씨\}/g, WX[weather()][1]), [S.name, given(), S.dog, '주인님']);
   function addRel(af, st) {
     const before = stage().name;
     S.gd.af = U.clamp(S.gd.af + (af || 0), 0, 100); S.gd.st = U.clamp(S.gd.st + (st || 0), 0, 100);
@@ -4352,6 +4396,7 @@ PX.A = (() => {
       camF.x += (tx - camF.x) * k; camF.y += (ty - camF.y) * k; applyCam();
       if (marker) marker.t -= dt;
       const env = { season: season(), night: isNight(), min: S.min, weather: weather(), dt, low: false };
+      { const d = PX.MAPS[Game.mapId]; if (d.outer === 'lawn') d.bg = season() === 'winter' ? '#93ad8e' : '#5c9e4c'; } // 맵 끝 바탕을 잔디색으로
       W.render(W.maps[Game.mapId], Game.actors, env, { overlay: g => { overlay(g); sky(g); } });
       updBubbles(dt);
       const it = Game.modal ? null : Game.player.seat ? { label: '⬆️ 일어나기' } : nearest();

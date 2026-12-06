@@ -8,7 +8,7 @@
   // ---------------- 상태 ----------------
   let S = null;
   function newState(name, dog) {
-    return { v: 2, name, dog, day: 1, min: 11 * 60, startWd: new Date().getDay(), map: '1f', px: 8.5, py: 10.5,
+    return { v: 2, name, dog, day: 1, min: 11 * 60, startWd: new Date().getDay(), map: '1f', px: 11.5, py: 13.5,
       gd: { af: 8, st: 35, map: '1f', x: 6.5, y: 1.5 }, facts: {}, inv: {}, done: {}, ev: {}, eps: {}, errandCount: {}, lastBonusWeek: -1, outfit: null, lock: null, myOutfit: 'basic', gdOutfit: 'maid' };
   }
   const Game = PX.Game = { mapId: '1f', modal: 0, player: null, actors: [] };
@@ -30,7 +30,7 @@
   // ---------------- 관계 · 글 채우기 ----------------
   const stage = () => { let s = GD.STAGES[0]; for (const t of GD.STAGES) if (S.gd.af >= t.min) s = t; return s; };
   const given = () => { const n = S.name; return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n; };
-  const fill = t => U.fixJosa(String(t).replace(/\{호\}/g, stage().ho.replace(/\{Y\}/g, given())).replace(/\{Y\}/g, S.name).replace(/\{D\}/g, S.dog).replace(/\{날씨\}/g, WX[weather()][1]), [S.name, given(), S.dog]);
+  const fill = t => U.fixJosa(String(t).replace(/\{호\}/g, stage().ho.replace(/\{Y\}/g, given())).replace(/\{Y\}/g, S.name).replace(/\{D\}/g, S.dog).replace(/\{날씨\}/g, WX[weather()][1]), [S.name, given(), S.dog, '주인님']);
   function addRel(af, st) {
     const before = stage().name;
     S.gd.af = U.clamp(S.gd.af + (af || 0), 0, 100); S.gd.st = U.clamp(S.gd.st + (st || 0), 0, 100);
@@ -799,6 +799,7 @@
       camF.x += (tx - camF.x) * k; camF.y += (ty - camF.y) * k; applyCam();
       if (marker) marker.t -= dt;
       const env = { season: season(), night: isNight(), min: S.min, weather: weather(), dt, low: false };
+      { const d = PX.MAPS[Game.mapId]; if (d.outer === 'lawn') d.bg = season() === 'winter' ? '#93ad8e' : '#5c9e4c'; } // 맵 끝 바탕을 잔디색으로
       W.render(W.maps[Game.mapId], Game.actors, env, { overlay: g => { overlay(g); sky(g); } });
       updBubbles(dt);
       const it = Game.modal ? null : Game.player.seat ? { label: '⬆️ 일어나기' } : nearest();
