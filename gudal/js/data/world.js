@@ -169,6 +169,7 @@
   // =============== 동네 (48×40): 넓직한 고급 주택가 ===============
   const town = { name: '주택가 언덕길', w: 48, h: 40, fill: 'lawn', arrive: [10, 16], margin: 30, outer: 'lawn', bg: '#4f7a46' };
   town.outerDecor = []; // 맵 밖엔 나무를 두지 않는다
+  town.autoTrees = { gap: 3, minDist: 3, chance: 0.85 }; // 동네 잔디에 나무를 고르게
   town.zones = [
     { t: 'paving', x0: 0, y0: 16, x1: 47, y1: 16 }, { t: 'road', x0: 0, y0: 17, x1: 47, y1: 20 }, { t: 'paving', x0: 0, y0: 21, x1: 47, y1: 21 },
     { t: 'paving', x0: 21, y0: 0, x1: 21, y1: 39 }, { t: 'road', x0: 22, y0: 0, x1: 25, y1: 39 }, { t: 'paving', x0: 26, y0: 0, x1: 26, y1: 39 },

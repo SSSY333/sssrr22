@@ -1967,6 +1967,7 @@ PX.W = (() => {
       }
       (def.decor || []).forEach(([fid, x, y, rr, ev]) => { const o = mkDecor(m, fid, x, y, rr || 0); if (ev) o.event = ev; m.objs.push(o); });
       (def.outerDecor || []).forEach(([fid, x, y, rr]) => m.objs.push(mkDecor(m, fid, x, y, rr || 0, true))); // 맵 밖 장식 (길을 막지 않음)
+      if (def.autoTrees) plantTrees(m, def.autoTrees);
       m.links = (def.links || []).map(l => Object.assign({}, l));
       for (const k in def.spots || {}) { const [x, y, dir, pose] = def.spots[k]; m.spots[k] = { x: x + 0.5, y: y + 0.5, dir, pose, z: 0 }; }
       // 물 타일은 못 걷는다
@@ -1979,6 +1980,26 @@ PX.W = (() => {
     m.staticLights = m.lights.filter(L => !L.obj);
     maps[id] = m;
     return m;
+  }
+  // 나무 자동 배치: 잔디 위, 길·건물·입구를 피해 적당한 간격으로 (결정적 난수)
+  function plantTrees(m, o) {
+    const R = U.rng('trees' + m.id), gap = o.gap || 4, minD = o.minDist || 3.2, p = o.chance || 0.7;
+    const kinds = o.kinds || ['maple', 'maple', 'pine', 'topiary', 'maple', 'pine'];
+    const tile = (x, y) => (x >= 0 && y >= 0 && x < m.w && y < m.h ? m.tiles[y * m.w + x] : null);
+    const objs = m.objs.filter(q => q.kind === 'furn' || q.kind === 'bld');
+    const trees = objs.filter(q => /^(pine|maple|tree|tree2|topiary)$/.test(q.fid)).map(q => [q.x, q.y]);
+    const nearObj = (x, y, d) => objs.some(q => x >= q.x - d && x < q.x + q.fw + d && y >= q.y - d && y < q.y + q.fd + d);
+    const nearDoor = (x, y) => m.doors.some(dr => Math.abs(dr.x - x) <= 2 && Math.abs(dr.y - y) <= 3) || (m.def.portals || []).some(pt => pt.x != null && Math.abs(pt.x - x) <= 2 && Math.abs(pt.y - y) <= 3);
+    const lawnAround = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (Math.abs(dx) + Math.abs(dy) > 1) continue; const t = tile(x + dx, y + dy); if (t && t !== (o.on || 'lawn')) return false; } return true; };
+    for (let gy = 1; gy < m.h - 1; gy += gap) for (let gx = 1; gx < m.w - 1; gx += gap) {
+      if (R() > p) continue;
+      const x = gx + Math.floor(R() * (gap - 1)), y = gy + Math.floor(R() * (gap - 1));
+      if (x < 1 || y < 1 || x >= m.w - 1 || y >= m.h - 1) continue;
+      if (!lawnAround(x, y) || nearObj(x, y, 1) || nearDoor(x, y)) continue;
+      if (trees.some(([tx, ty]) => Math.hypot(tx - x, ty - y) < minD)) continue;
+      const fid = kinds[Math.floor(R() * kinds.length)];
+      const t = mkDecor(m, fid, x, y, 0); m.objs.push(t); objs.push(t); trees.push([x, y]);
+    }
   }
   function mkDecor(m, fid, x, y, r, desert) {
     const f = PX.FURN[fid];
@@ -2617,6 +2638,7 @@ PX.W = (() => {
   // =============== 동네 (48×40): 넓직한 고급 주택가 ===============
   const town = { name: '주택가 언덕길', w: 48, h: 40, fill: 'lawn', arrive: [10, 16], margin: 30, outer: 'lawn', bg: '#4f7a46' };
   town.outerDecor = []; // 맵 밖엔 나무를 두지 않는다
+  town.autoTrees = { gap: 3, minDist: 3, chance: 0.85 }; // 동네 잔디에 나무를 고르게
   town.zones = [
     { t: 'paving', x0: 0, y0: 16, x1: 47, y1: 16 }, { t: 'road', x0: 0, y0: 17, x1: 47, y1: 20 }, { t: 'paving', x0: 0, y0: 21, x1: 47, y1: 21 },
     { t: 'paving', x0: 21, y0: 0, x1: 21, y1: 39 }, { t: 'road', x0: 22, y0: 0, x1: 25, y1: 39 }, { t: 'paving', x0: 26, y0: 0, x1: 26, y1: 39 },
