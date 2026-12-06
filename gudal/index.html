@@ -35,10 +35,23 @@
     <button id="gdChip" aria-label="구달 정보"></button>
     <div class="side">
       <button id="callBtn" aria-label="구달 부르기">📣</button>
+      <button id="editBtn" aria-label="맵 편집">🛠️</button>
     </div>
     <div class="zoom"><button id="zoomIn" aria-label="확대">＋</button><button id="zoomOut" aria-label="축소">－</button></div>
     <div id="joy" aria-label="이동 조이스틱 (끝까지 밀면 달리기)"><div id="knob"></div></div>
     <button id="actBtn" class="hidden"></button>
+    <div id="editBar" class="hidden">
+      <p id="edHint"></p>
+      <div id="edTiles" class="hidden"></div>
+      <div id="edObj" class="hidden"><b id="edObjName"></b>
+        <button data-a="ul" aria-label="왼쪽 위로">↖</button><button data-a="ur" aria-label="오른쪽 위로">↗</button><button data-a="dl" aria-label="왼쪽 아래로">↙</button><button data-a="dr" aria-label="오른쪽 아래로">↘</button>
+        <button data-a="rot">⟳ 회전</button><button data-a="dup">📋 복제</button><button data-a="del">🗑️ 삭제</button></div>
+      <div class="erow1">
+        <button class="etool" data-t="select">✋ 옮기기</button><button class="etool" data-t="paint">🎨 바닥</button><button class="etool" data-t="add">➕ 추가</button>
+        <button id="edUndo">↩️</button><button id="edReset">🧹</button>
+      </div>
+      <div class="erow1"><button id="edCancel" class="ghost">취소</button><button id="edSave" class="big">💾 저장하고 끝내기</button></div>
+    </div>
   </div>
 
   <div id="dlg" class="hidden">
@@ -61,6 +74,7 @@
   <script src="js/data/gudal.js"></script>
   <script src="js/data/script_edits.js"></script>
   <script src="js/data/script_map.js"></script>
+  <script src="js/data/layout_base.js"></script>
   <script src="js/game/actor.js"></script>
   <script src="js/game/main.js"></script>
 </body>

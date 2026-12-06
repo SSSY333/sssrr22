@@ -84,13 +84,24 @@
       // 피아노 · 그림 · 안마 의자
       ['piano', 10, 9, 0, '1f.piano'], ['artframe', 16, 8, 0], ['massage', 17, 10, 3, '1f.massage'], ['bigplant', 13, 8, 0],
       // 구달 구석 (오른쪽 앞)
-      ['futon', 21, 11, 0, '1f.futon'], ['@', 20, 11, 1, '1f.gdroom', 'stand'], ['gdshelf', 21, 14, 0, '1f.gdshelf'], ['crates', 19, 15, 0],
+      ['stairs_b1', 20, 11, 0, '1f.basement'], ['crates', 19, 15, 0], ['plant', 21, 15, 0],
       // 현관
       ['shoeshelf', 13, 15, 0], ['bigplant', 9, 15, 0],
       ['@', 4, 5, 0, '1f.clean1', 'work'], ['@', 15, 8, 3, '1f.clean2', 'work'], ['@', 12, 12, 0, '1f.clean3', 'work'],
     ],
     walls: [['B', 2.8, 'window', 1.2], ['B', 16.4, 'window', 1.8], ['L', 5.6, 'window', 1.4], ['L', 11.2, 'window', 1.4], ['L', 15.0, 'clock', 0.5]],
-    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 12.5], label: '⬆️ 2층으로' }] });
+    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 12.5], label: '⬆️ 2층으로' }, { spot: '1f.basement', to: 'b1', at: [9.5, 8.5], label: '⬇️ 지하 · 구달의 방' }] });
+
+  // =============== 지하 (12×10) — 구달의 방 (입주 메이드 방) ===============
+  room('b1', { name: '우리 집 · 지하 · 구달의 방', w: 12, h: 10, floor: 'darkwood', wall: '#d9d2c6', exit: 9, exitTo: ['1f', 19.5, 12.5], exitLabel: '⬆️ 1층으로', wallH: 76,
+    furn: [
+      ['gdbed', 0, 0, 0, 'b1.bed'], ['sidetable', 1, 0, 0], ['moodlamp', 2, 0, 0], ['maidrack', 4, 0, 0, 'b1.rack'], ['wardrobe', 6, 0, 0, 'b1.wardrobe'],
+      ['desk', 9, 0, 0], ['chair', 10, 1, 2, 'b1.desk'], ['gdshelf', 11, 3, 3, 'b1.gdshelf'],
+      ['tv', 0, 5, 3, 'b1.tv'], ['rug', 1, 5, 0], ['sofa_green', 4, 5, 1, 'b1.sofa'], ['lamp', 4, 7, 0],
+      ['ironboard', 6, 3, 0, 'b1.iron'], ['@', 7, 4, 2, 'b1.ironing', 'work'], ['punchbag', 11, 7, 0], ['weights', 8, 7, 0], ['plant', 0, 9, 0],
+    ],
+    walls: [['B', 2.6, 'window', 0.8], ['B', 7.8, 'clock', 0.5], ['L', 3.2, 'poster', 0.7], ['L', 7.4, 'board', 1.2]] });
+
 
   // =============== 2층 (20×15) — 블랙 & 핑크 ===============
   room('2f', { name: '우리 집 · 2층 침실 · 드레스룸', w: 20, h: 15, floor: 'oak', wall: '#f6ecf0', exit: 12, exitTo: ['1f', 20.5, 3.5], exitLabel: '⬇️ 1층으로',

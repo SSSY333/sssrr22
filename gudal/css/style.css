@@ -107,3 +107,16 @@ h1 em { font-style: normal; color: var(--frill); text-shadow: 3px 3px 0 #000, 0 
 .eps li { display: flex; align-items: center; gap: 8px; } .eps small { color: var(--muted); margin-left: auto; }
 .replay { width: 30px; height: 30px; border-radius: 50%; background: var(--pink); color: #1d1a22; flex: none; }
 .sbody .ghost { width: 100%; margin-top: 8px; }
+
+/* 맵 편집 */
+#editBar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(10px + var(--safe-b)); width: min(520px, calc(100vw - 20px)); pointer-events: auto;
+  background: rgba(20, 16, 24, .92); border: 2px solid var(--gold); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+#edHint { margin: 0; font-size: 13px; color: #e8dff0; text-align: center; }
+#editBar button { padding: 8px 10px; border-radius: 10px; background: var(--panel2); font-size: 14px; }
+#editBar button.on { background: var(--gold); color: #1d1a22; }
+.erow1 { display: flex; gap: 6px; } .erow1 > * { flex: 1; }
+#editBar .big { padding: 10px; font-size: 15px; box-shadow: none; background: var(--frill); color: #1d1a22; }
+#edTiles { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; } #edTiles button { flex: none; font-size: 13px; padding: 6px 9px; }
+#edObj { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; } #edObj b { width: 100%; font-size: 13px; color: var(--gold); }
+#edObj button { flex: 1; min-width: 40px; }
+body:has(#editBar:not(.hidden)) #joy { bottom: calc(190px + var(--safe-b)); }
