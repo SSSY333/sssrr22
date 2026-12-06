@@ -1,7 +1,7 @@
 // 쿼터뷰 픽셀 그래픽 기본 도구 — 모든 그림은 코드로 직접 찍는다 (외부 이미지 없음)
 'use strict';
-PX.G = (() => {
-  const { shade, rng, hash } = PX.U;
+MG.G = (() => {
+  const { shade, rng, hash } = MG.U;
   const TW = 32, TH = 16;
   const proj = (x, y, z = 0) => [(x - y) * 16, (x + y) * 8 - z];
 
@@ -87,7 +87,7 @@ PX.G = (() => {
     const W = c.width, H = c.height;
     const src = g.getImageData(0, 0, W, H), s = src.data;
     const out = g.createImageData(W, H), o = out.data;
-    const [r, gg, b] = PX.U.hexToRgb(color);
+    const [r, gg, b] = MG.U.hexToRgb(color);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = (y * W + x) * 4;
       if (s[i + 3] > 0) continue;
@@ -131,48 +131,21 @@ PX.G = (() => {
 
   // 팔레트: 계절별 야외 색
   const SEASON_PAL = {
-    spring: { sand: '#c9775a', sand2: '#d98d6c', grass: '#6fbf73', grass2: '#8fd88a', flower: '#ff9ed2', leaf: '#7ce0c3', leaf2: '#b5f5df', glow: '#9ff5ff' },
-    summer: { sand: '#c4613f', sand2: '#d97a4f', grass: '#4fa35a', grass2: '#6cc06a', flower: '#ffd166', leaf: '#3fbf9a', leaf2: '#7fe6c2', glow: '#c8ff9f' },
-    autumn: { sand: '#b8664a', sand2: '#c97b55', grass: '#b0953f', grass2: '#d0ad52', flower: '#ff8b5e', leaf: '#ee9a47', leaf2: '#ffd07a', glow: '#ffd59f' },
-    domeWinter: { sand: '#c9775a', sand2: '#d98d6c', grass: '#5fae74', grass2: '#7fcc8a', flower: '#ffffff', leaf: '#4fae8a', leaf2: '#e8f6ff', glow: '#ffe2a0' },
-    winter: { sand: '#c9a7a4', sand2: '#e2cbc8', grass: '#9fb7b0', grass2: '#c8dcd6', flower: '#cfe8ff', leaf: '#a7d3e8', leaf2: '#e8f6ff', glow: '#d8ecff' },
+    spring: { grass: '#6fbf73', grass2: '#8fd88a', flower: '#ff9ed2', leaf: '#7ce0c3', leaf2: '#b5f5df' },
+    summer: { grass: '#4fa35a', grass2: '#6cc06a', flower: '#ffd166', leaf: '#3fbf9a', leaf2: '#7fe6c2' },
+    autumn: { grass: '#b0953f', grass2: '#d0ad52', flower: '#ff8b5e', leaf: '#ee9a47', leaf2: '#ffd07a' },
+    winter: { grass: '#9fb7b0', grass2: '#c8dcd6', flower: '#cfe8ff', leaf: '#a7d3e8', leaf2: '#e8f6ff' },
   };
 
+  // 기본 바닥 (집 · 동네 전용 바닥은 villa.js 에서 더한다)
   const TILE_DEF = {
-    sand: (P) => ({ base: P.sand, dots: [[P.sand2, .12], [shade(P.sand, -.12), .08]] }),
-    grass: (P) => ({ base: P.grass, dots: [[P.grass2, .16], [shade(P.grass, -.15), .1]], blades: P.grass2 }),
     flowers: (P) => ({ base: P.grass, dots: [[P.grass2, .14], [P.flower, .05], ['#ffffff', .015]] }),
     concrete: () => ({ base: '#a7a3a8', dots: [['#b7b3b8', .08], ['#96929a', .06]], seam: '#8c8890' }),
-    plaza: () => ({ base: '#c9c1b6', dots: [['#d6cec3', .1]], pavers: '#ada395' }),
-    asphalt: () => ({ base: '#4a4652', dots: [['#55515e', .12], ['#3f3b47', .08]] }),
-    roadline: () => ({ base: '#4a4652', dots: [['#55515e', .1]], stripe: '#e8d36a' }),
-    metal: () => ({ base: '#7f8a96', dots: [['#8d98a3', .05]], plate: '#6b7682', rivet: '#b8c2cc' }),
-    hangar: () => ({ base: '#6d7480', dots: [['#787f8b', .06]], plate: '#5d636e', hazard: true }),
     wood: () => ({ base: '#b9875a', planks: '#a4744b', dots: [['#c69564', .06]] }),
     darkwood: () => ({ base: '#7d5538', planks: '#6a462d', dots: [['#8a603f', .06]] }),
     tile: () => ({ base: '#dfe6ea', checker: '#cfd8de', dots: [] }),
-    medtile: () => ({ base: '#e6f2f0', checker: '#d2e7e3', dots: [] }),
-    carpet: () => ({ base: '#6a6fa8', dots: [['#757ab3', .2], ['#5f649b', .15]] }),
-    rubber: () => ({ base: '#3d4a56', dots: [['#465462', .2]] }),
-    lino: () => ({ base: '#9fb59a', dots: [['#a9bfa4', .1]], seam: '#8fa58a' }),
-    darktile: () => ({ base: '#5b6374', checker: '#535b6b', dots: [] }),
-    cafe: () => ({ base: '#e8d2b0', checker: '#dcc29c', dots: [] }),
-    dirt: (P) => ({ base: shade(P.sand, -.18), dots: [[shade(P.sand, -.28), .15], [P.sand, .08]] }),
-    domegrass: () => ({ base: '#64c27a', dots: [['#86d991', .16], ['#55a96a', .1]], blades: '#9be6a4' }),
-    water: () => ({ base: '#4fb3d9', dots: [['#7fd3ef', .12], ['#3f9cc4', .1]] }),
-    glassfloor: () => ({ base: '#9fd8e8', dots: [['#c4eef7', .1]], seam: '#7fbfd2' }),
-    silversand: () => ({ base: '#c9ccd6', dots: [['#e4e6ee', .14], ['#aeb2bf', .08], ['#ffffff', .02]] }),
-    whitesand: () => ({ base: '#efe6d2', dots: [['#f8f1e2', .14], ['#ddd2ba', .08]] }),
-    ice: () => ({ base: '#bfe6f2', dots: [['#e2f6fb', .12], ['#9fd2e4', .06]], seam: '#d8f2fa' }),
-    snowfield: () => ({ base: '#e8f0f6', dots: [['#ffffff', .2], ['#cfdbe6', .08]] }),
-    void: () => ({ base: '#0d0a1c', dots: [['#ffffff', .012], ['#9fd8ff', .008], ['#1a1530', .2]] }),
-    crystal: () => ({ base: '#4a3a6a', dots: [['#6a5a9a', .1], ['#b9a0ff', .03], ['#3a2d55', .1]] }),
-    redrock: (P) => ({ base: shade(P.sand, -0.25), dots: [[shade(P.sand, -0.35), .15], [shade(P.sand, -0.12), .1]] }),
-    deepwater: () => ({ base: '#2a6f9a', dots: [['#3f8fbf', .12], ['#225d82', .1], ['#7fd3ef', .02]] }),
-    boardwalk: () => ({ base: '#a0743f', planks: '#7a5530', dots: [['#b0844f', .06]] }),
-    mosaic: () => ({ base: '#d6c9e8', checker: '#c3b2de', dots: [] }),
-    neonfloor: () => ({ base: '#2a1f3f', checker: '#33264d', dots: [['#ff6bd5', .01]] }),
-    rail: () => ({ base: '#5a4a6a', dots: [['#6a5a7a', .1]], stripe: '#c9ced4' }),
+    carpet: () => ({ base: '#8a6f9a', dots: [['#957aa5', .2], ['#7d628d', .15]] }),
+    dirt: () => ({ base: '#8a6248', dots: [['#7a5440', .15], ['#9a7055', .08]] }),
   };
   function makeTile(type, season, variant) {
     const P = SEASON_PAL[season];
@@ -190,9 +163,6 @@ PX.G = (() => {
       if (def.planks && Math.abs((u * 4) % 1) < 0.07) col = def.planks;
       if (def.seam && (u < 0.04 || v < 0.04)) col = def.seam;
       if (def.pavers && ((Math.abs((u * 2) % 1) < 0.06) || (Math.abs((v * 2) % 1) < 0.06))) col = def.pavers;
-      if (def.plate && (u < 0.05 || v < 0.05)) col = def.plate;
-      if (def.rivet && ((u > .1 && u < .16) || (u > .84 && u < .9)) && ((v > .1 && v < .16) || (v > .84 && v < .9))) col = def.rivet;
-      if (def.stripe && Math.abs(v - 0.5) < 0.06 && (u % 0.5) < 0.3) col = def.stripe;
       if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
     }
     if (def.blades && variant % 2 === 0) {
@@ -209,35 +179,5 @@ PX.G = (() => {
     return t;
   }
 
-  // ---------- 7×7 도트 아이콘 (간판용) ----------
-  const ICONS = {
-    shirt: ['.##.##.', '#######', '#######', '.#####.', '.#####.', '.#####.', '.#####.'],
-    scissors: ['#....#.', '.#..#..', '..##...', '..##...', '.#..#..', '##..##.', '##..##.'],
-    sofa: ['.......', '.#####.', '.#####.', '#######', '#######', '#.....#', '.......'],
-    cross: ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..'],
-    fork: ['#.#.#..', '#.#.#.#', '#####.#', '..#..##', '..#..##', '..#...#', '..#...#'],
-    wrench: ['.##....', '#..#...', '#..##..', '.####..', '...###.', '....###', '.....##'],
-    bell: ['...#...', '..###..', '.#####.', '.#####.', '.#####.', '#######', '...#...'],
-    dumbbell: ['.......', '##...##', '##...##', '#######', '##...##', '##...##', '.......'],
-    box: ['.......', '.#####.', '#######', '#..#..#', '#..#..#', '#######', '.......'],
-    antenna: ['#..#..#', '.#.#.#.', '..###..', '...#...', '...#...', '..###..', '.#####.'],
-    bed: ['.......', '#......', '##.....', '#######', '#######', '#.....#', '.......'],
-    star: ['...#...', '..###..', '#######', '.#####.', '..###..', '.##.##.', '##...##'],
-    drop: ['...#...', '..###..', '.#####.', '#######', '#######', '.#####.', '..###..'],
-    doc: ['.####..', '.#..##.', '.#...#.', '.####..', '.#...#.', '.####..', '.......'],
-    cup: ['.......', '#####..', '#####.#', '######.', '#####..', '.###...', '#####..'],
-    leaf: ['....###', '..#####', '.######', '.####.#', '.###...', '.#.....', '#......'],
-    home: ['...#...', '..###..', '.#####.', '#######', '.##.##.', '.##.##.', '.##.##.'],
-    controller: ['.......', '.#####.', '#.#####', '###.#.#', '#.#####', '.#...#.', '.......'],
-    bus: ['.#####.', '#.....#', '#.....#', '#######', '#.###.#', '.#...#.', '.......'],
-    heart: ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...', '.......'],
-    flask: ['..###..', '...#...', '...#...', '..###..', '.#####.', '#######', '#######'],
-  };
-  function icon(g, name, x, y, color, s = 1) {
-    const m = ICONS[name]; if (!m) return;
-    g.fillStyle = color;
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (m[j][i] === '#') g.fillRect(x + i * s, y + j * s, s, s);
-  }
-
-  return { TILE_DEF, TW, TH, proj, canvas, fillPoly, line, box, faceRect, topRect, outline, makeSprite, boundsOf, tile, SEASON_PAL, icon, ICONS, inDiamond };
+  return { TILE_DEF, TW, TH, proj, canvas, fillPoly, line, box, faceRect, topRect, outline, makeSprite, boundsOf, tile, SEASON_PAL, inDiamond };
 })();

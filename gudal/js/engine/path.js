@@ -1,6 +1,6 @@
 // A* 길찾기 (8방향, 모서리 끼어 지나가기 금지)
 'use strict';
-PX.Path = (() => {
+MG.Path = (() => {
   function find(m, sx, sy, tx, ty, opt = {}) {
     const W = m.w, H = m.h, walk = m.walk;
     const ok = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (walk[y * W + x] === 1 || (opt.allow && opt.allow(x, y)));
@@ -42,12 +42,12 @@ PX.Path = (() => {
   // 목표 칸이 막혀 있으면 가장 가까운 걸을 수 있는 칸
   function nearestWalkable(m, tx, ty, maxR = 6) {
     tx |= 0; ty |= 0;
-    if (PX.W.walkable(m, tx, ty)) return [tx, ty];
+    if (MG.W.walkable(m, tx, ty)) return [tx, ty];
     for (let r = 1; r <= maxR; r++) {
       let best = null, bd = 1e9;
       for (let y = ty - r; y <= ty + r; y++) for (let x = tx - r; x <= tx + r; x++) {
         if (Math.max(Math.abs(x - tx), Math.abs(y - ty)) !== r) continue;
-        if (!PX.W.walkable(m, x, y)) continue;
+        if (!MG.W.walkable(m, x, y)) continue;
         const d = Math.hypot(x - tx, y - ty);
         if (d < bd) { bd = d; best = [x, y]; }
       }
@@ -58,13 +58,13 @@ PX.Path = (() => {
   // 두 칸이 이어져 있는가 (BFS) — 검증용
   function reachableSet(m, sx, sy) {
     const seen = new Uint8Array(m.w * m.h), q = [[sx, sy]];
-    if (!PX.W.walkable(m, sx, sy)) return seen;
+    if (!MG.W.walkable(m, sx, sy)) return seen;
     seen[sy * m.w + sx] = 1;
     while (q.length) {
       const [x, y] = q.shift();
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nx = x + dx, ny = y + dy;
-        if (PX.W.walkable(m, nx, ny) && !seen[ny * m.w + nx]) { seen[ny * m.w + nx] = 1; q.push([nx, ny]); }
+        if (MG.W.walkable(m, nx, ny) && !seen[ny * m.w + nx]) { seen[ny * m.w + nx] = 1; q.push([nx, ny]); }
       }
     }
     return seen;

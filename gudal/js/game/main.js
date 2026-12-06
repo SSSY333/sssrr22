@@ -1,7 +1,7 @@
 // 구달 하우스 — 게임 루프 · 시간 · 구달/강아지 행동 · 대화 · 에피소드 · 입력 · 저장
 'use strict';
 (() => {
-  const W = PX.W, U = PX.U, GD = PX.GD, A = PX.A;
+  const W = MG.W, U = MG.U, GD = MG.GD, A = MG.A;
   const $ = id => document.getElementById(id);
   const SAVE_KEY = 'gudal.save.v2';
 
@@ -11,7 +11,7 @@
     return { v: 2, name, dog, day: 1, min: 11 * 60, startWd: new Date().getDay(), map: '1f', px: 11.5, py: 13.5,
       gd: { af: 8, st: 35, map: '1f', x: 6.5, y: 1.5 }, facts: {}, inv: {}, done: {}, ev: {}, eps: {}, errandCount: {}, lastBonusWeek: -1, outfit: null, lock: null, myOutfit: 'basic', gdOutfit: 'maid' };
   }
-  const Game = PX.Game = { mapId: '1f', modal: 0, player: null, actors: [] };
+  const Game = MG.Game = { mapId: '1f', modal: 0, player: null, actors: [] };
   let gd = null, dog = null;
   Object.defineProperty(Game, 'S', { get: () => S }); // 검사용
   const save = () => { try { if (S && Game.player) { S.map = Game.mapId; S.px = Game.player.x; S.py = Game.player.y; Object.assign(S.gd, { map: gd.map, x: gd.x, y: gd.y }); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } } catch (e) { /* 저장 불가 */ } };
@@ -46,7 +46,7 @@
   let PORTALS = [];
   function buildPortals() {
     PORTALS = [];
-    for (const id in PX.MAPS) {
+    for (const id in MG.MAPS) {
       const m = W.maps[id], d = m.def;
       if (m.kind === 'in') {
         if (d.exitTo) PORTALS.push({ from: id, tx: m.exit.x, ty: m.exit.y, to: d.exitTo[0], ax: d.exitTo[1], ay: d.exitTo[2], label: d.exitLabel || '🚪 나가기', exit: true });
@@ -82,7 +82,7 @@
   // ---------------- 스폿 ----------------
   let spotIdx = null;
   function spot(name) {
-    if (!spotIdx) { spotIdx = {}; for (const id in PX.MAPS) { const m = W.build(id); for (const k in m.spots) spotIdx[k] = { map: id, s: m.spots[k] }; } }
+    if (!spotIdx) { spotIdx = {}; for (const id in MG.MAPS) { const m = W.build(id); for (const k in m.spots) spotIdx[k] = { map: id, s: m.spots[k] }; } }
     return spotIdx[name] || null;
   }
   const ACT_POSE = { '기상 · 마당 구석 담배': 'smoke', '마당 구석 담배': 'smoke', '편의점 앞 담배': 'smoke', '아침 준비': 'work', '점심 준비': 'work', '저녁 준비': 'work', '1층 청소': 'work', '2층 청소': 'work', '수영장 청소': 'work', '빨래 개기': 'work', '설거지': 'work', '잔디 깎기': 'work', '편의점 장보기': 'stand', '베란다 감금': 'stand' };
@@ -124,7 +124,7 @@
     crossTo(a, who.map, () => {
       const m = W.maps[a.map];
       const fin = () => { a.dir = A.vecDir(who.x - a.x, who.y - a.y, a.dir); if (a === gd) gd.pose = 'idle'; then && then(); };
-      const n = PX.Path.nearestWalkable(m, Math.floor(who.x) + dist, Math.floor(who.y), 3) || PX.Path.nearestWalkable(m, Math.floor(who.x), Math.floor(who.y), 3);
+      const n = MG.Path.nearestWalkable(m, Math.floor(who.x) + dist, Math.floor(who.y), 3) || MG.Path.nearestWalkable(m, Math.floor(who.x), Math.floor(who.y), 3);
       if (U.dist(a.x, a.y, who.x, who.y) < 1.6 || !n || !a.goTo(m, n[0], n[1], fin)) fin();
     });
   }
@@ -180,7 +180,7 @@
   const DOGAI = { t: 2 };
   function carry(who) { // who = 안을 사람 (null이면 내려놓기)
     const c = dog.carrier;
-    if (c) { c.carrying = false; const m = W.maps[c.map]; const n = PX.Path.nearestWalkable(m, Math.floor(c.x) + 1, Math.floor(c.y) + 1, 3); dog.z = 0; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
+    if (c) { c.carrying = false; const m = W.maps[c.map]; const n = MG.Path.nearestWalkable(m, Math.floor(c.x) + 1, Math.floor(c.y) + 1, 3); dog.z = 0; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
     dog.carrier = who || null; dog.stop();
     if (who) who.carrying = true;
   }
@@ -196,11 +196,11 @@
     if (dog.carrier) return;
     const lead = dog.follow || Game.player;
     DOGAI.t -= dt;
-    if (dog.map !== lead.map) { if (DOGAI.t <= 0) { const m = W.maps[lead.map]; const n = PX.Path.nearestWalkable(m, Math.floor(lead.x), Math.floor(lead.y) + 1, 3); dog.stop(); dog.map = lead.map; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } DOGAI.t = 1; } return; }
+    if (dog.map !== lead.map) { if (DOGAI.t <= 0) { const m = W.maps[lead.map]; const n = MG.Path.nearestWalkable(m, Math.floor(lead.x), Math.floor(lead.y) + 1, 3); dog.stop(); dog.map = lead.map; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } DOGAI.t = 1; } return; }
     if (dog.path.length || DOGAI.t > 0) return;
     const m = W.maps[dog.map], d = U.dist(dog.x, dog.y, lead.x, lead.y);
-    if (d > 3.2) { const n = PX.Path.nearestWalkable(m, Math.floor(lead.x) - 1, Math.floor(lead.y) + 1, 3); if (n) dog.goTo(m, n[0], n[1]); DOGAI.t = 0.8; }
-    else if (Math.random() < 0.35) { const n = PX.Path.nearestWalkable(m, Math.floor(dog.x) + U.pick([-2, -1, 1, 2]), Math.floor(dog.y) + U.pick([-2, -1, 1, 2]), 2); if (n && U.dist(n[0], n[1], lead.x, lead.y) < 4) dog.goTo(m, n[0], n[1]); DOGAI.t = 3 + Math.random() * 4; }
+    if (d > 3.2) { const n = MG.Path.nearestWalkable(m, Math.floor(lead.x) - 1, Math.floor(lead.y) + 1, 3); if (n) dog.goTo(m, n[0], n[1]); DOGAI.t = 0.8; }
+    else if (Math.random() < 0.35) { const n = MG.Path.nearestWalkable(m, Math.floor(dog.x) + U.pick([-2, -1, 1, 2]), Math.floor(dog.y) + U.pick([-2, -1, 1, 2]), 2); if (n && U.dist(n[0], n[1], lead.x, lead.y) < 4) dog.goTo(m, n[0], n[1]); DOGAI.t = 3 + Math.random() * 4; }
     else { DOGAI.t = 2 + Math.random() * 3; if (Math.random() < 0.25 && dog.map === Game.mapId) bubble(dog, U.pick(GD.DOG.bark), 1.4); }
     if (gd.map === dog.map && U.dist(gd.x, gd.y, dog.x, dog.y) < 2.5 && Math.random() < 0.08 && !Game.modal && dog.map === Game.mapId) bubble(gd, U.pick(GD.DOG.gdMutter), 2.6);
   }
@@ -224,9 +224,9 @@
     g.clearRect(0, 0, cv.width, cv.height);
     if (who === 'N') { cv.style.visibility = 'hidden'; return; }
     cv.style.visibility = 'visible'; g.imageSmoothingEnabled = false;
-    if (who === 'D') { const f = PX.S.get(GD.DOG_APP, 'idle', 0, 'F', 'smile'); g.drawImage(f.c, (cv.width - f.c.width * 2.5) / 2, 14, f.c.width * 2.5, f.c.height * 2.5); return; }
+    if (who === 'D') { const f = MG.S.get(GD.DOG_APP, 'idle', 0, 'F', 'smile'); g.drawImage(f.c, (cv.width - f.c.width * 2.5) / 2, 14, f.c.width * 2.5, f.c.height * 2.5); return; }
     const app = who === 'G' ? gdApp() : myApp();
-    const f = PX.S.get(app, 'idle', 0, 'F', face || 'normal');
+    const f = MG.S.get(app, 'idle', 0, 'F', face || 'normal');
     const sw = app.big ? 30 : 26, sh = app.big ? 34 : 30, sx = f.ax - sw / 2, sy = Math.max(0, f.headY - 6);
     g.drawImage(f.c, sx, sy, sw, sh, (cv.width - sw * 2) / 2, 0, sw * 2, sh * 2);
   }
@@ -327,7 +327,7 @@
   async function gudalDog(sleeping) {
     if (sleeping) return wakeGrump();
     if (dog.carrier === gd) { await say(U.pick(GD.DOG.gdPutDown)); carry(null); return; }
-    if (dog.map !== gd.map || U.dist(dog.x, dog.y, gd.x, gd.y) > 6) { if (dog.carrier) carry(null); dog.stop(); dog.map = gd.map; const n = PX.Path.nearestWalkable(W.maps[gd.map], Math.floor(gd.x) + 1, Math.floor(gd.y), 3); if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
+    if (dog.map !== gd.map || U.dist(dog.x, dog.y, gd.x, gd.y) > 6) { if (dog.carrier) carry(null); dog.stop(); dog.map = gd.map; const n = MG.Path.nearestWalkable(W.maps[gd.map], Math.floor(gd.x) + 1, Math.floor(gd.y), 3); if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
     else if (dog.carrier) carry(null);
     await say(U.pick(GD.DOG.gdHug));
     carry(gd); gd.leaveSeat();
@@ -458,7 +458,7 @@
     if (sheet.classList.contains('hidden')) { sheet.classList.remove('hidden'); Game.modal++; }
     const cv = $('pfCv');
     if (cv) {
-      const app = tab === 'me' ? myApp() : GD.DOG_APP, f = PX.S.get(app, 'idle', 0, 'F', 'normal');
+      const app = tab === 'me' ? myApp() : GD.DOG_APP, f = MG.S.get(app, 'idle', 0, 'F', 'normal');
       const g = cv.getContext('2d'), sc = tab === 'dog' ? 3 : 2; g.imageSmoothingEnabled = false;
       g.drawImage(f.c, (cv.width - f.c.width * sc) / 2, cv.height - f.c.height * sc - 4, f.c.width * sc, f.c.height * sc);
     }
@@ -518,7 +518,7 @@
     if (!it) return;
     const close = it.a ? U.dist(p.x, p.y, it.a.x, it.a.y) < 1.8 : U.dist(p.x, p.y, it.x, it.y) < 0.8;
     if (close) return it.fn();
-    if (it.a) { const n = PX.Path.nearestWalkable(m, Math.floor(it.a.x), Math.floor(it.a.y) + 1, 3) || [Math.floor(it.a.x), Math.floor(it.a.y)]; p.goTo(m, n[0], n[1], () => it.fn()); return; }
+    if (it.a) { const n = MG.Path.nearestWalkable(m, Math.floor(it.a.x), Math.floor(it.a.y) + 1, 3) || [Math.floor(it.a.x), Math.floor(it.a.y)]; p.goTo(m, n[0], n[1], () => it.fn()); return; }
     const tx = Math.floor(it.x), ty = Math.floor(it.y);
     p.goTo(m, tx, ty, () => it.fn(), { allow: (x, y) => x === tx && y === ty });
   }
@@ -726,7 +726,7 @@
     $('hDate').textContent = `${S.day}일차 (${WD[(S.startWd + S.day - 1) % 7]})`;
     const w = WX[weather()]; $('hWx').textContent = `${w[0]} ${w[1]}`;
     const here = gd && gd.map === Game.mapId;
-    $('hLoc').textContent = '📍 ' + PX.MAPS[Game.mapId].name.replace('우리 집 · ', '우리 집 ');
+    $('hLoc').textContent = '📍 ' + MG.MAPS[Game.mapId].name.replace('우리 집 · ', '우리 집 ');
     $('gdChip').innerHTML = `<span class="gl"><b>구달</b>${curActivity()}${here ? '' : ' <em>· 다른 곳</em>'}</span><span class="mini"><i class="af" style="width:${S.gd.af}%"></i></span><span class="mini"><i class="st" style="width:${S.gd.st}%"></i></span>`;
   }
 
@@ -739,7 +739,7 @@
       ED.cam[0] = Math.max(x0, Math.min(x1, ED.cam[0])); ED.cam[1] = Math.max(y0, Math.min(y1, ED.cam[1]));
       return ED.cam.slice();
     }
-    let [cx, cy] = PX.G.proj(p.x, p.y); cy -= 14;
+    let [cx, cy] = MG.G.proj(p.x, p.y); cy -= 14;
     const vw = W.view.w, vh = W.view.h, pad = 24;
     const x0 = -m.h * 16 - pad, x1 = m.w * 16 + pad, y0 = m.kind === 'in' ? -m.def.wallH - 20 : -60, y1 = (m.w + m.h) * 8 + pad;
     const cl = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
@@ -795,12 +795,12 @@
 
   // ---------------- 맵 배치 (가구·나무·장식·바닥) ----------------
   // 레이아웃 = { objs: [[가구id, x, y, 회전, 스폿, 맵밖?], …], tiles: {"x,y": 바닥} }
-  // 적용 순서: 맵 기본 → PX.LAYOUT_BASE(기본으로 굳힌 배치) → 저장한 배치(아티팩트 DB · 이 브라우저)
+  // 적용 순서: 맵 기본 → MG.LAYOUT_BASE(기본으로 굳힌 배치) → 저장한 배치(아티팩트 DB · 이 브라우저)
   const LAYOUT_KEY = 'gudal.layout.v1';
   const BASE = {};
   let layoutDb = null, userLayouts = {};
   function serialize(m) {
-    const objs = m.objs.filter(o => o.kind === 'furn').map(o => [o.fid, o.x, o.y, o.r || 0, o.spot || null, o.desert ? 1 : 0]);
+    const objs = m.objs.filter(o => o.kind === 'furn').map(o => [o.fid, o.x, o.y, o.r || 0, o.spot || null, o.outside ? 1 : 0]);
     const tiles = {}, bt = BASE[m.id] && BASE[m.id].tiles;
     if (bt) for (let i = 0; i < m.tiles.length; i++) if (m.tiles[i] !== bt[i]) tiles[(i % m.w) + ',' + Math.floor(i / m.w)] = m.tiles[i];
     return { objs, tiles };
@@ -822,9 +822,9 @@
       for (const q of baseL.objs) if (q[4] && !have.has(q[4])) objs.push(q);
     }
     objs.forEach(([fid, x, y, r, spot, out], i) => {
-      if (!PX.FURN[fid]) return;
+      if (!MG.FURN[fid]) return;
       const o = W.addFurn(m, fid, x, y, r || 0, spot || undefined, 'L' + i);
-      if (o && (out || x < 0 || y < 0 || x >= m.w || y >= m.h)) o.desert = true;
+      if (o && (out || x < 0 || y < 0 || x >= m.w || y >= m.h)) o.outside = true;
     });
     if (!keepTiles) { if (BASE[id]) m.tiles = BASE[id].tiles.slice(); for (const k in L.tiles || {}) { const [x, y] = k.split(',').map(Number); if (x >= 0 && y >= 0 && x < m.w && y < m.h) m.tiles[y * m.w + x] = L.tiles[k]; } }
     m.lights = (m.staticLights || []).slice();
@@ -835,9 +835,9 @@
   function loadLocalLayouts() { try { return JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function saveLocalLayouts() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(userLayouts)); } catch (e) { /* 저장 불가 */ } }
   function initLayouts() {
-    for (const id in PX.MAPS) { if (PX.LAYOUT_BASE && PX.LAYOUT_BASE[id]) applyLayout(id, PX.LAYOUT_BASE[id]); }
-    for (const id in PX.MAPS) BASE[id] = { tiles: W.maps[id].tiles.slice(), layout: null };
-    for (const id in PX.MAPS) BASE[id].layout = serialize(W.maps[id]);
+    for (const id in MG.MAPS) { if (MG.LAYOUT_BASE && MG.LAYOUT_BASE[id]) applyLayout(id, MG.LAYOUT_BASE[id]); }
+    for (const id in MG.MAPS) BASE[id] = { tiles: W.maps[id].tiles.slice(), layout: null };
+    for (const id in MG.MAPS) BASE[id].layout = serialize(W.maps[id]);
     userLayouts = loadLocalLayouts();
     for (const id in userLayouts) applyLayout(id, userLayouts[id]);
     afterLayoutChange();
@@ -846,7 +846,7 @@
       layoutDb = db; if (!db) return;
       db.collection('layouts').get().then(q => {
         let n = 0;
-        for (const d of q.docs || []) { try { const L = JSON.parse((d.data() || {}).json || 'null'); if (L && PX.MAPS[d.id]) { const local = userLayouts[d.id]; if (!local || (local.at || 0) <= (L.at || 0)) { userLayouts[d.id] = L; applyLayout(d.id, L); n++; } } } catch (e) { /* 손상된 문서는 건너뜀 */ } }
+        for (const d of q.docs || []) { try { const L = JSON.parse((d.data() || {}).json || 'null'); if (L && MG.MAPS[d.id]) { const local = userLayouts[d.id]; if (!local || (local.at || 0) <= (L.at || 0)) { userLayouts[d.id] = L; applyLayout(d.id, L); n++; } } } catch (e) { /* 손상된 문서는 건너뜀 */ } }
         if (n) { afterLayoutChange(); saveLocalLayouts(); }
       }).catch(() => {});
     }).catch(() => {});
@@ -873,7 +873,7 @@
   function edMove(o, x, y) {
     const m = W.maps[Game.mapId];
     for (const a of Game.actors) if (a.seat && a.seat.obj === o) a.leaveSeat();
-    o.x = x; o.y = y; o.desert = x < 0 || y < 0 || x + o.fw > m.w || y + o.fd > m.h;
+    o.x = x; o.y = y; o.outside = x < 0 || y < 0 || x + o.fw > m.w || y + o.fd > m.h;
     W.refreshObj(m, o); edRefresh();
   }
   function editOn() {
@@ -909,15 +909,15 @@
     if (t === 'select') edToast(HINT_SELECT);
   }
   async function edAddPick() {
-    const ids = Object.keys(PX.FURN).filter(id => !EDITABLE_SKIP.test(id));
-    const cats = {}; for (const id of ids) (cats[catOf(id, PX.FURN[id])] = cats[catOf(id, PX.FURN[id])] || []).push(id);
+    const ids = Object.keys(MG.FURN).filter(id => !EDITABLE_SKIP.test(id));
+    const cats = {}; for (const id of ids) (cats[catOf(id, MG.FURN[id])] = cats[catOf(id, MG.FURN[id])] || []).push(id);
     const ck = await choose(CAT_ORDER.filter(c => cats[c]).map(c => ({ label: c, sub: cats[c].length + '개' })).concat([{ label: '그만두기', dim: true }]), '무엇을 놓을까?');
     const cname = CAT_ORDER.filter(c => cats[c])[ck]; if (!cname) return;
-    const list = cats[cname].sort((a, b) => (PX.FURN[a].name || a).localeCompare(PX.FURN[b].name || b, 'ko'));
-    const k = await choose(list.map(id => ({ label: PX.FURN[id].name || id, sub: `${PX.FURN[id].w}×${PX.FURN[id].d}` })).concat([{ label: '그만두기', dim: true }]), cname);
+    const list = cats[cname].sort((a, b) => (MG.FURN[a].name || a).localeCompare(MG.FURN[b].name || b, 'ko'));
+    const k = await choose(list.map(id => ({ label: MG.FURN[id].name || id, sub: `${MG.FURN[id].w}×${MG.FURN[id].d}` })).concat([{ label: '그만두기', dim: true }]), cname);
     if (k >= list.length) return;
     ED.add = list[k]; edTool('add'); ED.add = list[k];
-    edToast(`➕ 「${PX.FURN[ED.add].name || ED.add}」 — 놓을 칸을 누르세요 (여러 번 놓을 수 있어요)`);
+    edToast(`➕ 「${MG.FURN[ED.add].name || ED.add}」 — 놓을 칸을 누르세요 (여러 번 놓을 수 있어요)`);
   }
   let paintDown = false;
   const HINT_SELECT = '✋ 물건을 꾹 눌러 끌면 옮겨져요 · 빈 곳을 끌면 화면 이동 · 바꾸면 자동 저장';
@@ -958,7 +958,7 @@
     if (ED.tool === 'add' && ED.add) {
       edSnapshot();
       const o = W.addFurn(m, ED.add, tx, ty, 0, undefined, 'E' + Date.now());
-      if (o && (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h)) o.desert = true;
+      if (o && (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h)) o.outside = true;
       edRefresh(); edSelect(o); return;
     }
     const pk = W.pick(sx, sy);
@@ -981,7 +981,7 @@
     if (D) { edSnapshot(); edMove(o, o.x + D[0], o.y + D[1]); }
   }
   async function edReset() {
-    const k = await choose(['🧹 지금 맵을 처음 배치로 되돌리기', '그만두기'], PX.MAPS[Game.mapId].name);
+    const k = await choose(['🧹 지금 맵을 처음 배치로 되돌리기', '그만두기'], MG.MAPS[Game.mapId].name);
     if (k) return;
     edSnapshot(); applyLayout(Game.mapId, BASE[Game.mapId].layout); m_resetTiles(Game.mapId); afterLayoutChange(); edSelect(null); edAuto();
     edToast('처음 배치로 돌렸어요 (↩️로 취소 가능)');
@@ -1021,7 +1021,7 @@
     [10, 12.5, '🚪 대문 · 앞마당'], [9.5, 37, '🌳 작은 공원'], [42, 36, '⛲ 분수 공원'], [32, 32, '☕ 쉼터 · 재떨이'], [33, 18.5, '큰길'], [23.5, 33, '언덕길'],
   ];
   const BLD_LABEL = { t_home: '🏡 우리 집', t_n1: '🏠 옆집 · 회장님 댁', t_n2: '🏠 앞집 · 배우 부부', t_store: '🏪 24시 편의점', t_n3: '🏚️ 건너편 집' };
-  function miniColor(t) { try { const d = PX.G.TILE_DEF[t]; return d ? d(PX.G.SEASON_PAL[season()]).base : '#888'; } catch (e) { return '#888'; } }
+  function miniColor(t) { try { const d = MG.G.TILE_DEF[t]; return d ? d(MG.G.SEASON_PAL[season()]).base : '#888'; } catch (e) { return '#888'; } }
   function setMap(open) {
     MINI.open = open; MINI.key = ''; MINI.t = 0;
     $('mapPanel').classList.toggle('hidden', !open); $('mapBtn').classList.toggle('on', open);
@@ -1049,7 +1049,7 @@
     const cache = {};
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const t = m.tiles[y * m.w + x]; dia(x, y, 1.04, 1.04, cache[t] || (cache[t] = miniColor(t))); }
     for (const o of m.objs) {
-      if (o.desert || o.kind !== 'furn') continue;
+      if (o.outside || o.kind !== 'furn') continue;
       if (/^(pine|maple|tree|tree2|topiary)$/.test(o.fid)) { const [x, y] = P(o.x + 0.5, o.y + 0.5); g.fillStyle = 'rgba(40,80,40,.85)'; g.beginPath(); g.arc(x, y - 2, s * 0.32, 0, 7); g.fill(); }
       else if (o.fid === 'fountain2') dia(o.x, o.y, o.fw, o.fd, '#7fc8e8');
     }
@@ -1087,7 +1087,7 @@
       camF.x += (tx - camF.x) * k; camF.y += (ty - camF.y) * k; applyCam();
       if (marker) marker.t -= dt;
       const env = { season: season(), night: isNight(), min: S.min, weather: weather(), dt, low: false };
-      { const d = PX.MAPS[Game.mapId]; if (d.outer === 'lawn') d.bg = season() === 'winter' ? '#93ad8e' : '#5c9e4c'; } // 맵 끝 바탕을 잔디색으로
+      { const d = MG.MAPS[Game.mapId]; if (d.outer === 'lawn') d.bg = season() === 'winter' ? '#93ad8e' : '#5c9e4c'; } // 맵 끝 바탕을 잔디색으로
       W.render(W.maps[Game.mapId], Game.actors, env, { overlay: g => { overlay(g); sky(g); edOverlay(g); } });
       updBubbles(dt); drawMini(dt);
       const it = Game.modal || Game.editing ? null : Game.player.seat ? { label: '⬆️ 일어나기' } : nearest();
@@ -1132,7 +1132,7 @@
     }, old ? 'ghost' : 'big');
     const cv = $('titleArt'), g = cv.getContext('2d');
     g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
-    const f = PX.S.get(GD.APP, 'smoke', 1, 'F', 'bored'), f2 = PX.S.get(GD.PLAYER_APP, 'idle', 0, 'F', 'normal'), f3 = PX.S.get(GD.DOG_APP, 'idle', 0, 'F', 'smile');
+    const f = MG.S.get(GD.APP, 'smoke', 1, 'F', 'bored'), f2 = MG.S.get(GD.PLAYER_APP, 'idle', 0, 'F', 'normal'), f3 = MG.S.get(GD.DOG_APP, 'idle', 0, 'F', 'smile');
     // 구달 · 강아지 · 나 (바닥선 맞춤, 강아지는 가운데)
     const put = (fr, x, sc) => g.drawImage(fr.c, Math.round(x), Math.round(cv.height - 4 - fr.c.height * sc), Math.round(fr.c.width * sc), Math.round(fr.c.height * sc));
     put(f, 4, 2.6); put(f3, 112, 2.4); put(f2, 168, 2.8);
@@ -1140,7 +1140,7 @@
 
   function boot() {
     W.setCanvas($('game')); W.resize();
-    for (const id in PX.MAPS) W.build(id);
+    for (const id in MG.MAPS) W.build(id);
     buildPortals();
     initLayouts();
     edBuildUI();

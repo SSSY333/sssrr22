@@ -1,5 +1,5 @@
 // 대사집 ↔ 게임 데이터 연결표
-//  - 브라우저: script_edits.js(대사집에서 고친 내용)를 게임 데이터(PX.GD)에 덮어씀
+//  - 브라우저: script_edits.js(대사집에서 고친 내용)를 게임 데이터(MG.GD)에 덮어씀
 //  - node: tools/script-export.js · tools/script-import.js 가 같은 표를 씀
 'use strict';
 (function (root) {
@@ -63,5 +63,5 @@
 
   const API = { items, get, set, apply, T, SEP, lineToText, textToLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
-  if (root.PX) { root.PX.ScriptMap = API; if (root.PX.GD) apply(root.PX.GD, root.PX.SCRIPT_EDITS); }
+  if (root.MG) { root.MG.ScriptMap = API; if (root.MG.GD) apply(root.MG.GD, root.MG.SCRIPT_EDITS); }
 })(typeof window !== 'undefined' ? window : globalThis);

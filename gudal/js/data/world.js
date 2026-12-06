@@ -4,13 +4,13 @@
 'use strict';
 (() => {
   // ---------- 계절 색: 평범한 지구 동네 ----------
-  const SP = PX.G.SEASON_PAL;
+  const SP = MG.G.SEASON_PAL;
   Object.assign(SP.spring, { sand: '#c9c2b6', sand2: '#d6d0c4', grass: '#6aa95a', grass2: '#86c06e', flower: '#ffb3d1', leaf: '#ff9ec2', leaf2: '#ffd1e3', glow: '#fff3c4' });
   Object.assign(SP.summer, { sand: '#c3bcb0', sand2: '#d1cabe', grass: '#4f9a4a', grass2: '#6cb862', flower: '#ffd166', leaf: '#3f9a48', leaf2: '#78c46a', glow: '#fff3c4' });
   Object.assign(SP.autumn, { sand: '#c5baa9', sand2: '#d3c8b7', grass: '#a59a4a', grass2: '#c2b25a', flower: '#ff8b5e', leaf: '#d9553a', leaf2: '#f2994a', glow: '#ffe2a0' });
   Object.assign(SP.winter, { sand: '#cfcdd1', sand2: '#e0dee2', grass: '#a9b8ad', grass2: '#cfdad2', flower: '#e8f2ff', leaf: '#b7c4bd', leaf2: '#f2f6f8', glow: '#fff3c4' });
 
-  const M = PX.MAPS = {};
+  const M = MG.MAPS = {};
   // 맵 바깥(걸을 수 없는 곳)에 나무를 둘러 심는다 — 길이 이어지는 칸은 비운다
   function ring(w, h, keepX, keepY, seed, zones) {
     let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;

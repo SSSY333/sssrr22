@@ -1,6 +1,6 @@
-// 캐릭터: 이동 · 앉기 · 프레임 선택 (pernox 엔진의 Actor를 가볍게 옮김)
+// 캐릭터: 이동 · 앉기 · 프레임 선택
 'use strict';
-PX.A = (() => {
+MG.A = (() => {
   const DIR_FLIP = [true, false, false, true]; // S E N W
   const DIR_VIEW = ['F', 'F', 'B', 'B'];
   function vecDir(dx, dy, cur) {
@@ -25,9 +25,9 @@ PX.A = (() => {
       return true;
     }
     goTo(m, tx, ty, onArrive, opt) {
-      const tgt = PX.Path.nearestWalkable(m, tx, ty, 5);
+      const tgt = MG.Path.nearestWalkable(m, tx, ty, 5);
       if (!tgt) return false;
-      const p = PX.Path.find(m, Math.floor(this.x), Math.floor(this.y), tgt[0], tgt[1], opt);
+      const p = MG.Path.find(m, Math.floor(this.x), Math.floor(this.y), tgt[0], tgt[1], opt);
       if (!p) return false;
       return this.walkPath(p, onArrive);
     }
@@ -41,10 +41,10 @@ PX.A = (() => {
     }
     leaveSeat() {
       if (!this.seat) return;
-      const m = PX.W.maps[this.map], o = this.seat.obj;
+      const m = MG.W.maps[this.map], o = this.seat.obj;
       if (this.seat.by === this.id) this.seat.by = null;
       this.seat = null; this.z = 0;
-      if (m) { const a = PX.W.accessTile(m, o); if (a) { this.x = a.x + 0.5; this.y = a.y + 0.5; } }
+      if (m) { const a = MG.W.accessTile(m, o); if (a) { this.x = a.x + 0.5; this.y = a.y + 0.5; } }
       if (this.pose === 'sit' || this.pose === 'lie') this.pose = 'idle';
     }
     doPose(p, sec, face) { this.tempPose = p; this.poseUntil = performance.now() + sec * 1000; this.tempFace = face || null; }
@@ -73,7 +73,7 @@ PX.A = (() => {
       let view = DIR_VIEW[this.dir], flip = DIR_FLIP[this.dir];
       if (this.app.critter) flip = !flip;
       if (pose === 'lie' || pose === 'smoke') { view = 'F'; flip = pose === 'smoke' ? DIR_FLIP[this.dir] : false; }
-      const f = PX.S.get(this.app, pose, fr, view, face);
+      const f = MG.S.get(this.app, pose, fr, view, face);
       return { c: f.c, ax: f.ax, ay: f.ay, headY: f.headY, flip };
     }
   }

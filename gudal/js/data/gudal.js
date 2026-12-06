@@ -303,27 +303,27 @@
     ['G:bored:오늘 날씨 {날씨}. {D}는 벌써 밥 먹었어요.'],
   ];
 
-  PX.GD = { ME, STAGES, SCHED, MUTTER, TALK, TALK_ALIAS, TALK_STAGE, ERRANDS, CARE, TEASE, FLIRT, SPAM, STRIKE, DOG, EPISODES, MORNING };
+  MG.GD = { ME, STAGES, SCHED, MUTTER, TALK, TALK_ALIAS, TALK_STAGE, ERRANDS, CARE, TEASE, FLIRT, SPAM, STRIKE, DOG, EPISODES, MORNING };
 
   // ---------------- 외형 ----------------
   // 구달: 더 큰 체격 · 귀를 살짝 덮는 남자 머리 · 크고 또렷한 눈(눈꼬리 살짝 나른) · 볼 흉터 · 귀걸이 · 흰 카라
-  PX.GD.APP = {
+  MG.GD.APP = {
     big: true, body: 'huge', skin: '#d8a27c', hair: 'mens', hairColor: '#31241d', eye: '#2a1f1c', eyeStyle: 'hand', brows: '#2e221c', browCut: true,
     top: '#1d1a22', bottom: '#1d1a22', shoe: '#120e14', sleeve: 'short', puff: true, dress: true, petticoat: '#f4efe4',
     apron: '#f4efe4', frill: '#f4efe4', collar: '#f4efe4', ribbon: '#1d1a22', tattoo: '#36405e', scars: true, earring: '#e8e8f0', noBlush: true,
   };
-  PX.GD.APP_PINK = Object.assign({}, PX.GD.APP, { top: '#ff8fb5', bottom: '#d9a35a', apron: '#1d1a22', frill: '#ff4fa0', collar: '#1d1a22', ribbon: '#ff4fa0', petticoat: '#1d1a22' });
+  MG.GD.APP_PINK = Object.assign({}, MG.GD.APP, { top: '#ff8fb5', bottom: '#d9a35a', apron: '#1d1a22', frill: '#ff4fa0', collar: '#1d1a22', ribbon: '#ff4fa0', petticoat: '#1d1a22' });
   // 플레이어: 긴 흑발 · 고양이상 · 블랙 & 핑크
-  PX.GD.PLAYER_APP = {
+  MG.GD.PLAYER_APP = {
     skin: '#fbe2d2', hair: 'long', hairColor: '#141118', eye: '#2a1f22', eyeStyle: 'cat', noBlush: true,
     top: '#4f4858', bottom: '#ff7aa2', shoe: '#1d1a22', sleeve: 'long', skirt: true, trim: '#ff7aa2',
   };
-  PX.GD.DOG_APP = { critter: 'peke', ribbon: '#ff4fa0' };
+  MG.GD.DOG_APP = { critter: 'peke', ribbon: '#ff4fa0' };
 
   // ---------------- 옷장 ----------------
   // 플레이어 옷: 기본 외형 위에 덮어씀
-  const P0 = PX.GD.PLAYER_APP;
-  PX.GD.MY_OUTFITS = [
+  const P0 = MG.GD.PLAYER_APP;
+  MG.GD.MY_OUTFITS = [
     { id: 'basic', name: '🖤 회색 티 · 핑크 치마', app: {} },
     { id: 'blackdress', name: '🖤 블랙 원피스', app: { top: '#1d1a22', bottom: '#1d1a22', skirt: false, dress: true, trim: '#ff4fa0' }, gd: 'G:normal:…검정은 내 메이드복이랑 겹치잖아요. 커플룩이에요?' },
     { id: 'gal', name: '🐆 갸루 호피 세트', app: { top: '#d9a35a', stripe: '#3a2618', bottom: '#1d1a22', trim: '#ff4fa0', shoe: '#ff4fa0' }, gd: 'G:bored:…호피. 눈 아파요. 근데 잘 어울리긴 하네. 씨.' },
@@ -334,9 +334,9 @@
     { id: 'swim', name: '👙 수영장 패션', app: { top: '#ff4fa0', sleeve: 'none', bottom: '#ff4fa0', skirt: false, trim: null, shoe: '#f4efe8', scarf: '#f4efe8' }, gd: 'G:surprise:…', after: 'G:blush:수영장 물 채울게요. 지금. 당장. …보지 마요, 나 일하러 가는 거예요.' },
   ];
   // 구달 옷: 반응 대사와 함께
-  const G0 = PX.GD.APP;
+  const G0 = MG.GD.APP;
   const plain = { dress: false, apron: null, frill: null, petticoat: null, puff: false, sleeve: 'long' };
-  PX.GD.GD_OUTFITS = [
+  MG.GD.GD_OUTFITS = [
     { id: 'maid', name: '🖤 검정 메이드복 (기본)', app: {}, lines: ['G:normal:…원래대로. 이게 차라리 나아요. 익숙해서.'] },
     { id: 'pink', name: '🐆 핑크 호피 메이드복', app: { top: '#ff8fb5', bottom: '#d9a35a', apron: '#1d1a22', frill: '#ff4fa0', collar: '#1d1a22', ribbon: '#ff4fa0', petticoat: '#1d1a22' }, lines: ['G:angry:……{호}.', 'G:bored:…오늘만이에요. 딱 오늘만. 사진 찍으면 진짜 퇴사.'] },
     { id: 'white', name: '🤍 화이트 메이드복', app: { top: '#f4efe8', bottom: '#f4efe8', apron: '#ffc0d6', frill: '#ffc0d6', collar: '#ffffff', ribbon: '#ff7aa2', petticoat: '#ffffff' }, lines: ['G:bored:흰색은 김치찌개 끓이다 다 튀어요.', 'G:smirk:…그래도 입으라면 입죠. 빨래는 내가 하니까.'] },
@@ -346,6 +346,6 @@
     { id: 'pajama', name: '🌙 줄무늬 잠옷', app: Object.assign({}, plain, { top: '#9fb8d8', bottom: '#9fb8d8', stripe: '#7f98b8', collar: null }), lines: ['G:bored:…낮에 잠옷 입히는 이유가 뭐예요.', 'Y::귀여워서.', 'G:blush:…이 덩치한테 귀엽다는 말 하지 마요.'] },
   ];
   const fresh = (base, over) => { const a = Object.assign({}, base, over); delete a._k; return a; }; // _k = 그림 캐시 키 (복사하면 안 됨)
-  PX.GD.myApp = id => { const o = PX.GD.MY_OUTFITS.find(x => x.id === id) || PX.GD.MY_OUTFITS[0]; return fresh(P0, o.app); };
-  PX.GD.gdAppOf = id => { const o = PX.GD.GD_OUTFITS.find(x => x.id === id) || PX.GD.GD_OUTFITS[0]; return fresh(G0, o.app); };
+  MG.GD.myApp = id => { const o = MG.GD.MY_OUTFITS.find(x => x.id === id) || MG.GD.MY_OUTFITS[0]; return fresh(P0, o.app); };
+  MG.GD.gdAppOf = id => { const o = MG.GD.GD_OUTFITS.find(x => x.id === id) || MG.GD.GD_OUTFITS[0]; return fresh(G0, o.app); };
 })();

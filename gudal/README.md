@@ -1,7 +1,7 @@
 # 메이드 구달 — Alpha 0.2
 
 전직 조폭 우두머리가 돈 많은 백수인 나의 2층 단독주택 입주 메이드가 됐다. **쿼터뷰 도트 · 골때리는 연애 시뮬레이션** (HTML5, 휴대폰 세로 화면 우선).
-pernox 엔진(쿼터뷰 렌더러 · SD 도트 캐릭터 생성기 · A* 길찾기 · 낮밤 조명 · 날씨)을 가져와 새로 만든 게임입니다. 모든 그림은 외부 이미지 없이 캔버스 코드로 찍습니다.
+쿼터뷰 렌더러 · SD 도트 캐릭터 생성기 · A* 길찾기 · 낮밤 조명 · 날씨를 이 게임에 맞춰 직접 갖춘 게임입니다. 모든 그림은 외부 이미지 없이 캔버스 코드로 찍습니다. (전역 이름공간 `MG`)
 
 ## 실행
 | 방법 | 파일 |
@@ -45,10 +45,10 @@ pernox 엔진(쿼터뷰 렌더러 · SD 도트 캐릭터 생성기 · A* 길찾�
 ```
 gudal/
   index.html  css/style.css  fonts/Jua-sub.woff2
-  js/core/util.js            (pernox)
-  js/engine/                 gfx objects path world (pernox, 일부 수정) · sprites (구달·고양이상·페키니즈 추가)
+  js/core/util.js            공용 도구 (난수 · 색 · 조사)
+  js/engine/                 gfx(바닥) objects(가구·실내 벽) path(길찾기) world(맵·렌더) sprites(구달·나·페키니즈)
                              villa.js (주택가 타일 · 2층 모던 주택 · 정원/실내 가구)
-  js/data/house_furn.js      집 가구 (이 게임 전용으로 새로 그림 · pernox 가구는 전부 삭제)
+  js/data/house_furn.js      집 가구 (이 게임 전용으로 새로 그림)
   js/data/world.js           맵 6개 · 통로
   js/data/gudal.js           캐릭터 설정 · 말투 · 일과 · 반응 · 에피소드 · 외형 (원본)
   js/data/script_edits.js    대사집에서 고친 내용 (자동 생성) · script_map.js 대사집 ↔ 데이터 연결표

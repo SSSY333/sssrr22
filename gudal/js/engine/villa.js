@@ -1,7 +1,7 @@
 // 구달 하우스 전용 그래픽: 고급 주택가 바닥 타일 · 2층 모던 주택 · 정원/실내 가구
 'use strict';
 (() => {
-  const G = PX.G, O = PX.O, { shade } = PX.U;
+  const G = MG.G, O = MG.O, { shade } = MG.U;
 
   // ---------------- 바닥 타일 ----------------
   const T = G.TILE_DEF;
@@ -20,7 +20,7 @@
   T.pooltile = () => ({ base: '#59c3e0', dots: [['#8fdcf0', .16], ['#4ab0cd', .1], ['#ffffff', .02]] });
 
   // ---------------- 가구 ----------------
-  const F = PX.FURN;
+  const F = MG.FURN;
   const P = (x, y, z, w, d, h, c, o) => [x, y, z, w, d, h, c, o];
   const def = (id, o) => { F[id] = Object.assign({ id, w: 1, d: 1, parts: [], det: [], blocks: true, use: null, seats: null, cat: 'misc' }, o); };
   const legs4 = (w, d, h, c, i = 0.08, s = 0.1) => [P(i, i, 0, s, s, h, c), P(w - i - s, i, 0, s, s, h, c), P(i, d - i - s, 0, s, s, h, c), P(w - i - s, d - i - s, 0, s, s, h, c)];
@@ -143,7 +143,6 @@
   def('chandelier', { name: '샹들리에 스탠드', parts: [P(0.4, 0.4, 0, 0.2, 0.2, 2, '#d8b56a'), P(0.47, 0.47, 2, 0.06, 0.06, 30, '#d8b56a'), P(0.2, 0.2, 30, 0.6, 0.6, 5, '#fff3c4'), P(0.3, 0.3, 26, 0.4, 0.4, 3, '#ffe2a8')], light: { r: 3, c: '#ffe8b8', z: 32 } });
 
   // ---------------- 2층 모던 주택 ----------------
-  const baseBuilding = O.building;
   const PAL = {
     white: { w1: '#f1eee9', w2: '#3a383f', wood: '#9c7656', roof: '#e7e3dd', trim: '#2a2830', neon: '#ff6fb5' },
     grey: { w1: '#d9d4cc', w2: '#2f3238', wood: '#7f5c40', roof: '#cfc9c0', trim: '#26282d' },
@@ -233,7 +232,6 @@
     return spr;
   }
   O.building = (b, season, night) => {
-    if (!b.villa) return baseBuilding(b, season, night);
     const key = 'V|' + b.id + '|' + season + '|' + (night ? 1 : 0);
     if (O.cache.has(key)) return O.cache.get(key);
     const s = villa(b, season, night); O.cache.set(key, s); return s;

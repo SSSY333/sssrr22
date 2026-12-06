@@ -1,6 +1,6 @@
 // 대사집에서 고친 내용 (tools/script-import.js 가 자동으로 만든다 — 직접 고치지 않아도 됨)
 'use strict';
-PX.SCRIPT_EDITS = {
+MG.SCRIPT_EDITS = {
  "STAGES/0/desc": "서로 귀찮음. 구달은 퇴근 시간만 기다린다(하지만 입주메이드라 퇴근이 없다).",
  "STAGES/0/ho": "주인님",
  "STAGES/1/ho": "주인님",
