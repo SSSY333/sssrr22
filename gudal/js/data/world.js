@@ -120,10 +120,10 @@
   // =============== 2층 (20×15) — 블랙 & 핑크 ===============
   room('2f', { name: '우리 집 · 2층 거실', w: 16, h: 12, floor: 'oak', wall: '#f6ecf0', exit: 12, exitTo: ['1f', 20.5, 3.5], exitLabel: '⬇️ 1층으로',
     furn: [
-      ['bigplant', 0, 0, 0], ['roomdoor', 2, 0, 0, '2f.bedroom'], ['neonheart', 3, 0, 0], ['moodlamp', 5, 0, 0], ['tv', 6, 0, 0, '2f.tv'], ['artframe', 8, 0, 0],
-      ['roomdoor', 10, 0, 0, '2f.dressroom'], ['bigplant', 11, 0, 0], ['flowerpot', 15, 0, 0],
+      ['bigplant', 0, 0, 0], ['roomdoor', 1, 0, 0, '2f.bedroom'], ['neonheart', 2, 0, 0], ['moodlamp', 3, 0, 0], ['bunnyplush', 4, 0, 0], ['flowerpot', 5, 0, 0], ['tv', 6, 0, 0, '2f.tv'], ['artframe', 8, 0, 0],
+      ['flowerpot', 9, 0, 0], ['roomdoor', 10, 0, 0, '2f.dressroom'], ['bigplant', 11, 0, 0], ['flowerpot', 15, 0, 0],
       ['glassdoor', 0, 4, 0, '2f.veranda'], ['roomdoorL', 0, 8, 0, '2f.bath'],
-      ['leopard', 6, 2, 0], ['bunnyplush', 4, 2, 0], ['sofa_pink', 6, 5, 2, '2f.sofa'], ['floorlamp', 8, 5, 0],
+      ['leopard', 6, 2, 0], ['sofa_pink', 6, 5, 2, '2f.sofa'], ['floorlamp', 8, 5, 0],
       ['beanbag', 3, 4, 0, '2f.beanbag'], ['beanbag', 10, 4, 0], ['plant', 15, 4, 0], ['coffeetable', 12, 4, 0],
       ['dogbed', 2, 10, 0, '2f.dogbed'], ['dogtoys', 3, 10, 0], ['bigplant', 0, 11, 0], ['flowerpot', 15, 6, 0], ['bigplant', 15, 11, 0],
       ['stairsdown', 13, 8, 0],
@@ -134,9 +134,9 @@
       { spot: '2f.bedroom', to: 'bed2', at: [2.5, 6.5], label: '🛏️ 침실' }, { spot: '2f.dressroom', to: 'dress', at: [4.5, 5.5], label: '👗 드레스룸' }] });
 
   // =============== 2층 침실 (10×8) ===============
-  room('bed2', { name: '우리 집 · 2층 침실', w: 10, h: 8, floor: 'oak', wall: '#f6e4ec', exit: 2, exitTo: ['2f', 2.5, 1.5], exitLabel: '🚪 거실로', wallH: 76,
+  room('bed2', { name: '우리 집 · 2층 침실', w: 10, h: 8, floor: 'oak', wall: '#f6e4ec', exit: 2, exitTo: ['2f', 1.5, 1.5], exitLabel: '🚪 거실로', wallH: 76,
     furn: [
-      ['neonheart', 0, 0, 0], ['bed_gal', 1, 0, 0, '2f.bed'], ['sidetable', 3, 0, 0], ['moodlamp', 4, 0, 0], ['vanity', 7, 0, 0, '2f.vanity'], ['mirror', 8, 0, 0], ['bigplant', 9, 0, 0],
+      ['flowerpot', 0, 0, 0], ['bed_gal', 1, 0, 0, '2f.bed'], ['sidetable', 3, 0, 0], ['moodlamp', 4, 0, 0], ['vanity', 7, 0, 0, '2f.vanity'], ['mirror', 8, 0, 0], ['bigplant', 9, 0, 0],
       ['rug', 4, 3, 0], ['bunnyplush', 0, 3, 0], ['candles', 9, 3, 0], ['flowerpot', 0, 7, 0], ['plant', 9, 7, 0],
     ],
     walls: [['B', 5.6, 'window', 1.0], ['L', 4.0, 'window', 1.0]] });
