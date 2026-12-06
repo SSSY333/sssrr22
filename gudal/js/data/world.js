@@ -85,7 +85,7 @@
   room('1f', { name: '우리 집 · 1층 거실', w: 22, h: 17, floor: 'marble', wall: '#f3f0eb', exit: 11, parent: 'yard',
     furn: [
       // 세탁실 문 (왼쪽 뒤 벽) · 책장
-      ['bigplant', 0, 0, 0], ['roomdoor', 1, 0, 0, '1f.laundry'], ['bookshelf', 3, 0, 0], ['bookshelf', 5, 0, 0],
+      ['bigplant', 0, 0, 0], ['roomdoor', 1, 0, 0, '1f.laundryroom'], ['bookshelf', 3, 0, 0], ['bookshelf', 5, 0, 0],
       // 주방 (가운데 뒤)
       ['kitchen', 8, 0, 0, '1f.kitchen'], ['@', 9, 1, 2, '1f.cook', 'work'], ['fridge', 10, 0, 0, '1f.fridge'], ['sink', 11, 0, 0, '1f.sink'], ['cabinet', 12, 0, 0], ['winefridge', 14, 0, 0], ['barcart', 15, 0, 0],
       ['island', 8, 4, 0], ['stool_black', 8, 5, 2, '1f.stool1'], ['stool_black', 9, 5, 2, '1f.stool2'], ['stool_black', 10, 5, 2, '1f.stool3'],
@@ -104,7 +104,7 @@
       ['@', 4, 5, 0, '1f.clean1', 'work'], ['@', 15, 8, 3, '1f.clean2', 'work'], ['@', 12, 12, 0, '1f.clean3', 'work'],
     ],
     walls: [['B', 2.8, 'window', 1.2], ['B', 15.2, 'window', 1.2], ['L', 11.2, 'window', 1.4], ['L', 15.0, 'clock', 0.5]],
-    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 12.5], label: '⬆️ 2층으로' }, { spot: '1f.basement', to: 'b1', at: [9.5, 8.5], label: '⬇️ 지하 · 구달의 방' }, { spot: '1f.spa', to: 'spa', at: [7.5, 9.5], label: '🫧 스파' }, { spot: '1f.bath', to: 'bath1', at: [4.5, 5.5], label: '🚽 1층 화장실' }, { spot: '1f.laundry', to: 'laundry', at: [4.5, 5.5], label: '🧺 세탁실' }] });
+    portals: [{ spot: '1f.stairs', to: '2f', at: [11.5, 12.5], label: '⬆️ 2층으로' }, { spot: '1f.basement', to: 'b1', at: [9.5, 8.5], label: '⬇️ 지하 · 구달의 방' }, { spot: '1f.spa', to: 'spa', at: [7.5, 9.5], label: '🫧 스파' }, { spot: '1f.bath', to: 'bath1', at: [4.5, 5.5], label: '🚽 1층 화장실' }, { spot: '1f.laundryroom', to: 'laundry', at: [4.5, 5.5], label: '🧺 세탁실' }] });
 
   // =============== 지하 (12×10) — 구달의 방 (입주 메이드 방) ===============
   room('b1', { name: '우리 집 · 지하 · 구달의 방', w: 12, h: 10, floor: 'darkwood', wall: '#d9d2c6', exit: 9, exitTo: ['1f', 19.5, 12.5], exitLabel: '⬆️ 1층으로', wallH: 76,

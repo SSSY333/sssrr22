@@ -810,7 +810,18 @@
     for (const a of Game.actors || []) if (a.map === id && a.seat) a.leaveSeat();
     m.objs = m.objs.filter(o => o.kind !== 'furn');
     for (const k in m.spots) if (m.spots[k].obj) delete m.spots[k];
-    (L.objs || []).forEach(([fid, x, y, r, spot, out], i) => {
+    // 예전에 저장한 배치를 지금 기본 맵에 맞춘다:
+    //  · 이제 안 쓰는 구달 자리(예: 거실 세탁 코너)는 잠금을 풀어 지울 수 있게
+    //  · 새로 생긴 꼭 필요한 가구(예: 세탁실 문)는 기본 위치에 넣어 준다
+    let objs = L.objs || [];
+    const baseL = BASE[id] && BASE[id].layout;
+    if (baseL && baseL !== L) {
+      const baseSpots = new Set(baseL.objs.filter(q => q[4]).map(q => q[4]));
+      objs = objs.map(q => (q[4] && !baseSpots.has(q[4]) ? [q[0], q[1], q[2], q[3], null, q[5]] : q));
+      const have = new Set(objs.map(q => q[4]).filter(Boolean));
+      for (const q of baseL.objs) if (q[4] && !have.has(q[4])) objs.push(q);
+    }
+    objs.forEach(([fid, x, y, r, spot, out], i) => {
       if (!PX.FURN[fid]) return;
       const o = W.addFurn(m, fid, x, y, r || 0, spot || undefined, 'L' + i);
       if (o && (out || x < 0 || y < 0 || x >= m.w || y >= m.h)) o.desert = true;
