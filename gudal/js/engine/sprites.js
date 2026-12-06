@@ -32,7 +32,8 @@ MG.S = (() => {
       disc(9, 7 - b, 5, 4, W1);
       disc(4, 8 - b, 2, 4, W2); disc(14, 8 - b, 2, 4, W2); // 늘어진 귀털
       R(3, 11 - b, 1, 1, W3); R(15, 11 - b, 1, 1, W3);
-      R(6, 6 - b, 2, 2, '#1d1420'); R(11, 6 - b, 2, 2, '#1d1420'); R(6, 6 - b, 1, 1, '#ffffff'); R(11, 6 - b, 1, 1, '#ffffff');
+      if (app.sleep) { R(6, 7 - b, 2, 1, '#1d1420'); R(11, 7 - b, 2, 1, '#1d1420'); } // 잠든 눈
+      else { R(6, 6 - b, 2, 2, '#1d1420'); R(11, 6 - b, 2, 2, '#1d1420'); R(6, 6 - b, 1, 1, '#ffffff'); R(11, 6 - b, 1, 1, '#ffffff'); }
       R(8, 8 - b, 3, 2, '#2a2228'); R(9, 10 - b, 1, 1, '#c9a7a0');
       if (app.happy) R(9, 10 - b, 2, 2, '#ff8fa8');
       R(5, 9 - b, 1, 1, '#ffc1cc'); R(13, 9 - b, 1, 1, '#ffc1cc');
@@ -50,7 +51,7 @@ MG.S = (() => {
     return { c, ax: 10, ay: 15, headY: 2, B: BODY.n };
   }
   function frame(app, pose = 'idle', fr = 0, view = 'F', face = 'normal') {
-    if (app.critter === 'peke') return peke(Object.assign({}, app, { moving: pose === 'walk', happy: face === 'smile' }), fr, view);
+    if (app.critter === 'peke') return peke(Object.assign({}, app, { moving: pose === 'walk', happy: face === 'smile', sleep: pose === 'lie' }), fr, view);
     if (app.critter) return critter(app, fr);
     const B = BODY[app.body || (app.big ? 'big' : 'n')];
     const c = G.canvas(B.fw, B.fh), g = c.getContext('2d');

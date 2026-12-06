@@ -89,7 +89,12 @@
 
   // ---------------- 구달 AI ----------------
   const AI = { task: null, think: 0, mutterT: 15, moving: false };
-  function schedNow() { let cur = GD.SCHED[GD.SCHED.length - 1]; for (const e of GD.SCHED) if (toMin(e[0]) <= S.min) cur = e; return { spot: cur[1], act: cur[2] }; }
+  let planDay = -1, plan = null;
+  function todayPlan() { // 날마다 다른 일과 (주말·비 오는 날 포함)
+    if (planDay !== S.day) { planDay = S.day; const w = weather(); plan = GD.dayPlan(S.day, U.rng('plan' + S.day), w === 'rain' || w === 'snow'); }
+    return plan;
+  }
+  function schedNow() { const P = todayPlan(); let cur = P[P.length - 1]; for (const e of P) if (toMin(e[0]) <= S.min) cur = e; return { spot: cur[1], act: cur[2], pose: cur[3] || ACT_POSE[cur[2]] }; }
   const curActivity = () => S.lock ? '베란다 감금' : AI.task ? (AI.task.label || '심부름') : schedNow().act;
   function hop(a, p) {
     a.stop(); a.leaveSeat(); a.map = p.to; a.x = p.ax; a.y = p.ay; a.pose = 'idle';
@@ -150,8 +155,8 @@
     if (t && t.spa) return spaTick(t);
     if (t) return;
     const sc = schedNow();
-    if (!atSpot(sc.spot)) goSpot(sc.spot, ACT_POSE[sc.act]);
-    else if (ACT_POSE[sc.act] && !gd.seat) gd.pose = ACT_POSE[sc.act];
+    if (!atSpot(sc.spot)) goSpot(sc.spot, sc.pose);
+    else if (sc.pose && !gd.seat) gd.pose = sc.pose;
   }
   function startTask(o) {
     AI.task = Object.assign({ phase: 'going' }, o);
@@ -178,7 +183,7 @@
   }
 
   // ---------------- 강아지 ----------------
-  const DOGAI = { t: 2 };
+  const DOGAI = { t: 2, mode: '', at: null, busy: false, cmd: 0 };
   function carry(who) { // who = 안을 사람 (null이면 내려놓기)
     const c = dog.carrier;
     if (c) { c.carrying = false; const m = W.maps[c.map]; const n = MG.Path.nearestWalkable(m, Math.floor(c.x) + 1, Math.floor(c.y) + 1, 3); dog.z = 0; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
@@ -192,30 +197,84 @@
     dog.x = c.x + fwd[0]; dog.y = c.y + fwd[1];
     dog.z = (c.seat ? c.z : 0) + (c.big ? 17 : 13) - (c.pose === 'sit' ? 5 : 0);
   }
-  function dogTick(dt) {
-    if (!dog) return;
-    if (dog.carrier) return;
-    const lead = dog.follow || Game.player;
-    DOGAI.t -= dt;
+  // 강아지 하루: 잠 · 밥 · 마당 놀기 · 낮잠 · 구달 따라다니기 · 주인 따라다니기 (날마다 순서가 다름)
+  const DOG_MODE = { sleep: '자는 중', eat: '밥 먹는 중', yard: '마당에서 노는 중', nap: '낮잠 자는 중', gd: '구달 따라다니는 중', me: '주인 따라다니는 중', call: '주인 옆에 붙어 있음' };
+  function dogPlanNow() {
+    if (DOGAI.cmd && S.day * 1440 + S.min < DOGAI.cmd) return 'call'; // 주인이 부르면 무조건 우선
+    const r = U.rng('dog' + S.day), m = S.min;
+    const wake = 7 * 60 + Math.floor(r() * 40), bed = 22 * 60 + Math.floor(r() * 60);
+    if (m < wake || m >= bed) return 'sleep';
+    if (m < wake + 25 || (m >= 18 * 60 && m < 18 * 60 + 25)) return 'eat';
+    const blocks = ['me', 'gd', 'yard', 'me', 'gd', 'nap', 'yard', 'me', 'gd'];
+    for (let i = blocks.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; }
+    let k = blocks[Math.floor((m - wake - 25) / 80) % blocks.length];
+    const w = weather();
+    if (k === 'yard' && (w === 'rain' || w === 'snow')) k = 'me';
+    if (k === 'gd' && (S.lock || gd.map === 'veranda' || isSleeping())) k = 'me';
+    return k;
+  }
+  function dogGoSpot(name, then) {
+    const sp = spot(name); if (!sp) return then && then();
+    DOGAI.busy = true; dog.pose = 'idle';
+    crossTo(dog, sp.map, () => {
+      const m = W.maps[sp.map], fin = () => { DOGAI.busy = false; then && then(); };
+      const n = MG.Path.nearestWalkable(m, Math.floor(sp.s.x), Math.floor(sp.s.y), 3);
+      if (!n || !dog.goTo(m, n[0], n[1], fin)) fin();
+    });
+  }
+  function dogFollow(lead, dt) {
     if (dog.map !== lead.map) { if (DOGAI.t <= 0) { const m = W.maps[lead.map]; const n = MG.Path.nearestWalkable(m, Math.floor(lead.x), Math.floor(lead.y) + 1, 3); dog.stop(); dog.map = lead.map; if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } DOGAI.t = 1; } return; }
     if (dog.path.length || DOGAI.t > 0) return;
     const m = W.maps[dog.map], d = U.dist(dog.x, dog.y, lead.x, lead.y);
     if (d > 3.2) { const n = MG.Path.nearestWalkable(m, Math.floor(lead.x) - 1, Math.floor(lead.y) + 1, 3); if (n) dog.goTo(m, n[0], n[1]); DOGAI.t = 0.8; }
-    else if (Math.random() < 0.35) { const n = MG.Path.nearestWalkable(m, Math.floor(dog.x) + U.pick([-2, -1, 1, 2]), Math.floor(dog.y) + U.pick([-2, -1, 1, 2]), 2); if (n && U.dist(n[0], n[1], lead.x, lead.y) < 4) dog.goTo(m, n[0], n[1]); DOGAI.t = 3 + Math.random() * 4; }
+    else if (Math.random() < 0.35) { const n = MG.Path.nearestWalkable(m, Math.floor(dog.x) + U.pick([-2, -1, 1, 2]), Math.floor(dog.y) + U.pick([-2, -1, 1, 2]), 2); if (n && U.dist(n[0], n[1], lead.x, lead.y) < 4) dog.goTo(m, n[0], n[1]); DOGAI.t = 3 + Math.random() * 3; }
     else { DOGAI.t = 2 + Math.random() * 3; if (Math.random() < 0.25 && dog.map === Game.mapId) bubble(dog, U.pick(GD.DOG.bark), 1.4); }
-    if (gd.map === dog.map && U.dist(gd.x, gd.y, dog.x, dog.y) < 2.5 && Math.random() < 0.08 && !Game.modal && dog.map === Game.mapId) bubble(gd, U.pick(GD.DOG.gdMutter), 2.6);
+  }
+  function dogTick(dt) {
+    if (!dog) return;
+    if (dog.carrier) return;
+    DOGAI.t -= dt;
+    // 심부름으로 구달이 데려가는 중이면 그게 우선
+    const mode = dog.follow ? 'task' : dogPlanNow();
+    if (mode !== DOGAI.mode) { DOGAI.mode = mode; DOGAI.at = null; DOGAI.t = 0; if (dog.pose === 'lie') dog.pose = 'idle'; if (!DOGAI.busy) dog.stop(); }
+    if (DOGAI.busy) return;
+    const here = dog.map === Game.mapId;
+    if (mode === 'task') dogFollow(dog.follow, dt);
+    else if (mode === 'me' || mode === 'call') dogFollow(Game.player, dt);
+    else if (mode === 'gd') dogFollow(gd, dt);
+    else if (mode === 'sleep' || mode === 'nap') {
+      const bedSpot = mode === 'sleep' && /^(2f|bed2|dress|bath2|veranda)$/.test(Game.player.map) ? '2f.dogbed' : '1f.dogbed';
+      if (DOGAI.at !== bedSpot) { DOGAI.at = bedSpot; return dogGoSpot(bedSpot, () => { dog.pose = 'lie'; }); }
+      if (dog.pose !== 'lie') dog.pose = 'lie';
+      if (DOGAI.t <= 0) { DOGAI.t = 6 + Math.random() * 6; if (here && Math.random() < 0.5) bubble(dog, U.pick(['쿨…', 'zZ', '…끙', '킁… zZ']), 1.8); }
+    } else if (mode === 'eat') {
+      if (DOGAI.at !== '1f.fridge') { DOGAI.at = '1f.fridge'; return dogGoSpot('1f.fridge', () => { if (dog.map === Game.mapId) bubble(dog, '냠냠', 1.6); }); }
+      if (DOGAI.t <= 0) { DOGAI.t = 4 + Math.random() * 4; if (here) bubble(dog, U.pick(['냠냠', '쩝쩝', '왈! (더 줘)', '킁킁']), 1.5); }
+    } else if (mode === 'yard') {
+      if (DOGAI.at !== 'yard') { DOGAI.at = 'yard'; return dogGoSpot('yard.lawn'); }
+      if (dog.path.length || DOGAI.t > 0) return;
+      const m = W.maps.yard, c = spot('yard.lawn').s;
+      const n = MG.Path.nearestWalkable(m, Math.floor(c.x) + Math.floor(Math.random() * 13) - 6, Math.floor(c.y) + Math.floor(Math.random() * 9) - 6, 3);
+      if (n) dog.goTo(m, n[0], n[1]);
+      DOGAI.t = 1.5 + Math.random() * 3;
+      if (here && Math.random() < 0.35) bubble(dog, U.pick(['왈왈!', '헥헥', '왈!', '(나비다!)', '(데굴데굴)']), 1.4);
+    }
+    if (gd.map === dog.map && U.dist(gd.x, gd.y, dog.x, dog.y) < 2.5 && Math.random() < 0.08 * dt * 10 && !Game.modal && here && mode !== 'sleep') bubble(gd, U.pick(GD.DOG.gdMutter), 2.6);
   }
   async function dogMenu() {
     if (Game.modal) return;
     dog.stop();
     if (dog.carrier === gd) return gudalDog();
     const mine = dog.carrier === Game.player;
-    const k0 = await choose([mine ? '⬇️ 내려놓기' : '🤗 안기', '🤲 쓰다듬기', '🦴 간식 주기', '📣 이름 부르기', '닫기'], `${S.dog} · 하얀 페키니즈${mine ? ' · 안고 있다' : ''}`);
+    const status = DOG_MODE[dogPlanNow()] || '';
+    DOGAI.busy = false; if (dog.pose === 'lie') { dog.pose = 'idle'; bubble(dog, '…끙? (눈 비빔)', 1.5); }
+    DOGAI.cmd = Math.max(DOGAI.cmd, S.day * 1440 + S.min + 20); // 만지면 잠깐은 주인 옆
+    const k0 = await choose([mine ? '⬇️ 내려놓기' : '🤗 안기', '🤲 쓰다듬기', '🦴 간식 주기', '📣 이름 부르기', '닫기'], `${S.dog} · 하얀 페키니즈${mine ? ' · 안고 있다' : ' · ' + status}`);
     if (k0 === 0) { if (mine) { carry(null); toast(`${S.dog}를 내려놓았다`); } else { carry(Game.player); await say([U.pick(GD.DOG.hug)]); } return; }
     const k = k0 - 1;
     if (k === 0) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.pet)]); if (gd.map === Game.mapId && U.dist(gd.x, gd.y, dog.x, dog.y) < 5) bubble(gd, '…{D} 씨 좋겠다.', 2.5); }
     if (k === 1) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.snack)]); }
-    if (k === 2) { if (mine) { await say(['N::품에 안긴 {D}가 귀를 쫑긋한다. 이미 여기 있다.']); return; } await say([U.pick(GD.DOG.call)]); goNear(dog, Game.player, null, 1); }
+    if (k === 2) { if (mine) { await say(['N::품에 안긴 {D}가 귀를 쫑긋한다. 이미 여기 있다.']); return; } await say([U.pick(GD.DOG.call)]); DOGAI.cmd = S.day * 1440 + S.min + 90; toast(`🐶 ${S.dog}가 한동안 주인 옆에 붙어 다닌다`); goNear(dog, Game.player, null, 1); }
   }
 
   // ---------------- 대화 ----------------
@@ -336,7 +395,7 @@
     if (k === 7) return openProfile('ep');
   }
   async function gudalDog(sleeping) {
-    if (sleeping) return wakeGrump();
+    if (sleeping) await wakeFor();
     if (dog.carrier === gd) { await say(U.pick(GD.DOG.gdPutDown)); carry(null); return; }
     if (dog.map !== gd.map || U.dist(dog.x, dog.y, gd.x, gd.y) > 6) { if (dog.carrier) carry(null); dog.stop(); dog.map = gd.map; const n = MG.Path.nearestWalkable(W.maps[gd.map], Math.floor(gd.x) + 1, Math.floor(gd.y), 3); if (n) { dog.x = n[0] + 0.5; dog.y = n[1] + 0.5; } }
     else if (dog.carrier) carry(null);
@@ -345,8 +404,16 @@
     addRel(2, -2);
   }
   async function wakeGrump() { await say(U.pick(GD.TALK['취침'])); addRel(0, 4); }
+  // 유저가 뭘 하자고 하면 무조건 우선: 자고 있으면 깨워서 일으킨다
+  const isSleeping = () => curActivity() === '취침' && gd.pose === 'lie';
+  async function wakeFor() {
+    if (!isSleeping()) return;
+    await say(U.pick(GD.TALK['취침']).concat(['G:bored:…네네. 일어났어요. 뭔데요.']));
+    addRel(0, 3); gd.leaveSeat(); gd.pose = 'idle';
+    AI.task = { label: '자다 깸', phase: 'doing', until: S.min + 40, finish() { endTask(); } };
+  }
   async function talk(act, sleeping) {
-    if (sleeping) return wakeGrump();
+    if (sleeping) { await wakeFor(); act = curActivity(); }
     const now = S.day * 1440 + S.min;
     while (recentTalks.length && now - recentTalks[0] > 15) recentTalks.shift();
     recentTalks.push(now);
@@ -359,16 +426,17 @@
   }
   async function strike() { await say(U.pick(GD.STRIKE)); startTask({ label: '파업 담배', spot: 'yard.smoke', pose: 'smoke', min: 15, finish() { addRel(0, -15); endTask(); } }); }
   async function errandMenu(sleeping) {
-    if (sleeping) return wakeGrump();
-    if (AI.task) { await say(['G:angry:지금 하던 거 하고 있잖아요. 하나씩 해요, 하나씩.']); return; }
+    if (sleeping) await wakeFor();
     const list = GD.ERRANDS.map(e => ({ label: e.label, sub: (S.errandCount[S.day + e.id] ? '오늘 또? ' : '') + `💢+${e.st}` }));
     list.push({ label: '그만두기', dim: true });
     const k = await choose(list, '무슨 심부름을 시킬까?');
     if (k >= GD.ERRANDS.length) return;
-    if (S.gd.st >= 90) return strike();
     const e = GD.ERRANDS[k], ck = S.day + e.id, again = S.errandCount[ck] || 0;
     S.errandCount[ck] = again + 1;
-    const pre = again ? [U.pick(['G:angry:또요? 오늘만 몇 번째예요.', 'G:bored:…아까 했잖아요. 기억 안 나요? 나는 나는데.', 'G:angry:이거 중독이에요, {호}. 심부름 중독.'])].concat(e.pre.slice(-1)) : e.pre;
+    let pre = again ? [U.pick(['G:angry:또요? 오늘만 몇 번째예요.', 'G:bored:…아까 했잖아요. 기억 안 나요? 나는 나는데.', 'G:angry:이거 중독이에요, {호}. 심부름 중독.'])].concat(e.pre.slice(-1)) : e.pre;
+    if (AI.task && AI.task.label !== '자다 깸') pre = ['G:bored:…하던 거 멈추고요. 네.'].concat(pre);
+    if (S.gd.st >= 90) pre = U.pick(GD.STRIKE).concat(['G:angry:…그래도 할게요. 시키는 거니까.'], pre.slice(-1));
+    endTask();
     await say(pre);
     addRel(again ? Math.min(0, e.af) : e.af, Math.round(e.st * (again ? 1.6 : 1)));
     if (e.act === null) return;
@@ -377,7 +445,7 @@
       finish() { if (e.act.map) { this.phase = 'back'; goNearPlayer(() => deliver(this)); } else deliver(this); } });
   }
   async function careMenu(sleeping) {
-    if (sleeping) return wakeGrump();
+    if (sleeping) await wakeFor();
     const list = GD.CARE.map(c => {
       let sub = '', dim = false;
       if (c.once && S.done[S.day + c.id]) { sub = '오늘은 이미 했다'; dim = true; }
@@ -397,10 +465,10 @@
     if (c.ep) { await playEpisode(EP(c.ep), !!S.eps[c.ep]); addRel(c.af, c.st); return; }
     await say(c.lines);
     addRel(c.af, c.st);
-    if (c.go && !AI.task) startTask({ label: '담배 타임', spot: c.go, pose: 'smoke', min: 10, finish() { bubble(gd, '…후우. 살았다.', 2.5); endTask(); } });
+    if (c.go) { endTask(); startTask({ label: '담배 타임', spot: c.go, pose: 'smoke', min: 10, finish() { bubble(gd, '…후우. 살았다.', 2.5); endTask(); } }); }
   }
   async function pickAndRun(arr, title, sleeping) {
-    if (sleeping) return wakeGrump();
+    if (sleeping) await wakeFor();
     const list = arr.map(o => ({ label: o.label, sub: S.done[S.day + o.id] ? '오늘 이미 했다' : '' }));
     list.push({ label: '그만두기', dim: true });
     const k = await choose(list, title);
@@ -419,7 +487,7 @@
 
   // ---------------- 베란다 감금 ----------------
   async function lockUp() {
-    if (curActivity() === '취침' && gd.pose === 'lie') { await say(['N::자는 거구는 끌고 갈 수가 없다.']); return; }
+    if (isSleeping()) await wakeFor();
     const ep = EP('veranda');
     endTask(); gd.stop(); gd.leaveSeat();
     await playEpisode(ep, !!S.eps.veranda);
@@ -750,7 +818,7 @@
   }
   function placeGdAtSchedule() {
     const sc = schedNow(), sp = spot(sc.spot);
-    if (sp) { gd.leaveSeat(); gd.map = sp.map; gd.x = sp.s.x; gd.y = sp.s.y; if (sp.s.seat) gd.sitOn(sp.s.seat); else gd.pose = ACT_POSE[sc.act] || 'idle'; }
+    if (sp) { gd.leaveSeat(); gd.map = sp.map; gd.x = sp.s.x; gd.y = sp.s.y; if (sp.s.seat) gd.sitOn(sp.s.seat); else gd.pose = sc.pose || 'idle'; }
   }
 
   // ---------------- 입력 ----------------
@@ -969,7 +1037,7 @@
     if (f.cat === 'home' || /sofa|chair|table|tv|rug|leopard|lamp|plant|shelf|piano|aquarium|art|beanbag|massage|dog/.test(id)) return '거실·가구';
     return '기타';
   }
-  const EDITABLE_SKIP = /^(stairs|stairsdown|stairs_b1|glassdoor|roomdoor|roomdoorL|saunadoor)$/;
+  const EDITABLE_SKIP = /^(stairs|stairsdown|stairs_b1|glassdoor|roomdoor|roomdoorL|saunadoor|storeshelf|shopcounter|vending)$/; // 문·계단·편의점 가구는 집꾸미기 목록에서 뺌
   function edToast(t) { $('edHint').textContent = t; }
   function edSnapshot() { const m = W.maps[Game.mapId]; ED.undo.push({ id: m.id, L: serialize(m) }); if (ED.undo.length > 40) ED.undo.shift(); ED.dirty[m.id] = 1; }
   function edRefresh() { const m = W.maps[Game.mapId]; m.lights = (m.staticLights || []).slice(); W.rebuildWalk(m); afterLayoutChange(); edAuto(); }
@@ -1304,11 +1372,11 @@
       const k = await choose(['📣 "구달!" 불러서 오게 하기', '그만두기'], '구달 부르기');
       if (k !== 0) return;
       if (S.lock) { toast('🚪 베란다에서 쾅쾅 소리만 난다.'); return; }
-      if (curActivity() === '취침') { toast('💤 구달은 자고 있다. 깨우려면 직접 가자.'); return; }
-      if (AI.task) { toast('구달은 다른 일을 하는 중이다.'); return; }
-      addRel(0, 3);
-      startTask({ label: '불려 오는 중', near: true, min: 4, pose: 'idle', finish() { endTask(); bubble(gd, U.pick(['불렀어요? 왜요.', '왜요. 또 뭔데요.', '…네네, 왔어요. 이 집 넓어서 오는 데 한참 걸려요.']), 2.5); } });
-      toast('📣 구달을 불렀다. 투덜대며 오는 중…');
+      const woke = isSleeping();
+      endTask(); gd.stop(); gd.leaveSeat(); gd.pose = 'idle';
+      addRel(0, woke ? 6 : 3);
+      startTask({ label: '불려 오는 중', near: true, min: 4, pose: 'idle', finish() { endTask(); bubble(gd, woke ? '…자다 깼어요. 무슨 일인데요.' : U.pick(['불렀어요? 왜요.', '왜요. 또 뭔데요.', '…네네, 왔어요. 이 집 넓어서 오는 데 한참 걸려요.']), 2.5); } });
+      toast(woke ? '📣 자고 있던 구달을 깨워 불렀다. 비몽사몽 오는 중…' : '📣 구달을 불렀다. 투덜대며 오는 중…');
     };
     $('mapBtn').onclick = () => setMap(!MINI.open); $('mapClose').onclick = () => setMap(false);
     try { if (localStorage.getItem('gudal.mapOpen')) setMap(true); } catch (e) {}

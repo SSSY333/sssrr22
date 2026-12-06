@@ -112,7 +112,7 @@
       ['gdbed', 0, 0, 0, 'b1.bed'], ['sidetable', 1, 0, 0], ['moodlamp', 2, 0, 0], ['maidrack', 4, 0, 0, 'b1.rack'], ['wardrobe', 6, 0, 0, 'b1.wardrobe'],
       ['desk', 9, 0, 0], ['chair', 10, 1, 2, 'b1.desk'], ['gdshelf', 11, 3, 3, 'b1.gdshelf'],
       ['tv', 0, 5, 3, 'b1.tv'], ['rug', 1, 5, 0], ['sofa_green', 4, 5, 1, 'b1.sofa'], ['lamp', 4, 7, 0],
-      ['ironboard', 6, 3, 0, 'b1.iron'], ['@', 7, 4, 2, 'b1.ironing', 'work'], ['punchbag', 11, 7, 0], ['weights', 8, 7, 0], ['plant', 0, 9, 0],
+      ['ironboard', 6, 3, 0, 'b1.iron'], ['@', 7, 4, 2, 'b1.ironing', 'work'], ['punchbag', 11, 7, 0, 'b1.gym'], ['weights', 8, 7, 0], ['plant', 0, 9, 0],
     ],
     walls: [['B', 2.6, 'window', 0.8], ['B', 7.8, 'clock', 0.5], ['L', 3.2, 'poster', 0.7], ['L', 7.4, 'board', 1.2]] });
 

@@ -303,7 +303,76 @@
     ['G:bored:오늘 날씨 {날씨}. {D}는 벌써 밥 먹었어요.'],
   ];
 
-  MG.GD = { ME, STAGES, SCHED, MUTTER, TALK, TALK_ALIAS, TALK_STAGE, ERRANDS, CARE, TEASE, FLIRT, SPAM, STRIKE, DOG, EPISODES, MORNING };
+
+  // ---------------- 날마다 다른 일과 ----------------
+  // [이름, 스폿, 자세, 바깥?] — 칸마다 그날의 운(날짜 씨앗)으로 하나 고른다
+  const ACT = {
+    chore: [
+      ['1층 청소', '1f.clean1', 'work'], ['1층 청소', '1f.clean3', 'work'], ['2층 청소', '2f.clean1', 'work'], ['2층 정리', '2f.clean2', 'work'],
+      ['세탁기 돌리기', 'laundry.washer', 'work'], ['빨래 널기', 'laundry.rack', 'work'], ['빨래 개기', 'laundry.fold', 'work'], ['다림질', 'b1.ironing', 'work'],
+      ['피아노 먼지 털기', '1f.piano', 'work'], ['화장실 청소', 'bath1.toilet', 'work'], ['2층 화장실 청소', 'bath2.vanity', 'work'], ['스파 청소', 'spa.shower', 'work'],
+      ['드레스룸 옷 정리', '2f.wardrobe', 'work'], ['침실 정리', '2f.vanity', 'work'], ['냉장고 정리', '1f.fridge', 'work'],
+      ['수영장 청소', 'yard.pool', 'work', 1], ['잔디 깎기', 'yard.lawn', 'work', 1], ['그릴 닦기', 'yard.grill', 'work', 1],
+    ],
+    rest: [
+      ['쉬는 척 낮잠', '1f.sofa', null], ['자기 방에서 TV', 'b1.sofa', null], ['몰래 사우나', 'sauna.bench', null], ['몰래 운동', 'b1.gym', 'workout'],
+      ['편의점 앞 담배', 'town.smoke', 'smoke', 1], ['공원 산책', 'town.park', 'stand', 1], ['마당 구석 담배', 'yard.smoke', 'smoke', 1],
+      ['베란다 바람 쐬기', 'ver.chair', null], ['가계부 정리', 'b1.desk', null],
+    ],
+    night: [['TV 보면서 맥주', '1f.sofa', null], ['자기 방에서 TV', 'b1.sofa', null], ['몰래 사우나', 'sauna.bench', null], ['가계부 정리', 'b1.desk', null], ['몰래 운동', 'b1.gym', 'workout']],
+  };
+  // 하루 틀: [시각, 고정 일 또는 칸 종류]
+  const DAY_FRAME = [
+    ['00:00', ['취침', 'b1.bed', null]], ['06:30', ['기상 · 마당 구석 담배', 'yard.smoke', 'smoke']], ['07:00', ['아침 준비', '1f.cook', 'work']],
+    ['08:30', 'chore'], ['09:20', 'chore'], ['10:10', 'chore'], ['11:00', 'rest'],
+    ['11:40', ['점심 준비', '1f.cook', 'work']], ['13:00', 'rest'], ['13:40', 'chore'], ['14:40', 'chore'], ['15:30', 'rest'],
+    ['16:30', 'shop'], ['17:30', ['저녁 준비', '1f.cook', 'work']], ['19:30', ['설거지', '1f.sink', 'work']], ['20:30', 'rest'], ['21:00', 'night'],
+    ['22:00', 'night'], ['23:50', ['취침', 'b1.bed', null]],
+  ];
+  const WEEKEND_FRAME = [
+    ['00:00', ['취침', 'b1.bed', null]], ['08:00', ['기상 · 마당 구석 담배', 'yard.smoke', 'smoke']], ['08:30', ['브런치 준비', '1f.cook', 'work']],
+    ['10:00', 'rest'], ['11:00', 'chore'], ['12:00', 'rest'], ['13:00', ['점심 준비', '1f.cook', 'work']], ['14:00', 'rest'], ['15:00', 'chore'],
+    ['16:00', 'rest'], ['17:00', 'shop'], ['18:00', ['저녁 준비', '1f.cook', 'work']], ['19:30', ['설거지', '1f.sink', 'work']], ['20:30', 'night'],
+    ['22:00', 'night'], ['00:30', null],
+  ];
+  // 하루 일과표 만들기: rng = 날짜 씨앗 난수, wet = 비·눈
+  const dayPlan = (day, rng, wet) => {
+    const frame = day % 7 === 0 || day % 7 === 6 ? WEEKEND_FRAME : DAY_FRAME, used = {}, out = [];
+    for (const [t, slot] of frame) {
+      if (slot === null) continue;
+      let e;
+      if (Array.isArray(slot)) e = slot;
+      else if (slot === 'shop') e = rng() < 0.6 ? ['편의점 장보기', 'store.browse', 'stand'] : null;
+      if (!e) {
+        const pool = ACT[slot === 'shop' ? 'chore' : slot].filter(a => !(wet && a[3]) && !used[a[1]]);
+        e = pool[Math.floor(rng() * pool.length)] || ACT.chore[0];
+      }
+      used[e[1]] = 1; out.push([t, e[1], e[0], e[2]]);
+    }
+    return out;
+  };
+  Object.assign(MUTTER, {
+    '2층 정리': ['쿠션은 왜 매일 바닥에 있어.', '빈백은 누가 이렇게 찌그러뜨려 놨어.'],
+    '세탁기 돌리기': ['흰 거랑 검은 거 따로. 이게 기본이야.', '레이스는 망에 넣으라고 몇 번을 말해.'],
+    '빨래 널기': ['해 좋을 때 널어야지.', '양말 짝이 또 안 맞네.'],
+    '다림질': ['프릴은 한 장씩. 대충은 체질에 안 맞아.', '주름 하나 없게. 각.'],
+    '피아노 먼지 털기': ['아무도 안 치는 피아노가 제일 깨끗해.', '…도. 레. 미. 그만.'],
+    '화장실 청소': ['락스 냄새가 제일 정직해.', '핑크 시트 커버는 왜 또 젖어 있어.'],
+    '2층 화장실 청소': ['욕조 물때는 내가 용서 못 해.', '거울에 하트 그린 사람 누구야.'],
+    '스파 청소': ['월풀 필터… 머리카락 누구 거야.', '오일 병은 뚜껑 닫으라고.'],
+    '드레스룸 옷 정리': ['호피는 호피끼리. 블랙은 블랙끼리.', '이 가방은 몇 개째야, 진짜.'],
+    '침실 정리': ['이불은 칼각. 베개는 두 번 털고.', '화장대에 립스틱이 열네 개.'],
+    '냉장고 정리': ['유통기한 지난 거 누가 숨겨 놨어.', '반찬통 뚜껑 색 맞춰서.'],
+    '그릴 닦기': ['기름때는 뜨거울 때 닦아야 돼.', '바비큐는 누가 하고 닦는 건 나.'],
+    '자기 방에서 TV': ['내 방 TV가 제일 편해.', '…이 드라마 조폭 또 잘생겼네.'],
+    '몰래 사우나': ['…아무도 안 보지?', '메이드도 땀 좀 빼야지.'],
+    '몰래 운동': ['하나… 둘… 아직 녹슬진 않았네.', '샌드백이 제일 말을 잘 들어.'],
+    '공원 산책': ['공원 벤치는 왜 다 젖어 있어.', '…가끔은 바람도 쐬야지.'],
+    '베란다 바람 쐬기': ['밤공기 좋다.', '…여기 갇힌 거 아니에요. 자발적이에요.'],
+    '브런치 준비': ['주말엔 팬케이크. 이의 없음.', '늦잠 잔 사람한테도 밥은 줘야지.'],
+  });
+  Object.assign(TALK_ALIAS, { '2층 정리': 'clean', '세탁기 돌리기': 'clean', '빨래 널기': 'clean', '다림질': 'clean', '피아노 먼지 털기': 'clean', '화장실 청소': 'clean', '2층 화장실 청소': 'clean', '스파 청소': 'clean', '드레스룸 옷 정리': 'clean', '침실 정리': 'clean', '냉장고 정리': 'clean', '그릴 닦기': 'clean', '브런치 준비': 'cook', '자기 방에서 TV': 'idle', '몰래 사우나': 'idle', '몰래 운동': 'idle', '공원 산책': 'idle', '베란다 바람 쐬기': 'idle' });
+  MG.GD = { dayPlan, ME, STAGES, SCHED, MUTTER, TALK, TALK_ALIAS, TALK_STAGE, ERRANDS, CARE, TEASE, FLIRT, SPAM, STRIKE, DOG, EPISODES, MORNING };
 
   // ---------------- 외형 ----------------
   // 구달: 더 큰 체격 · 귀를 살짝 덮는 남자 머리 · 크고 또렷한 눈(눈꼬리 살짝 나른) · 볼 흉터 · 귀걸이 · 흰 카라
