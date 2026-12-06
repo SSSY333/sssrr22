@@ -717,7 +717,7 @@
   }
   function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; $('toasts').appendChild(el); setTimeout(() => el.remove(), 2800); }
   function floatText(t, c) { const el = document.createElement('div'); el.className = 'float'; el.textContent = t; el.style.color = c; $('toasts').appendChild(el); setTimeout(() => el.remove(), 1600); }
-  Game.toast = toast;
+  Game.toast = toast; Game.ED = () => ED;
 
   // ---------------- HUD ----------------
   function hud() {
@@ -734,6 +734,11 @@
   const camF = { x: 0, y: 0 };
   function camTarget() {
     const p = Game.player, m = W.maps[Game.mapId];
+    if (ED.on && ED.cam) { // 편집 중엔 화면을 끌어서 자유롭게 본다
+      const x0 = -m.h * 16, x1 = m.w * 16, y0 = m.kind === 'in' ? -m.def.wallH : -40, y1 = (m.w + m.h) * 8;
+      ED.cam[0] = Math.max(x0, Math.min(x1, ED.cam[0])); ED.cam[1] = Math.max(y0, Math.min(y1, ED.cam[1]));
+      return ED.cam.slice();
+    }
     let [cx, cy] = PX.G.proj(p.x, p.y); cy -= 14;
     const vw = W.view.w, vh = W.view.h, pad = 24;
     const x0 = -m.h * 16 - pad, x1 = m.w * 16 + pad, y0 = m.kind === 'in' ? -m.def.wallH - 20 : -60, y1 = (m.w + m.h) * 8 + pad;
@@ -837,11 +842,11 @@
   }
 
   // ---------------- 맵 편집 모드 ----------------
-  const ED = { on: false, tool: 'select', sel: null, tile: 'lawn', add: null, undo: [], dirty: {} };
+  const ED = { on: false, tool: 'select', sel: null, tile: 'lawn', add: null, undo: [], dirty: {}, cam: null, drag: null, pan: null, saveT: 0 };
   const TILE_CHOICES = [['lawn', '잔디'], ['paving', '보도블록'], ['granite', '돌길'], ['deck', '데크'], ['road', '찻길'], ['pooltile', '수영장 물'], ['marble', '대리석'], ['oak', '원목'], ['darkwood', '짙은 원목'], ['wood', '나무 마루'], ['tile', '타일'], ['pinkcarpet', '핑크 카펫'], ['carpet', '카펫'], ['concrete', '콘크리트'], ['dirt', '흙'], ['flowers', '꽃밭 잔디']];
   const CAT_ORDER = ['정원·바깥', '거실·가구', '침실·옷', '주방·욕실', '기타'];
   function catOf(id, f) {
-    if (/tree|pine|maple|hedge|topiary|bush|flower|planter|fence|stonewall|gatepost|bollard|lamp2|streetlamp|mailbox|bbq|patio|sunbed|parasol|car$|glassrail|sculpture|fountain|swing|doghouse|benchout|rock|lantern|cafe2|ashtray|vending/.test(id)) return '정원·바깥';
+    if (/tree|pine|maple|hedge|tulip|lavender|rosearch|birdbath|rose|topiary|bush|flower|planter|fence|stonewall|gatepost|bollard|lamp2|streetlamp|mailbox|bbq|patio|sunbed|parasol|car$|glassrail|sculpture|fountain|swing|doghouse|benchout|rock|lantern|cafe2|ashtray|vending/.test(id)) return '정원·바깥';
     if (/bed|wardrobe|clothes|bagshelf|jewelry|vanity|mirror|maidrack|dresser|neonheart|bunny/.test(id)) return '침실·옷';
     if (/kitchen|fridge|sink|island|stool|cabinet|bath|washer|laundry|winefridge|barcart|stove|iron|toilet|vanity|towel|hottub|sauna|massagebed|shower|spastall|bucket|diffuser|scent/.test(id)) return '주방·욕실';
     if (f.cat === 'home' || /sofa|chair|table|tv|rug|leopard|lamp|plant|shelf|piano|aquarium|art|beanbag|massage|dog/.test(id)) return '거실·가구';
@@ -850,7 +855,9 @@
   const EDITABLE_SKIP = /^(stairs|stairsdown|stairs_b1|glassdoor|roomdoor|roomdoorL|saunadoor)$/;
   function edToast(t) { $('edHint').textContent = t; }
   function edSnapshot() { const m = W.maps[Game.mapId]; ED.undo.push({ id: m.id, L: serialize(m) }); if (ED.undo.length > 40) ED.undo.shift(); ED.dirty[m.id] = 1; }
-  function edRefresh() { const m = W.maps[Game.mapId]; m.lights = (m.staticLights || []).slice(); W.rebuildWalk(m); afterLayoutChange(); }
+  function edRefresh() { const m = W.maps[Game.mapId]; m.lights = (m.staticLights || []).slice(); W.rebuildWalk(m); afterLayoutChange(); edAuto(); }
+  // 바꿀 때마다 잠깐 뒤 자동 저장 (이 브라우저 + 아티팩트 DB)
+  function edAuto() { clearTimeout(ED.saveT); $('edHint').dataset.saving = '1'; ED.saveT = setTimeout(() => edSave(true), 700); }
   function edSelect(o) { ED.sel = o; $('edObj').classList.toggle('hidden', !o); if (o) $('edObjName').textContent = (o.f && o.f.name) || o.fid; }
   function edMove(o, x, y) {
     const m = W.maps[Game.mapId];
@@ -860,30 +867,35 @@
   }
   function editOn() {
     if (Game.modal) return;
-    ED.on = true; Game.editing = true; ED.undo = []; edSelect(null); edTool('select');
+    ED.on = true; Game.editing = true; ED.undo = []; edSelect(null); edTool('select'); ED.cam = [camF.x, camF.y]; $('edSaved').textContent = '바꾸면 자동으로 저장돼요';
     $('editBar').classList.remove('hidden'); $('actBtn').classList.add('hidden');
-    edToast('✋ 물건을 눌러 고르고, 빈 칸을 누르면 그리로 옮겨요');
+    edToast(HINT_SELECT);
   }
   function editOff(saveIt) {
-    if (saveIt) edSave(); else { for (const u of ED.undo.slice().reverse()) { /* 처음 상태로 */ } if (ED.undo.length) { const first = {}; for (const u of ED.undo) if (!first[u.id]) first[u.id] = u.L; for (const id in first) applyLayout(id, first[id]); afterLayoutChange(); } }
-    ED.on = false; Game.editing = false; ED.undo = []; ED.dirty = {}; edSelect(null); ED.add = null;
+    clearTimeout(ED.saveT);
+    if (saveIt) edSave(); else if (ED.undo.length) { // 이번 편집 전으로 되돌리고 그 상태를 저장
+      const first = {}; for (const u of ED.undo) if (!first[u.id]) first[u.id] = u.L; for (const id in first) applyLayout(id, first[id]); afterLayoutChange(); edSave(true); toast('↩️ 이번에 바꾼 건 되돌렸어요');
+    }
+    ED.on = false; Game.editing = false; ED.undo = []; ED.dirty = {}; edSelect(null); ED.add = null; ED.cam = null; ED.drag = null; ED.pan = null;
     $('editBar').classList.add('hidden');
   }
-  async function edSave() {
-    const ids = Object.keys(ED.dirty); if (!ids.length) { toast('바뀐 곳이 없어요'); return; }
+  async function edSave(quiet) {
+    const ids = Object.keys(ED.dirty); if (!ids.length) { if (!quiet) toast('🛠️ 편집 끝'); return; }
     const now = Date.now();
     for (const id of ids) userLayouts[id] = Object.assign(serialize(W.maps[id]), { at: now });
     saveLocalLayouts();
     let cloud = 0;
     if (layoutDb) for (const id of ids) { try { await layoutDb.doc('layouts/' + id).set({ json: JSON.stringify(userLayouts[id]), at: now }); cloud++; } catch (e) { /* 저장 권한 없음 등 */ } }
-    toast(cloud ? `💾 배치 저장 (${cloud}개 맵) — Claude가 읽어서 기본 맵으로 만들 수 있어요` : `💾 이 브라우저에 배치 저장 (${ids.length}개 맵)`);
+    delete $('edHint').dataset.saving;
+    if (quiet) { if (ED.on) $('edSaved').textContent = cloud ? '💾 자동 저장됨 ✓' : '💾 이 기기에 저장됨 ✓'; return; }
+    toast(cloud ? `💾 배치 저장 완료 — Claude가 읽어서 기본 맵으로 만들 수 있어요` : `💾 이 브라우저에 배치 저장 완료`);
   }
   function edTool(t) {
     ED.tool = t; ED.add = t === 'add' ? ED.add : null;
     for (const b of document.querySelectorAll('#editBar .etool')) b.classList.toggle('on', b.dataset.t === t);
     $('edTiles').classList.toggle('hidden', t !== 'paint');
     if (t === 'paint') { edSelect(null); edToast(`🎨 「${(TILE_CHOICES.find(c => c[0] === ED.tile) || [0, ED.tile])[1]}」 — 칸을 누르거나 끌어서 칠해요`); }
-    if (t === 'select') edToast('✋ 물건을 눌러 고르고, 빈 칸을 누르면 그리로 옮겨요');
+    if (t === 'select') edToast(HINT_SELECT);
   }
   async function edAddPick() {
     const ids = Object.keys(PX.FURN).filter(id => !EDITABLE_SKIP.test(id));
@@ -897,6 +909,31 @@
     edToast(`➕ 「${PX.FURN[ED.add].name || ED.add}」 — 놓을 칸을 누르세요 (여러 번 놓을 수 있어요)`);
   }
   let paintDown = false;
+  const HINT_SELECT = '✋ 물건을 꾹 눌러 끌면 옮겨져요 · 빈 곳을 끌면 화면 이동 · 바꾸면 자동 저장';
+  // 끌어서 옮기기: 누른 곳의 물건을 잡는다
+  function edGrab(sx, sy) {
+    if (ED.tool !== 'select') return false;
+    const pk = W.pick(sx, sy); if (!pk || !pk.o || pk.o.kind !== 'furn') return false;
+    const o = pk.o, [wx, wy] = W.toWorld(sx, sy);
+    edSelect(o); ED.drag = { o, dx: Math.floor(wx) - o.x, dy: Math.floor(wy) - o.y, moved: false, sx, sy };
+    return true;
+  }
+  function edDragTo(sx, sy) {
+    const d = ED.drag; if (!d) return; d.sx = sx; d.sy = sy;
+    const [wx, wy] = W.toWorld(sx, sy), nx = Math.floor(wx) - d.dx, ny = Math.floor(wy) - d.dy;
+    if (nx === d.o.x && ny === d.o.y) return;
+    if (!d.moved) { edSnapshot(); d.moved = true; }
+    edMove(d.o, nx, ny);
+  }
+  function edDragEnd() { const d = ED.drag; ED.drag = null; if (d && d.moved) edToast(`✅ 「${(d.o.f && d.o.f.name) || d.o.fid}」 옮겼어요 · 자동 저장`); }
+  // 화면 가장자리로 끌면 화면이 따라간다
+  function edEdgeScroll(dt) {
+    const d = ED.drag; if (!d || !ED.cam) return;
+    const v = W.view, sp = 0.6 * v.w * dt; let mx = 0, my = 0; // 화면 비율로 가장자리 판단 (아래쪽은 편집 막대만큼 위)
+    if (d.sx < v.w * 0.08) mx = -sp; else if (d.sx > v.w * 0.92) mx = sp;
+    if (d.sy < v.h * 0.1) my = -sp; else if (d.sy > v.h * 0.7) my = sp;
+    if (mx || my) { ED.cam[0] += mx; ED.cam[1] += my; const [x, y] = camTarget(); camF.x = x; camF.y = y; applyCam(); edDragTo(d.sx, d.sy); }
+  }
   function edTap(sx, sy, drag) {
     const m = W.maps[Game.mapId];
     const [wx, wy] = W.toWorld(sx, sy), tx = Math.floor(wx), ty = Math.floor(wy);
@@ -917,11 +954,11 @@
     if (pk && pk.o && pk.o.kind === 'furn') { edSelect(pk.o); return; }
     if (pk && pk.o && pk.o.kind === 'bld') { edToast('🏠 건물은 옮길 수 없어요. 가구·나무·장식·바닥만 바꿀 수 있어요'); return; }
     if (ED.sel) { edSnapshot(); edMove(ED.sel, tx, ty); return; }
-    edToast('✋ 물건을 먼저 골라 주세요');
+    edToast(HINT_SELECT);
   }
   function edAct(a) {
     const o = ED.sel, m = W.maps[Game.mapId];
-    if (a === 'undo') { const u = ED.undo.pop(); if (!u) { edToast('되돌릴 게 없어요'); return; } applyLayout(u.id, u.L); afterLayoutChange(); edSelect(null); return; }
+    if (a === 'undo') { const u = ED.undo.pop(); if (!u) { edToast('되돌릴 게 없어요'); return; } applyLayout(u.id, u.L); afterLayoutChange(); edSelect(null); ED.dirty[u.id] = 1; edAuto(); return; }
     if (!o) return;
     if (a === 'rot') { edSnapshot(); for (const ac of Game.actors) if (ac.seat && ac.seat.obj === o) ac.leaveSeat(); o.r = ((o.r || 0) + 1) % 4; W.refreshObj(m, o); edRefresh(); return; }
     if (a === 'del') {
@@ -935,8 +972,8 @@
   async function edReset() {
     const k = await choose(['🧹 지금 맵을 처음 배치로 되돌리기', '그만두기'], PX.MAPS[Game.mapId].name);
     if (k) return;
-    edSnapshot(); applyLayout(Game.mapId, BASE[Game.mapId].layout); m_resetTiles(Game.mapId); afterLayoutChange(); edSelect(null);
-    edToast('처음 배치로 돌렸어요. 저장해야 확정돼요');
+    edSnapshot(); applyLayout(Game.mapId, BASE[Game.mapId].layout); m_resetTiles(Game.mapId); afterLayoutChange(); edSelect(null); edAuto();
+    edToast('처음 배치로 돌렸어요 (↩️로 취소 가능)');
   }
   function m_resetTiles(id) { const m = W.maps[id]; m.tiles = BASE[id].tiles.slice(); m.ground = {}; W.rebuildWalk(m); }
   function edOverlay(g) {
@@ -1033,7 +1070,8 @@
       for (const a of Game.actors) a.update(dt);
       holdDog();
       if (!Game.editing) { aiTick(dt); dogTick(dt); ambient(dt); }
-      const [tx, ty] = camTarget(), k = 1 - Math.pow(0.0015, dt);
+      if (ED.on) edEdgeScroll(dt);
+      const [tx, ty] = camTarget(), k = ED.on ? 1 : 1 - Math.pow(0.0015, dt);
       camF.x += (tx - camF.x) * k; camF.y += (ty - camF.y) * k; applyCam();
       if (marker) marker.t -= dt;
       const env = { season: season(), night: isNight(), min: S.min, weather: weather(), dt, low: false };
@@ -1099,21 +1137,34 @@
     // 탭 · 두 손가락 확대/축소
     const pts = new Map(); let down = null, pinch = null;
     const toCanvas = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W.view.w, (e.clientY - r.top) / r.height * W.view.h]; };
-    cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1 && ED.on && ED.tool === 'paint') { paintDown = true; edTap(...toCanvas(e), false); } if (pts.size === 1) down = { x: e.clientX, y: e.clientY }; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); down = null; } });
+    cv.addEventListener('pointerdown', e => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 일부 브라우저 */ }
+      if (pts.size === 1 && ED.on && ED.tool === 'paint') { paintDown = true; edTap(...toCanvas(e), false); }
+      if (pts.size === 1) { down = { x: e.clientX, y: e.clientY }; if (ED.on && ED.tool !== 'paint' && !edGrab(...toCanvas(e))) ED.pan = { x: e.clientX, y: e.clientY }; }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); down = null; if (ED.drag) edDragEnd(); ED.pan = null; }
+    });
     cv.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (paintDown && pts.size === 1) { edTap(...toCanvas(e), true); return; }
+      if (ED.on && pts.size === 1 && ED.drag) { if (ED.drag.moved || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) edDragTo(...toCanvas(e)); return; }
+      if (ED.on && pts.size === 1 && ED.pan && ED.cam) {
+        const r = cv.getBoundingClientRect(), k = W.view.w / r.width;
+        ED.cam[0] -= (e.clientX - ED.pan.x) * k; ED.cam[1] -= (e.clientY - ED.pan.y) * k; ED.pan = { x: e.clientX, y: e.clientY }; return;
+      }
       if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (d / pinch > 1.25) { zoom(1); pinch = d; } else if (d / pinch < 0.8) { zoom(-1); pinch = d; } }
     });
     const up = e => {
       pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
       if (paintDown) { paintDown = false; down = null; return; }
+      if (ED.drag) { const moved = ED.drag.moved; edDragEnd(); if (moved) { down = null; return; } }
+      ED.pan = null;
       if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) { if (!pts.size) down = null; return; }
       down = null;
       const r = cv.getBoundingClientRect();
       tapAt((e.clientX - r.left) / r.width * W.view.w, (e.clientY - r.top) / r.height * W.view.h);
     };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { pts.delete(e.pointerId); down = null; pinch = null; });
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { pts.delete(e.pointerId); down = null; pinch = null; if (ED.drag) edDragEnd(); ED.pan = null; paintDown = false; });
     cv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1 : -1); }, { passive: false });
     // 조이스틱 (왼쪽 아래, 거의 투명)
     const jz = $('joy'), knob = $('knob');

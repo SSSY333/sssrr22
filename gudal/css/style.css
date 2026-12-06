@@ -136,3 +136,7 @@ h1 .l2 { display: block; font-size: 30px; margin-top: 4px; color: var(--ink); }
 #places .pl { flex: 1; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .08); border-radius: 8px; padding: 5px 6px; font-size: 13px; line-height: 1.2; }
 #places .pl small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 #places .pl.here { border-color: var(--pink); background: rgba(255, 79, 160, .14); }
+#edSaved { margin: 0; font-size: 11px; color: #8fdc9a; min-height: 13px; text-align: right; }
+#edHint[data-saving] + #edSaved { color: var(--muted); }
+#editBar button { white-space: nowrap; }
+#edObj button { padding: 7px 4px; font-size: 13px; min-width: 36px; }

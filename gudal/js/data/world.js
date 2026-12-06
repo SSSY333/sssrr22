@@ -63,6 +63,11 @@
   // 구달의 흡연 구역 (집 안은 금연)
   yd.push(['ashtray', 31, 23, 0]);
   yd.push(['doghouse', 6, 26, 0], ['swing', 18, 21, 0, 'yard.swing'], ['flowerbox', 8, 13, 0], ['flowerbox', 16, 13, 0], ['flowerbox', 2, 13, 0], ['flowerpot', 21, 14, 0], ['dogtoys', 7, 24, 0]);
+  // 꽃 정원: 집 둘레를 꽃밭 공원처럼
+  yard.zones.push({ t: 'flowers', x0: 1, y0: 2, x1: 5, y1: 12 }, { t: 'flowers', x0: 16, y0: 13, x1: 20, y1: 17 }, { t: 'flowers', x0: 16, y0: 25, x1: 20, y1: 27 }, { t: 'flowers', x0: 1, y0: 25, x1: 5, y1: 27 }, { t: 'flowers', x0: 29, y0: 13, x1: 32, y1: 20 });
+  yd.push(['flowerbed2', 2, 4, 0], ['flowerbed2', 2, 8, 0], ['rosebush', 4, 2, 0], ['rosebush', 4, 11, 0], ['birdbath', 4, 6, 0],
+    ['rosearch', 12, 26, 0], ['tulips', 16, 14, 0], ['tulips', 19, 15, 0], ['rosebush', 20, 18, 0], ['birdbath', 16, 16, 0], ['tulips', 16, 26, 0], ['rosebush', 19, 26, 0],
+    ['rosebush', 2, 25, 0], ['lavender', 3, 27, 0], ['lavender', 29, 13, 0], ['lavender', 29, 19, 0], ['rosebush', 32, 16, 0], ['tulips', 9, 15, 0]);
   yard.spots = { 'yard.smoke': [30, 23, 1, 'stand'], 'yard.lawn': [9, 27, 0, 'stand'], 'yard.pool': [22, 8, 1, 'stand'], 'yard.gate': [13, 27, 0, 'stand'], 'yard.grill': [3, 18, 2, 'stand'] };
   yard.portals = [{ x: 13, y: 29, to: 'town', at: [9.5, 15.5], label: '🚪 대문 밖으로' }];
   out('yard', yard);
@@ -190,6 +195,9 @@
   td.push(['gatepost', 7, 14, 0], ['gatepost', 12, 14, 0], ['mailbox', 13, 15, 0], ['pine', 1, 1, 0], ['pine', 17, 1, 0], );
   // 앞마당 (집을 뒤로 물리고 대문 안쪽이 보이게)
   td.push(['topiary', 5, 10, 0], ['topiary', 14, 10, 0], ['flowerbox', 5, 12, 0], ['flowerbox', 13, 12, 0], ['maple', 2, 10, 0], ['maple', 17, 10, 0], ['bollard', 7, 10, 0], ['bollard', 12, 10, 0], ['bollard', 7, 12, 0], ['bollard', 12, 12, 0], ['flowerpot', 7, 8, 0], ['flowerpot', 12, 8, 0]);
+  // 우리 집 앞마당 꽃밭
+  town.zones.push({ t: 'flowers', x0: 2, y0: 9, x1: 6, y1: 13 }, { t: 'flowers', x0: 13, y0: 9, x1: 17, y1: 13 }, { t: 'flowers', x0: 1, y0: 2, x1: 3, y1: 7 }, { t: 'flowers', x0: 17, y0: 2, x1: 19, y1: 7 });
+  td.push(['rosebush', 3, 12, 0], ['rosebush', 16, 12, 0], ['tulips', 3, 9, 0], ['tulips', 15, 9, 0], ['lavender', 2, 4, 0], ['lavender', 17, 4, 0], ['rosebush', 2, 6, 0], ['rosebush', 18, 6, 0], ['rosearch4', 8, 13, 0]);
   for (let x = 28; x < 46; x += 3) td.push(['hedge3', x, 14, 0]);
   td.push(['pine', 44, 1, 0], ['pine', 28, 1, 0], ['topiary', 29, 12, 0], ['topiary', 42, 12, 0]);
   for (let x = 1; x < 18; x += 3) td.push(['hedge3', x, 24, 0]);
