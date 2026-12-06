@@ -725,9 +725,9 @@
     $('hTime').textContent = hhmm(S.min);
     $('hDate').textContent = `${S.day}일차 (${WD[(S.startWd + S.day - 1) % 7]})`;
     const w = WX[weather()]; $('hWx').textContent = `${w[0]} ${w[1]}`;
-    $('hLoc').textContent = PX.MAPS[Game.mapId].name;
     const here = gd && gd.map === Game.mapId;
-    $('gdChip').innerHTML = `<b>구달</b> ${curActivity()}${here ? '' : ' <em>(다른 곳)</em>'}<span class="mini"><i class="af" style="width:${S.gd.af}%"></i></span><span class="mini"><i class="st" style="width:${S.gd.st}%"></i></span>`;
+    $('hLoc').textContent = '📍 ' + PX.MAPS[Game.mapId].name.replace('우리 집 · ', '우리 집 ');
+    $('gdChip').innerHTML = `<span class="gl"><b>구달</b>${curActivity()}${here ? '' : ' <em>· 다른 곳</em>'}</span><span class="mini"><i class="af" style="width:${S.gd.af}%"></i></span><span class="mini"><i class="st" style="width:${S.gd.st}%"></i></span>`;
   }
 
   // ---------------- 카메라 ----------------
@@ -959,37 +959,61 @@
     $('editBtn').onclick = () => (ED.on ? editOff(true) : editOn());
   }
 
-  // ---------------- 미니맵 (오른쪽 위) ----------------
-  const MINI = { key: '', base: null, t: 0, big: false };
+  // ---------------- 생활 지도 (🗺️ 버튼으로 접었다 폈다) ----------------
+  // 지금 위치를 쫓는 미니맵이 아니라, 동네에 무엇이 어디 있는지 보여 주는 안내 지도.
+  const MINI = { key: '', t: 0, open: false };
+  const PLACES = [
+    ['2층', [['2f', '🛏️ 침실·드레스룸', '옷장 · 행거'], ['bath2', '🛁 화장실', '침실 왼쪽 문'], ['veranda', '🌙 베란다', '침실 유리문']]],
+    ['1층', [['1f', '🛋️ 거실', '주방 · 피아노'], ['bath1', '🚽 화장실', '거실 왼쪽 문'], ['spa', '♨️ 스파', '거실 뒷문'], ['sauna', '🔥 사우나', '스파 안쪽']]],
+    ['지하', [['b1', '🧹 구달의 방', '거실 오른쪽 계단']]],
+    ['밖', [['yard', '🌳 마당', '수영장 · 바비큐'], ['town', '🏘️ 주택가', '대문 밖'], ['store', '🏪 편의점', '24시']]],
+  ];
+  const TOWN_LABELS = [ // 건물 말고 동네 생활공간
+    [10, 12.5, '🚪 대문 · 앞마당'], [9.5, 37, '🌳 작은 공원'], [42, 36, '⛲ 분수 공원'], [32, 32, '☕ 쉼터 · 재떨이'], [33, 18.5, '큰길'], [23.5, 33, '언덕길'],
+  ];
+  const BLD_LABEL = { t_home: '🏡 우리 집', t_n1: '🏠 옆집 · 회장님 댁', t_n2: '🏠 앞집 · 배우 부부', t_store: '🏪 24시 편의점', t_n3: '🏚️ 건너편 집' };
   function miniColor(t) { try { const d = PX.G.TILE_DEF[t]; return d ? d(PX.G.SEASON_PAL[season()]).base : '#888'; } catch (e) { return '#888'; } }
+  function setMap(open) {
+    MINI.open = open; MINI.key = ''; MINI.t = 0;
+    $('mapPanel').classList.toggle('hidden', !open); $('mapBtn').classList.toggle('on', open);
+    try { localStorage.setItem('gudal.mapOpen', open ? '1' : ''); } catch (e) {}
+  }
+  function drawPlaces() {
+    const el = $('places'), cur = Game.mapId, k = cur + '|' + (gd && gd.map);
+    if (el.dataset.k === k) return; el.dataset.k = k;
+    el.innerHTML = PLACES.map(([fl, list]) => `<div class="row"><span class="fl">${fl}</span>${list.map(([id, nm, sub]) =>
+      `<span class="pl${id === cur ? ' here' : ''}">${nm}${gd && gd.map === id ? ' 🖤' : ''}<small>${sub}</small></span>`).join('')}</div>`).join('');
+  }
   function drawMini(dt) {
-    const cv = $('mini'); if (!cv || !S) return;
-    MINI.t -= dt; if (MINI.t > 0) return; MINI.t = 0.25;
-    const m = W.maps[Game.mapId], big = MINI.big;
-    const Wc = big ? 520 : 240, s = 2 * (Wc - 6) / (m.w + m.h), Hc = Math.ceil((m.w + m.h) * s / 4) + 6;
-    if (cv.width !== Wc || cv.height !== Hc) { cv.width = Wc; cv.height = Hc; MINI.key = ''; }
-    const ox = 3 + m.h * s / 2, oy = 3;
+    if (!MINI.open || !S) return;
+    MINI.t -= dt; if (MINI.t > 0) return; MINI.t = 0.5;
+    drawPlaces();
+    const cv = $('mini'), m = W.maps.town; if (!cv || !m) return;
+    const key = season() + '|' + m.objs.length + '|' + ED.undo.length;
+    if (key === MINI.key) return; MINI.key = key;
+    const Wc = 760, pad = 10, s = 2 * (Wc - pad * 2) / (m.w + m.h), Hc = Math.ceil((m.w + m.h) * s / 4) + pad * 2;
+    cv.width = Wc; cv.height = Hc;
+    const g = cv.getContext('2d'), ox = pad + m.h * s / 2, oy = pad;
     const P = (x, y) => [ox + (x - y) * s / 2, oy + (x + y) * s / 4];
-    const key = m.id + '|' + big + '|' + m.objs.length + '|' + (ED.undo.length) + '|' + season();
-    const g = cv.getContext('2d');
-    if (key !== MINI.key || !MINI.base) {
-      MINI.key = key; const b = document.createElement('canvas'); b.width = Wc; b.height = Hc; const bg = b.getContext('2d');
-      const dia = (x, y, w, d, col) => { const a = P(x, y), b2 = P(x + w, y), c = P(x + w, y + d), e = P(x, y + d); bg.fillStyle = col; bg.beginPath(); bg.moveTo(a[0], a[1]); bg.lineTo(b2[0], b2[1]); bg.lineTo(c[0], c[1]); bg.lineTo(e[0], e[1]); bg.closePath(); bg.fill(); };
-      const cache = {};
-      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const t = m.tiles[y * m.w + x]; dia(x, y, 1.04, 1.04, cache[t] || (cache[t] = miniColor(t))); }
-      for (const o of m.objs) {
-        if (o.desert) continue;
-        if (o.kind === 'bld') dia(o.x, o.y, o.fw, o.fd, o.b.roof || '#555');
-        else if (o.kind === 'furn' && o.blocks) dia(o.x, o.y, o.fw, o.fd, 'rgba(30,24,36,0.55)');
-        else if (o.kind === 'wall') dia(o.x, o.y, o.fw, o.fd, '#666');
-      }
-      for (const p of PORTALS) if (p.from === m.id) { const [x, y] = P(p.tx + 0.5, p.ty + 0.5); bg.fillStyle = '#ffd166'; bg.fillRect(x - 2, y - 2, 4, 4); }
-      MINI.base = b;
+    const dia = (x, y, w, d, col) => { const a = P(x, y), b = P(x + w, y), c = P(x + w, y + d), e = P(x, y + d); g.fillStyle = col; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(e[0], e[1]); g.closePath(); g.fill(); };
+    g.clearRect(0, 0, Wc, Hc);
+    const cache = {};
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const t = m.tiles[y * m.w + x]; dia(x, y, 1.04, 1.04, cache[t] || (cache[t] = miniColor(t))); }
+    for (const o of m.objs) {
+      if (o.desert || o.kind !== 'furn') continue;
+      if (/^(pine|maple|tree|tree2|topiary)$/.test(o.fid)) { const [x, y] = P(o.x + 0.5, o.y + 0.5); g.fillStyle = 'rgba(40,80,40,.85)'; g.beginPath(); g.arc(x, y - 2, s * 0.32, 0, 7); g.fill(); }
+      else if (o.fid === 'fountain2') dia(o.x, o.y, o.fw, o.fd, '#7fc8e8');
     }
-    g.clearRect(0, 0, Wc, Hc); g.drawImage(MINI.base, 0, 0);
-    const dot = (a, col, r) => { if (!a || a.map !== m.id) return; const [x, y] = P(a.x, a.y); g.fillStyle = '#1d1420'; g.beginPath(); g.arc(x, y, r + 1.5, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-    dot(dog, '#ffffff', big ? 3.5 : 2.5); dot(gd, '#2a2733', big ? 5 : 3.5); dot(Game.player, '#ff4fa0', big ? 5 : 3.5);
-    $('miniName').textContent = PX.MAPS[m.id].name.replace('우리 집 · ', '') + (gd.map === m.id ? '' : ' · 구달은 다른 곳');
+    for (const o of m.objs) if (o.kind === 'bld') { dia(o.x, o.y, o.fw, o.fd, 'rgba(0,0,0,.35)'); dia(o.x - 0.4, o.y - 0.4, o.fw, o.fd, o.id === 't_home' ? '#ff8fb8' : o.id === 't_store' ? '#7fb2ee' : (o.b.roof || '#d8d4cc')); }
+    const pill = (x, y, txt, hot) => {
+      g.font = `${hot ? 22 : 19}px Jua, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const w = g.measureText(txt).width + 14, h = hot ? 30 : 26;
+      g.fillStyle = hot ? 'rgba(255,79,160,.95)' : 'rgba(20,16,24,.85)';
+      g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, y - h / 2, w, h, 8) : g.rect(x - w / 2, y - h / 2, w, h); g.fill();
+      g.fillStyle = hot ? '#fff' : '#f3ecf7'; g.fillText(txt, x, y + 1);
+    };
+    for (const [x, y, t] of TOWN_LABELS) { const [px, py] = P(x, y); if (/^(큰길|언덕길)$/.test(t)) { g.font = '17px Jua, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(t, px, py); } else pill(px, py, t); }
+    for (const o of m.objs) if (o.kind === 'bld' && BLD_LABEL[o.id]) { const [px, py] = P(o.x + o.fw / 2 - 0.4, o.y + o.fd / 2 - 0.4); pill(px, py, BLD_LABEL[o.id], o.id === 't_home'); }
   }
 
   // ---------------- 루프 ----------------
@@ -1126,7 +1150,8 @@
       startTask({ label: '불려 오는 중', near: true, min: 4, pose: 'idle', finish() { endTask(); bubble(gd, U.pick(['불렀어요? 왜요.', '왜요. 또 뭔데요.', '…네네, 왔어요. 이 집 넓어서 오는 데 한참 걸려요.']), 2.5); } });
       toast('📣 구달을 불렀다. 투덜대며 오는 중…');
     };
-    $('miniBox').onclick = () => { MINI.big = !MINI.big; $('miniBox').classList.toggle('big', MINI.big); MINI.t = 0; };
+    $('mapBtn').onclick = () => setMap(!MINI.open); $('mapClose').onclick = () => setMap(false);
+    try { if (localStorage.getItem('gudal.mapOpen')) setMap(true); } catch (e) {}
     $('zoomIn').onclick = () => zoom(1);
     $('zoomOut').onclick = () => zoom(-1);
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });

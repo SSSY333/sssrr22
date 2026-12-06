@@ -26,15 +26,21 @@
   </section>
 
   <div id="hud" class="hidden">
-    <div class="top">
-      <div class="clock"><b id="hTime">09:00</b><span id="hDate"></span></div>
-      <div class="info"><span id="hWx"></span><span id="hLoc"></span></div>
+    <div id="stat">
+      <div class="clock"><b id="hTime">09:00</b><span class="sub"><span id="hDate"></span> · <span id="hWx"></span></span><span id="hLoc"></span></div>
+      <button id="gdChip" aria-label="구달 정보"></button>
     </div>
-    <button id="gdChip" aria-label="구달 정보"></button>
-    <button id="miniBox" aria-label="전체 지도 (누르면 크게)"><canvas id="mini" width="240" height="126"></canvas><span id="miniName"></span></button>
     <div class="side">
+      <button id="mapBtn" aria-label="동네 지도 펴기/접기">🗺️</button>
       <button id="callBtn" aria-label="구달 부르기">📣</button>
       <button id="editBtn" aria-label="맵 편집">🛠️</button>
+    </div>
+    <div id="mapPanel" class="hidden">
+      <div class="mhead"><b>🗺️ 생활 지도</b><button id="mapClose" aria-label="지도 접기">접기 ▲</button></div>
+      <p class="mcap">주택가 언덕길</p>
+      <canvas id="mini" width="760" height="400"></canvas>
+      <p class="mcap">🏡 우리 집 안</p>
+      <div id="places"></div>
     </div>
     <div class="zoom"><button id="zoomIn" aria-label="확대">＋</button><button id="zoomOut" aria-label="축소">－</button></div>
     <div id="joy" aria-label="이동 조이스틱 (끝까지 밀면 달리기)"><div id="knob"></div></div>
