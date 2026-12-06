@@ -33,7 +33,7 @@
     <div class="side">
       <button id="mapBtn" aria-label="동네 지도 펴기/접기">🗺️</button>
       <button id="callBtn" aria-label="구달 부르기">📣</button>
-      <button id="editBtn" aria-label="맵 편집">🛠️</button>
+      <button id="editBtn" aria-label="집꾸미기">🛋️</button>
     </div>
     <div id="mapPanel" class="hidden">
       <div class="mhead"><b>🗺️ 생활 지도</b><button id="mapClose" aria-label="지도 접기">접기 ▲</button></div>
@@ -47,12 +47,11 @@
     <button id="actBtn" class="hidden"></button>
     <div id="editBar" class="hidden">
       <p id="edHint"></p><p id="edSaved"></p>
-      <div id="edTiles" class="hidden"></div>
       <div id="edObj" class="hidden"><b id="edObjName"></b>
         <button data-a="ul" aria-label="왼쪽 위로">↖</button><button data-a="ur" aria-label="오른쪽 위로">↗</button><button data-a="dl" aria-label="왼쪽 아래로">↙</button><button data-a="dr" aria-label="오른쪽 아래로">↘</button>
         <button data-a="rot">회전</button><button data-a="dup">📋 복제</button><button data-a="del">🗑️ 삭제</button></div>
       <div class="erow1">
-        <button class="etool" data-t="select">✋ 옮기기</button><button class="etool" data-t="paint">🎨 바닥</button><button class="etool" data-t="add">➕ 추가</button>
+        <button class="etool" data-t="select">✋ 옮기기</button><button class="etool" data-t="add">➕ 추가</button>
         <button id="edUndo">↩️</button><button id="edReset">🧹</button>
       </div>
       <div class="erow1"><button id="edCancel" class="ghost">↩️ 이번 편집 취소</button><button id="edSave" class="big">✅ 다 했어요</button></div>

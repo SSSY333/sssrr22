@@ -116,7 +116,6 @@ h1 em { font-style: normal; color: var(--frill); text-shadow: 3px 3px 0 #000, 0 
 #editBar button.on { background: var(--gold); color: #1d1a22; }
 .erow1 { display: flex; gap: 6px; } .erow1 > * { flex: 1; }
 #editBar .big { padding: 10px; font-size: 15px; box-shadow: none; background: var(--frill); color: #1d1a22; }
-#edTiles { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; } #edTiles button { flex: none; font-size: 13px; padding: 6px 9px; }
 #edObj { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; } #edObj b { width: 100%; font-size: 13px; color: var(--gold); }
 #edObj button { flex: 1; min-width: 40px; }
 body:has(#editBar:not(.hidden)) #joy { bottom: calc(190px + var(--safe-b)); }

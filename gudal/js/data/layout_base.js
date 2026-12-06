@@ -1,3 +1,3 @@
-// 기본 맵 배치 (게임 안 맵 편집으로 저장한 배치를 Claude가 여기에 굳힌다 — tools/bake-layout.js)
+// 기본 맵 배치 덮어쓰기 (비어 있으면 world.js 배치 그대로)
 'use strict';
 MG.LAYOUT_BASE = {};
