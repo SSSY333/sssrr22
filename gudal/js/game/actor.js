@@ -72,9 +72,9 @@ MG.A = (() => {
       if (pose === 'lie') face = 'sleep';
       let view = DIR_VIEW[this.dir], flip = DIR_FLIP[this.dir];
       if (this.app.critter) flip = !flip;
-      if (pose === 'lie' || pose === 'smoke') { view = 'F'; flip = pose === 'smoke' ? DIR_FLIP[this.dir] : false; }
+      if (pose === 'lie' || pose === 'smoke') { view = 'F'; flip = pose === 'smoke' ? DIR_FLIP[this.dir] : this.dir % 2 === 1; } // 누울 땐 침대 축(+y → 왼쪽 아래, +x → 오른쪽 아래)
       const f = MG.S.get(this.app, pose, fr, view, face);
-      return { c: f.c, ax: f.ax, ay: f.ay, headY: f.headY, flip };
+      return { c: f.c, ax: flip && pose === 'lie' ? f.c.width - f.ax : f.ax, ay: f.ay, headY: f.headY, flip };
     }
   }
   return { Actor, vecDir };
