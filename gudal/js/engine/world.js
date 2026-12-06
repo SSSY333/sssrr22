@@ -190,9 +190,10 @@ PX.W = (() => {
     if (m.ground[key]) return m.ground[key];
     // 야외: 맵 경계 밖도 땅으로 채운다 (도로·인도는 그대로 이어지고 나머지는 outer 타일)
     const M = m.kind === 'out' && m.def.margin ? m.def.margin : 0;
-    const W = (m.w + m.h + 2 * M) * 16 + 8, H = (m.w + m.h + 2 * M) * 8 + (m.kind === 'in' ? m.def.wallH + 30 : 16);
+    // 바깥 여백 M칸: 화면 좌표 범위는 x-y ∈ [-(h+2M), w+2M], x+y ∈ [-2M, w+h+2M]
+    const W = (m.w + m.h + 4 * M) * 16 + 8, H = (m.w + m.h + 4 * M) * 8 + (m.kind === 'in' ? m.def.wallH + 30 : 16);
     const c = G.canvas(W, H), g = c.getContext('2d');
-    const ox = (m.h + M) * 16 + 4, oy = m.kind === 'in' ? m.def.wallH + 20 : 4 + M * 16;
+    const ox = (m.h + 2 * M) * 16 + 4, oy = m.kind === 'in' ? m.def.wallH + 20 : 4 + M * 16;
     const LINE = { road: 1, asphalt: 1, roadline: 1, paving: 1, concrete: 1 };
     for (let y = -M; y < m.h + M; y++) for (let x = -M; x < m.w + M; x++) {
       let t;

@@ -2077,9 +2077,10 @@ PX.W = (() => {
     if (m.ground[key]) return m.ground[key];
     // 야외: 맵 경계 밖도 땅으로 채운다 (도로·인도는 그대로 이어지고 나머지는 outer 타일)
     const M = m.kind === 'out' && m.def.margin ? m.def.margin : 0;
-    const W = (m.w + m.h + 2 * M) * 16 + 8, H = (m.w + m.h + 2 * M) * 8 + (m.kind === 'in' ? m.def.wallH + 30 : 16);
+    // 바깥 여백 M칸: 화면 좌표 범위는 x-y ∈ [-(h+2M), w+2M], x+y ∈ [-2M, w+h+2M]
+    const W = (m.w + m.h + 4 * M) * 16 + 8, H = (m.w + m.h + 4 * M) * 8 + (m.kind === 'in' ? m.def.wallH + 30 : 16);
     const c = G.canvas(W, H), g = c.getContext('2d');
-    const ox = (m.h + M) * 16 + 4, oy = m.kind === 'in' ? m.def.wallH + 20 : 4 + M * 16;
+    const ox = (m.h + 2 * M) * 16 + 4, oy = m.kind === 'in' ? m.def.wallH + 20 : 4 + M * 16;
     const LINE = { road: 1, asphalt: 1, roadline: 1, paving: 1, concrete: 1 };
     for (let y = -M; y < m.h + M; y++) for (let x = -M; x < m.w + M; x++) {
       let t;
@@ -2470,11 +2471,11 @@ PX.W = (() => {
   const out = (id, o) => { M[id] = Object.assign({ id, kind: 'out', buildings: [], decor: [], zones: [], spots: {}, portals: [], apron: 'granite' }, o); };
 
   // =============== 마당 (34×30) ===============
-  const yard = { name: '우리 집 · 마당', w: 34, h: 30, fill: 'lawn', arrive: [13, 27], margin: 24, outer: 'lawn', bg: '#4f7a46' };
+  const yard = { name: '우리 집 · 마당', w: 34, h: 30, fill: 'lawn', arrive: [13, 27], margin: 30, outer: 'lawn', bg: '#4f7a46' };
   // 대문 밖: 인도 + 찻길 (동네로 이어지는 길)
   yard.outerZones = [{ t: 'granite', x0: 12, y0: 30, x1: 14, y1: 30 }, { t: 'granite', x0: 21, y0: 30, x1: 28, y1: 30 },
     { t: 'paving', x0: -24, y0: 31, x1: 57, y1: 31 }, { t: 'road', x0: -24, y0: 32, x1: 57, y1: 35 }, { t: 'paving', x0: -24, y0: 36, x1: 57, y1: 36 }];
-  yard.outerDecor = ring(34, 30, [[12, 14], [21, 28]], [], 7, yard.outerZones).concat([['lamp2', 11, 31, 0], ['lamp2', 16, 31, 0], ['lamp2', 29, 31, 0], ['mailbox', 15, 30, 0]]);
+  yard.outerDecor = [['lamp2', 11, 31, 0], ['lamp2', 16, 31, 0], ['lamp2', 29, 31, 0], ['mailbox', 15, 30, 0]]; // 맵 밖엔 나무를 두지 않는다
   yard.buildings = [
     { id: 'b_house', villa: true, pal: 'white', upper: 0.6, name: '우리 집', to: '1f', x: 6, y: 3, w: 14, d: 9, h: 84, sign: '#ff7aa2', door: { f: 'L', u: 5, wide: true } },
   ];
@@ -2607,8 +2608,8 @@ PX.W = (() => {
     walls: [['B', 7.0, 'notice', 0.9], ['L', 2.0, 'window', 1.0], ['L', 5.2, 'window', 1.0]] });
 
   // =============== 동네 (48×40): 넓직한 고급 주택가 ===============
-  const town = { name: '주택가 언덕길', w: 48, h: 40, fill: 'lawn', arrive: [10, 16], margin: 24, outer: 'lawn', bg: '#4f7a46' };
-  town.outerDecor = ring(48, 40, [[21, 26]], [[16, 21]], 11);
+  const town = { name: '주택가 언덕길', w: 48, h: 40, fill: 'lawn', arrive: [10, 16], margin: 30, outer: 'lawn', bg: '#4f7a46' };
+  town.outerDecor = []; // 맵 밖엔 나무를 두지 않는다
   town.zones = [
     { t: 'paving', x0: 0, y0: 16, x1: 47, y1: 16 }, { t: 'road', x0: 0, y0: 17, x1: 47, y1: 20 }, { t: 'paving', x0: 0, y0: 21, x1: 47, y1: 21 },
     { t: 'paving', x0: 21, y0: 0, x1: 21, y1: 39 }, { t: 'road', x0: 22, y0: 0, x1: 25, y1: 39 }, { t: 'paving', x0: 26, y0: 0, x1: 26, y1: 39 },
@@ -2622,17 +2623,23 @@ PX.W = (() => {
     { id: 't_n3', villa: true, pal: 'dark', upper: 0.65, name: '건너편 집', x: 38, y: 23, w: 8, d: 7, h: 84, closed: true, door: { f: 'L', u: 2, wide: true }, closedMsg: '🏠 건너편 집 — 아무도 안 사는 것 같은데 밤마다 불이 켜진다.' },
   ];
   const td = town.decor = [];
-  for (const y of [2, 8, 14, 26, 32, 38]) { td.push(['maple', 19, y, 0], ['lamp2', 27, y + 1, 0]); }
+  for (const y of [2, 8, 14, 26, 32, 38]) td.push(['lamp2', 27, y + 1, 0]);
+  for (const y of [14, 26, 32]) td.push(['maple', 19, y, 0]); // 길가 나무는 띄엄띄엄
   for (const x of [2, 6, 16, 30, 37, 44]) { td.push(['lamp2', x, 15, 0], ['maple', x + 2, 22, 0]); }
   td.push(['hedge3', 1, 14, 0], ['hedge3', 4, 14, 0], ['hedge3', 13, 14, 0], ['hedge3', 16, 14, 0]);
-  td.push(['gatepost', 7, 14, 0], ['gatepost', 12, 14, 0], ['mailbox', 13, 15, 0], ['pine', 1, 1, 0], ['pine', 17, 1, 0], ['topiary', 3, 12, 0], ['topiary', 16, 12, 0]);
+  td.push(['gatepost', 7, 14, 0], ['gatepost', 12, 14, 0], ['mailbox', 13, 15, 0], ['pine', 1, 1, 0], ['pine', 17, 1, 0], );
   // 앞마당 (집을 뒤로 물리고 대문 안쪽이 보이게)
   td.push(['topiary', 5, 10, 0], ['topiary', 14, 10, 0], ['flowerbox', 5, 12, 0], ['flowerbox', 13, 12, 0], ['maple', 2, 10, 0], ['maple', 17, 10, 0], ['bollard', 7, 10, 0], ['bollard', 12, 10, 0], ['bollard', 7, 12, 0], ['bollard', 12, 12, 0], ['flowerpot', 7, 8, 0], ['flowerpot', 12, 8, 0]);
   for (let x = 28; x < 46; x += 3) td.push(['hedge3', x, 14, 0]);
   td.push(['pine', 44, 1, 0], ['pine', 28, 1, 0], ['topiary', 29, 12, 0], ['topiary', 42, 12, 0]);
   for (let x = 1; x < 18; x += 3) td.push(['hedge3', x, 24, 0]);
   td.push(['hedge', 19, 24, 0], ['hedge', 20, 24, 0]);
-  td.push(['pine', 2, 36, 0], ['pine', 17, 36, 0], ['topiary', 3, 34, 0], ['topiary', 16, 34, 0]);
+  td.push(['topiary', 3, 34, 0], ['topiary', 16, 34, 0]);
+  // 앞집 아래 작은 공원: 나무는 4칸 이상 띄우고 꽃밭·벤치를 사이사이에
+  td.push(['maple', 2, 37, 0], ['pine', 7, 38, 0], ['maple', 12, 37, 0], ['pine', 17, 38, 0],
+    ['flowerbox', 4, 36, 0], ['benchout', 9, 36, 0], ['flowerbox', 14, 36, 0], ['bollard', 6, 36, 0], ['bollard', 13, 36, 0]);
+  // 편의점 아래 산책 잔디
+  td.push(['maple', 28, 35, 0], ['pine', 33, 38, 0], ['maple', 37, 37, 0], ['flowerbox', 30, 36, 0], ['benchout', 33, 35, 0], ['bollard', 29, 33, 0]);
   td.push(['ashtray', 36, 31, 0], ['cafe2', 30, 31, 0], ['cafe2', 32, 31, 0], ['vending', 28, 24, 0]);
   td.push(['fountain2', 41, 35, 0], ['benchout', 39, 38, 0, 'town.bench'], ['benchout', 44, 38, 0], ['maple', 38, 33, 0], ['maple', 46, 33, 0], ['flowerpot', 40, 34, 0], ['flowerpot', 45, 34, 0]);
   town.spots = { 'town.smoke': [35, 31, 1, 'stand'], 'town.gate': [10, 16, 0, 'stand'], 'town.storefront': [31, 30, 0, 'stand'], 'town.park': [42, 38, 2, 'stand'] };
