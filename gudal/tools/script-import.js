@@ -5,13 +5,17 @@ const { ROOT, SM, loadGD } = require('./script-lib');
 const src = process.argv[2];
 if (!src) { console.error('사용법: node tools/script-import.js <대사집.md>'); process.exit(1); }
 const ORIG = loadGD(false), items = SM.items(ORIG), byKey = Object.fromEntries(items.map(i => [i.key, i]));
-const lines = fs.readFileSync(src, 'utf8').replace(/\r/g, '').split('\n');
+// 문서 내보내기 흔적 정리: HTML 숫자 엔티티(&#32; 등), 마크다운 이스케이프(\_ \* \[ …)
+const decode = t => t.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+  .replace(/\\([\\`*_{}\[\]()#+\-.!~|>])/g, '$1');
+const lines = fs.readFileSync(src, 'utf8').replace(/\r/g, '').split('\n').map(l => decode(l).replace(/\s+$/, ''));
 const blocks = {}; let cur = null;
 for (const l of lines) {
   const m = /^#{1,6}\s.*〔([^〕]+)〕\s*$/.exec(l);
   if (m && byKey[m[1].trim()]) { cur = m[1].trim(); blocks[cur] = []; continue; }
   if (/^#{1,6}\s/.test(l)) { cur = null; continue; }
-  if (cur) blocks[cur].push(l.replace(/\\([\[\]*_`~#>-])/g, '$1').replace(/^`|`$/g, ''));
+  if (cur) blocks[cur].push(l.replace(/^`|`$/g, ''));
 }
 const edits = {}, missing = [];
 for (const it of items) {
