@@ -2672,7 +2672,32 @@ PX.W = (() => {
 
   // =============== 동네 (48×40): 넓직한 고급 주택가 ===============
   const town = { name: '주택가 언덕길', w: 48, h: 40, fill: 'lawn', arrive: [10, 16], margin: 30, outer: 'lawn', bg: '#4f7a46' };
-  town.outerDecor = []; // 맵 밖엔 나무를 두지 않는다
+  // 동네 뒷편(화면 위쪽 맵 밖) 빈 공간 → 꽃밭 산책 공원. 나무는 띄엄띄엄, 꽃 위주.
+  town.outerZones = []; town.outerDecor = [];
+  {
+    const Z = town.outerZones, D = town.outerDecor;
+    // 산책로: 위쪽(y=-5)과 왼쪽(x=-5)으로 ㄱ자, 모서리에 분수 광장
+    Z.push({ t: 'granite', x0: -5, y0: -5, x1: 52, y1: -5 }, { t: 'granite', x0: -5, y0: -5, x1: -5, y1: 44 }, { t: 'granite', x0: -9, y0: -9, x1: -2, y1: -2 });
+    // 산책로 양옆 꽃밭 잔디 (띄엄띄엄)
+    for (let x = 0; x < 50; x += 8) Z.push({ t: 'flowers', x0: x, y0: -4, x1: x + 4, y1: -2 }, { t: 'flowers', x0: x + 3, y0: -9, x1: x + 7, y1: -6 });
+    for (let y = 0; y < 42; y += 8) Z.push({ t: 'flowers', x0: -4, y0: y, x1: -2, y1: y + 4 }, { t: 'flowers', x0: -9, y0: y + 3, x1: -6, y1: y + 7 });
+    D.push(['fountain2', -7, -7, 0], ['benchout', -9, -4, 1], ['benchout', -4, -9, 0], ['flowerbed2', -3, -3, 0]);
+    const along = ['flowerbed2', 'tulips', 'rosebush', 'benchout', 'lavender', 'rosebush', 'tulips', 'birdbath'];
+    let i = 0;
+    for (let x = 1; x < 50; x += 4) { D.push([along[i % along.length], x, -3, 0]); D.push([along[(i + 3) % along.length], x + 2, -7, 0]); i++; }
+    i = 2;
+    for (let y = 1; y < 42; y += 4) { D.push([along[i % along.length], -3, y, 1]); D.push([along[(i + 3) % along.length], -8, y + 2, 1]); i++; }
+    for (let x = 3; x < 50; x += 12) D.push(['lamp2', x, -6, 0]);
+    for (let y = 6; y < 42; y += 12) D.push(['lamp2', -6, y, 0]);
+    // 나무: 산책로 바깥쪽에 7~8칸 간격
+    const tk = ['maple', 'pine', 'maple', 'topiary'];
+    for (let x = 0, k = 0; x < 52; x += 8, k++) D.push([tk[k % 4], x + (k % 2) * 3, -12, 0]);
+    for (let y = 2, k = 1; y < 44; y += 8, k++) D.push([tk[k % 4], -12, y + (k % 2) * 3, 0]);
+    // 큰길은 맵 밖까지 이어지게 (공원 산책로와는 건널목처럼 만남)
+    Z.push({ t: 'paving', x0: 21, y0: -30, x1: 21, y1: 69 }, { t: 'paving', x0: 26, y0: -30, x1: 26, y1: 69 }, { t: 'road', x0: 22, y0: -30, x1: 25, y1: 69 },
+      { t: 'paving', x0: -30, y0: 16, x1: 77, y1: 16 }, { t: 'paving', x0: -30, y0: 21, x1: 77, y1: 21 }, { t: 'road', x0: -30, y0: 17, x1: 77, y1: 20 });
+    for (let k = D.length - 1; k >= 0; k--) { const [, x, y] = D[k]; if ((x >= 19 && x <= 26) || (y >= 15 && y <= 21)) D.splice(k, 1); }
+  }
   town.autoTrees = { gap: 3, minDist: 3, chance: 0.85 }; // 동네 잔디에 나무를 고르게
   town.zones = [
     { t: 'paving', x0: 0, y0: 16, x1: 47, y1: 16 }, { t: 'road', x0: 0, y0: 17, x1: 47, y1: 20 }, { t: 'paving', x0: 0, y0: 21, x1: 47, y1: 21 },
