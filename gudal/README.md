@@ -48,7 +48,7 @@ gudal/
   js/core/util.js            (pernox)
   js/engine/                 gfx objects path world (pernox, 일부 수정) · sprites (구달·고양이상·페키니즈 추가)
                              villa.js (주택가 타일 · 2층 모던 주택 · 정원/실내 가구)
-  js/data/furniture.js       (pernox)
+  js/data/house_furn.js      집 가구 (이 게임 전용으로 새로 그림 · pernox 가구는 전부 삭제)
   js/data/world.js           맵 6개 · 통로
   js/data/gudal.js           캐릭터 설정 · 말투 · 일과 · 반응 · 에피소드 · 외형 (원본)
   js/data/script_edits.js    대사집에서 고친 내용 (자동 생성) · script_map.js 대사집 ↔ 데이터 연결표

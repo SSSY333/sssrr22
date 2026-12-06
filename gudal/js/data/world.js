@@ -175,7 +175,7 @@
   room('store', { name: '24시 편의점', w: 12, h: 9, floor: 'tile', wall: '#f2f2ee', exit: 9, parent: 'town',
     furn: [
       ['fridge', 0, 0, 0], ['fridge', 1, 0, 0], ['fridge', 2, 0, 0], ['fridge', 3, 0, 0], ['vending', 5, 0, 0], ['crates', 10, 0, 0],
-      ['pxshelf', 1, 3, 0], ['pxshelf', 5, 3, 0], ['pxshelf', 1, 6, 0], ['pxshelf', 5, 6, 0],
+      ['storeshelf', 1, 3, 0], ['storeshelf', 5, 3, 0], ['storeshelf', 1, 6, 0], ['storeshelf', 5, 6, 0],
       ['shopcounter', 9, 4, 1, 'store.counter'], ['@', 3, 5, 2, 'store.browse', 'stand'],
     ],
     walls: [['B', 7.0, 'notice', 0.9], ['L', 2.0, 'window', 1.0], ['L', 5.2, 'window', 1.0]] });

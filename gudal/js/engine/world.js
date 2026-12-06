@@ -64,13 +64,6 @@ PX.W = (() => {
         m.objs.push({ kind: 'wall', w, x: w.x, y: w.y, fw: w.w, fd: w.d, blocks: true });
         for (let y = w.y; y < w.y + w.d; y++) for (let x = w.x; x < w.x + w.w; x++) if (x < m.w && y < m.h) m.walk[y * m.w + x] = 0;
       }
-      if (def.desert) { // 방벽 밖 사막: 걸을 수 없음, 바위 장식
-        const r = U.rng('desert' + id);
-        for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-          const out = x < 2 || y < 2 || x > 61 || y > 61;
-          if (out) { m.walk[y * m.w + x] = 0; if (r() < 0.05 && !(x >= 29 && x <= 33 && y > 61)) m.objs.push(mkDecor(m, r() < 0.3 ? 'rockbig' : 'rock', x, y, 0, true)); }
-        }
-      }
       (def.decor || []).forEach(([fid, x, y, rr, ev]) => { const o = mkDecor(m, fid, x, y, rr || 0); if (ev) o.event = ev; m.objs.push(o); });
       (def.outerDecor || []).forEach(([fid, x, y, rr]) => m.objs.push(mkDecor(m, fid, x, y, rr || 0, true))); // 맵 밖 장식 (길을 막지 않음)
       if (def.autoTrees) plantTrees(m, def.autoTrees);
