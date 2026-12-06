@@ -347,5 +347,7 @@
   ];
   const fresh = (base, over) => { const a = Object.assign({}, base, over); delete a._k; return a; }; // _k = 그림 캐시 키 (복사하면 안 됨)
   MG.GD.myApp = id => { const o = MG.GD.MY_OUTFITS.find(x => x.id === id) || MG.GD.MY_OUTFITS[0]; return fresh(P0, o.app); };
+  // 스파·사우나에선 샤워가운 (흰 타월 가운 + 핑크 끈)
+  MG.GD.ROBE_APP = fresh(P0, { top: '#f6f1ea', bottom: '#f6f1ea', skirt: false, dress: false, robe: '#ff9ec2', trim: null, shoe: '#ffffff', coat: null, hood: false, stripe: null });
   MG.GD.gdAppOf = id => { const o = MG.GD.GD_OUTFITS.find(x => x.id === id) || MG.GD.GD_OUTFITS[0]; return fresh(G0, o.app); };
 })();
