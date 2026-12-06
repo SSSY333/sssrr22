@@ -37,6 +37,7 @@
   yard.outerDecor = [['lamp2', 11, 31, 0], ['lamp2', 16, 31, 0], ['lamp2', 29, 31, 0], ['mailbox', 15, 30, 0]]; // 맵 밖엔 나무를 두지 않는다
   yard.buildings = [
     { id: 'b_house', villa: true, pal: 'white', upper: 0.6, name: '우리 집', to: '1f', x: 6, y: 3, w: 14, d: 9, h: 84, sign: '#ff7aa2', door: { f: 'L', u: 5, wide: true } },
+    { id: 'b_laundry', villa: true, pal: 'white', name: '세탁실', to: 'laundry', single: true, x: 29, y: 14, w: 4, d: 5, h: 40, sign: '#7fc8e8', door: { f: 'L', u: 1 } }, // 마당 오른쪽 별채
   ];
   yard.zones = [
     { t: 'granite', x0: 12, y0: 12, x1: 14, y1: 29 },                  // 현관 → 대문 돌길
@@ -51,7 +52,7 @@
   for (const x of [0, 3, 6]) yd.push(['stonewall', x, 28, 0]);
   yd.push(['hedge', 9, 28, 0], ['hedge', 10, 28, 0]);
   yd.push(['gatepost', 11, 28, 0], ['gatepost', 15, 28, 0], ['stonewall', 16, 28, 0], ['gatepost', 19, 28, 0], ['gatepost', 29, 28, 0], ['stonewall', 30, 28, 0]);
-  yd.push(['pine', 1, 1, 0], ['pine', 32, 1, 0], ['pine', 1, 26, 0], ['pine', 32, 26, 0], ['maple', 2, 10, 0], ['maple', 31, 14, 0], ['maple', 10, 25, 0], ['maple', 17, 24, 0]);
+  yd.push(['pine', 1, 1, 0], ['pine', 32, 1, 0], ['pine', 1, 26, 0], ['pine', 32, 26, 0], ['maple', 2, 10, 0], ['maple', 31, 25, 0], ['maple', 10, 25, 0], ['maple', 17, 24, 0]);
   yd.push(['topiary', 6, 13, 0], ['topiary', 19, 13, 0], ['flowerpot', 11, 13, 0], ['flowerpot', 15, 13, 0], ['sculpture', 17, 18, 0]);
   for (const y of [16, 20, 24]) { yd.push(['bollard', 11, y, 0], ['bollard', 15, y, 0]); }
   // 수영장
@@ -67,16 +68,25 @@
   yard.zones.push({ t: 'flowers', x0: 1, y0: 2, x1: 5, y1: 12 }, { t: 'flowers', x0: 16, y0: 13, x1: 20, y1: 17 }, { t: 'flowers', x0: 16, y0: 25, x1: 20, y1: 27 }, { t: 'flowers', x0: 1, y0: 25, x1: 5, y1: 27 }, { t: 'flowers', x0: 29, y0: 13, x1: 32, y1: 20 });
   yd.push(['flowerbed2', 2, 4, 0], ['flowerbed2', 2, 8, 0], ['rosebush', 4, 2, 0], ['rosebush', 4, 11, 0], ['birdbath', 4, 6, 0],
     ['rosearch', 12, 26, 0], ['tulips', 16, 14, 0], ['tulips', 19, 15, 0], ['rosebush', 20, 18, 0], ['birdbath', 16, 16, 0], ['tulips', 16, 26, 0], ['rosebush', 19, 26, 0],
-    ['rosebush', 2, 25, 0], ['lavender', 3, 27, 0], ['lavender', 29, 13, 0], ['lavender', 29, 19, 0], ['rosebush', 32, 16, 0], ['tulips', 9, 15, 0]);
+    ['rosebush', 2, 25, 0], ['lavender', 3, 27, 0], ['lavender', 29, 13, 0], ['lavender', 31, 20, 0], ['rosebush', 32, 12, 0], ['tulips', 9, 15, 0]);
   yard.spots = { 'yard.smoke': [30, 23, 1, 'stand'], 'yard.lawn': [9, 27, 0, 'stand'], 'yard.pool': [22, 8, 1, 'stand'], 'yard.gate': [13, 27, 0, 'stand'], 'yard.grill': [3, 18, 2, 'stand'] };
   yard.portals = [{ x: 13, y: 29, to: 'town', at: [9.5, 15.5], label: '🚪 대문 밖으로' }];
   out('yard', yard);
 
+  // =============== 세탁실 (마당 별채) ===============
+  room('laundry', { name: '우리 집 · 세탁실', w: 9, h: 7, floor: 'tile', wall: '#e8f2f6', exit: 4, parent: 'yard', wallH: 70,
+    furn: [
+      ['washer', 0, 0, 0, 'laundry.washer'], ['washer', 1, 0, 0], ['dryer', 2, 0, 0], ['dryer', 3, 0, 0], ['detergent', 4, 0, 0], ['sink', 5, 0, 0],
+      ['laundry', 7, 0, 0, 'laundry.rack'], ['laundry', 7, 3, 1], ['basket', 0, 3, 0], ['basket', 0, 4, 0],
+      ['foldtable', 2, 3, 0, 'laundry.table'], ['@', 3, 4, 2, 'laundry.fold', 'work'], ['ironboard', 6, 5, 0], ['plant', 8, 6, 0],
+    ],
+    walls: [['B', 6.6, 'window', 1.0], ['L', 2.0, 'window', 1.0]] });
+
   // =============== 1층 (16×13) ===============
   room('1f', { name: '우리 집 · 1층 거실', w: 22, h: 17, floor: 'marble', wall: '#f3f0eb', exit: 11, parent: 'yard',
     furn: [
-      // 세탁 코너 (왼쪽 뒤)
-      ['washer', 0, 0, 0, '1f.washer'], ['laundry', 2, 0, 0, '1f.laundry'], ['@', 3, 1, 2, '1f.fold', 'work'], ['bookshelf', 5, 0, 0],
+      // 책장 코너 (왼쪽 뒤) — 세탁은 마당 별채 세탁실로 옮김
+      ['bigplant', 0, 0, 0], ['bookshelf', 2, 0, 0], ['bookshelf', 5, 0, 0],
       // 주방 (가운데 뒤)
       ['kitchen', 8, 0, 0, '1f.kitchen'], ['@', 9, 1, 2, '1f.cook', 'work'], ['fridge', 10, 0, 0, '1f.fridge'], ['sink', 11, 0, 0, '1f.sink'], ['cabinet', 12, 0, 0], ['winefridge', 14, 0, 0], ['barcart', 15, 0, 0],
       ['island', 8, 4, 0], ['stool_black', 8, 5, 2, '1f.stool1'], ['stool_black', 9, 5, 2, '1f.stool2'], ['stool_black', 10, 5, 2, '1f.stool3'],
