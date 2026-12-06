@@ -498,7 +498,7 @@
   }
 
   // ---------------- 플레이어 상호작용 ----------------
-  const USE_LABEL = { toilet: '🚽 변기', sauna: '🔥 사우나 스토브', shower: '🚿 샤워 부스', spa: '🚿 스파 샤워', scent: '🌸 디퓨저', sniff: '🌸 향수 선반', iron: '🧺 다리미판', piano: '🎹 피아노', gdshelf: '🔍 구달의 선반', bath: '🛁 욕조', bed: '🛏️ 눕기', massage: '💆 마사지 베드', sit: '🪑 앉기', fridge: '🧊 냉장고', kitchen: '🍳 주방', tv: '📺 TV', vanity: '💄 화장대', wardrobe: '👗 드레스룸', shop: '🛒 계산대', vending: '🥤 자판기', smoke: '🚬 재떨이', laundry: '👕 빨래 건조대', washer: '🫧 세탁기', sink: '🚰 싱크대', bbq: '🍖 바비큐 그릴', dogbed: '🐶 강아지 방석' };
+  const USE_LABEL = { toilet: '🚽 변기', sauna: '🔥 사우나 스토브', shower: '🚿 샤워 부스', spa: '🚿 스파 샤워', scent: '🌸 디퓨저', sniff: '🌸 향수 선반', iron: '🧺 다리미판', piano: '🎹 피아노', gdshelf: '🔍 구달의 선반', bath: '🛁 욕조', bed: '🛏️ 눕기', massage: '💆 마사지 베드', storage: '🗄️ 수납장', workout: '🥊 운동하기', sit: '🪑 앉기', fridge: '🧊 냉장고', kitchen: '🍳 주방', tv: '📺 TV', vanity: '💄 화장대', wardrobe: '👗 드레스룸', shop: '🛒 계산대', vending: '🥤 자판기', smoke: '🚬 재떨이', laundry: '👕 빨래 건조대', washer: '🫧 세탁기', sink: '🚰 싱크대', bbq: '🍖 바비큐 그릴', dogbed: '🐶 강아지 방석' };
   function interactables() {
     const m = W.maps[Game.mapId], list = [];
     if (gd.map === Game.mapId) list.push({ type: 'gd', a: gd, x: gd.x, y: gd.y, label: S.lock && Game.mapId === 'veranda' ? '💬 갇힌 구달' : '💬 구달', fn: gudalMenu });
@@ -670,6 +670,12 @@
       }
       case 'iron': await say(['N::다리미판 위에 메이드복 프릴이 반듯하게 펴져 있다. 프릴 한 장 한 장 각이 서 있다.', 'N::"대충은 체질에 안 맞아서." 라고 써 붙어 있다.']); break;
       case 'bath': toast('🛁 거품 입욕제가 핑크색이다. 구달이 매일 닦는다.'); break;
+      case 'storage': toast(U.pick(['🗄️ 수납장 칸마다 라벨이 붙어 있다. 「건전지」「양초」「구달 거 손대지 마」', '🗄️ 수건이 호텔처럼 돌돌 말려 있다.'])); break;
+      case 'workout': {
+        const near = gd.map === Game.mapId;
+        await say([o.fid === 'punchbag' ? 'N::샌드백을 몇 대 쳤다. 손목이 시큰하다.' : 'N::덤벨을 들었다 놨다. …생각보다 무겁다.'].concat(near ? [U.pick(['G:smirk:주먹을 그렇게 쥐면 손가락 나가요. 엄지 밖으로.', 'G:bored:…그거 내 거예요. 땀 닦고 내려놔요.'])] : []));
+        S.min += 20; addRel(near ? 1 : 0, -4); break;
+      }
       case 'bbq': return bbq();
       case 'shop': return shop();
       default: toast('🔍 ' + (o.f.name || '물건'));
@@ -824,7 +830,7 @@
   }
   function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; $('toasts').appendChild(el); setTimeout(() => el.remove(), 2800); }
   function floatText(t, c) { const el = document.createElement('div'); el.className = 'float'; el.textContent = t; el.style.color = c; $('toasts').appendChild(el); setTimeout(() => el.remove(), 1600); }
-  Game.toast = toast; Game.ED = () => ED; Game.enterMap = enterMap; Game.useFurn = useFurn; Game.AI = AI; Game.gudalMenu = gudalMenu;
+  Game.toast = toast; Game.ED = () => ED; Game.enterMap = enterMap; Game.useFurn = useFurn; Game.AI = AI; Game.gudalMenu = gudalMenu; Game.dbg = () => ({ S, spot, atSpot, schedNow, PLACES, interactables, USE_LABEL });
 
   // ---------------- HUD ----------------
   function hud() {
