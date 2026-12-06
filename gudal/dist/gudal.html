@@ -3406,7 +3406,7 @@ MG.A = (() => {
     DOGAI.t -= dt;
     // 심부름으로 구달이 데려가는 중이면 그게 우선
     const mode = dog.follow ? 'task' : dogPlanNow();
-    if (mode !== DOGAI.mode) { DOGAI.mode = mode; DOGAI.at = null; DOGAI.t = 0; if (dog.pose === 'lie') dog.pose = 'idle'; if (!DOGAI.busy) dog.stop(); }
+    if (mode !== DOGAI.mode) { DOGAI.mode = mode; DOGAI.at = null; DOGAI.t = 0; dog.speed = 2.6; if (dog.pose === 'lie') dog.pose = 'idle'; if (!DOGAI.busy) dog.stop(); }
     if (DOGAI.busy) return;
     const here = dog.map === Game.mapId;
     if (mode === 'task') dogFollow(dog.follow, dt);
@@ -3423,11 +3423,23 @@ MG.A = (() => {
     } else if (mode === 'yard') {
       if (DOGAI.at !== 'yard') { DOGAI.at = 'yard'; return dogGoSpot('yard.lawn'); }
       if (dog.path.length || DOGAI.t > 0) return;
-      const m = W.maps.yard, c = spot('yard.lawn').s;
-      const n = MG.Path.nearestWalkable(m, Math.floor(c.x) + Math.floor(Math.random() * 13) - 6, Math.floor(c.y) + Math.floor(Math.random() * 9) - 6, 3);
-      if (n) dog.goTo(m, n[0], n[1]);
-      DOGAI.t = 1.5 + Math.random() * 3;
-      if (here && Math.random() < 0.35) bubble(dog, U.pick(['왈왈!', '헥헥', '왈!', '(나비다!)', '(데굴데굴)']), 1.4);
+      // 잔디밭 아무 데나 뛰어다니기: 가까운 데 · 먼 데(우다다) · 장난감 · 개집
+      const m = W.maps.yard, r = Math.random();
+      let tgt = null;
+      if (r < 0.15) { const o = m.objs.find(q => q.fid === 'dogtoys'); if (o) tgt = MG.Path.nearestWalkable(m, o.x, o.y + 1, 2); if (tgt && here) bubble(dog, '(장난감 물고 흔들기)', 1.6); }
+      else if (r < 0.25) { const o = m.objs.find(q => q.fid === 'doghouse'); if (o) tgt = MG.Path.nearestWalkable(m, o.x, o.y + 1, 2); }
+      if (!tgt) {
+        const far = r > 0.75, R = far ? 10 : 5;
+        for (let i = 0; i < 25 && !tgt; i++) {
+          const x = Math.floor(dog.x + (Math.random() * 2 - 1) * R), y = Math.floor(dog.y + (Math.random() * 2 - 1) * R);
+          if (W.walkable(m, x, y) && m.tiles[y * m.w + x] === 'lawn' && U.dist(x, y, dog.x, dog.y) > 2) tgt = [x, y];
+        }
+        if (far && tgt && here) bubble(dog, U.pick(['우다다다!', '왈왈!', '(전력 질주)']), 1.4);
+      }
+      dog.speed = r > 0.75 ? 4.6 : 3.2;
+      if (tgt) dog.goTo(m, tgt[0], tgt[1]);
+      DOGAI.t = 1 + Math.random() * 2.5;
+      if (here && Math.random() < 0.3) bubble(dog, U.pick(['왈!', '헥헥', '(나비다!)', '(데굴데굴)', '킁킁', '(꼬리 붕붕)']), 1.4);
     }
     if (gd.map === dog.map && U.dist(gd.x, gd.y, dog.x, dog.y) < 2.5 && Math.random() < 0.08 * dt * 10 && !Game.modal && here && mode !== 'sleep') bubble(gd, U.pick(GD.DOG.gdMutter), 2.6);
   }
