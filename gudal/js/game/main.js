@@ -284,7 +284,7 @@
     const k0 = await choose([mine ? '⬇️ 내려놓기' : '🤗 안기', '🤲 쓰다듬기', '🦴 간식 주기', '📣 이름 부르기', '닫기'], `${S.dog} · 하얀 페키니즈${mine ? ' · 안고 있다' : ' · ' + status}`);
     if (k0 === 0) { if (mine) { carry(null); toast(`${S.dog}를 내려놓았다`); } else { carry(Game.player); await say([U.pick(GD.DOG.hug)]); } return; }
     const k = k0 - 1;
-    if (k === 0) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.pet)]); if (gd.map === Game.mapId && U.dist(gd.x, gd.y, dog.x, dog.y) < 5) bubble(gd, '…{D} 씨 좋겠다.', 2.5); }
+    if (k === 0) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.pet)]); if (gd.map === Game.mapId && U.dist(gd.x, gd.y, dog.x, dog.y) < 5) bubble(gd, '…{D}는 좋겠다.', 2.5); }
     if (k === 1) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.snack)]); }
     if (k === 2) { if (mine) { await say(['N::품에 안긴 {D}가 귀를 쫑긋한다. 이미 여기 있다.']); return; } await say([U.pick(GD.DOG.call)]); DOGAI.cmd = S.day * 1440 + S.min + 90; toast(`🐶 ${S.dog}가 한동안 주인 옆에 붙어 다닌다`); goNear(dog, Game.player, null, 1); }
   }
@@ -1292,9 +1292,9 @@
     $('title').classList.add('hidden'); $('hud').classList.remove('hidden');
     W.resize(); snapCam(); hud();
     if (fresh) Game.trigger(async () => {
-      await say(['N::전직 조폭 우두머리, 구달. 큰 키에 떡 벌어진 덩치.', 'N::도박으로 집 두 채와 차 세 대, 그리고 자존심을 날린 그는…', 'N::지금, 돈 많은 백수 {Y}의 2층 단독주택에서 프릴 달린 메이드복을 입고 있다.']);
+      await say(['N::구달. 한때는 이름만 대면 동네가 조용해지던 조직의 우두머리였다.', 'N::도박으로 집 두 채, 차 세 대, 체면까지 몽땅 날린 끝에—', 'N::지금은 돈 많은 백수 {Y}의 단독주택에서 프릴 달린 메이드복을 입고 산다.']);
       goNearPlayer();
-      await say(['G:bored:…열한 시. 이제 일어났어요? 아침 두 번 데웠어요.', 'Y::응.', 'G:bored:「응」. 네, 알겠습니다.', 'D::왈!', 'G:normal:{D} 씨는 일곱 시에 일어나서 밥 드셨어요. 주인보다 부지런하세요.', 'G:smirk:…오늘도 잘 부탁드립니다, {호}. 심부름은 적당히.']);
+      await say(['G:bored:…열한 시예요. 이제 일어났어요? 아침 두 번 데웠어요.', 'Y::응.', 'G:bored:「응」. …네, 그렇군요.', 'D::왈!', 'G:normal:{D}는 일곱 시에 일어나서 밥까지 다 먹었어요. 주인보다 부지런하네.', 'G:smirk:…오늘도 잘 부탁해요, {호}. 심부름은 적당히.']);
       toast('💡 구달·강아지·가구를 누르면 상호작용 · 왼쪽 아래를 끌면 이동');
     });
   }
