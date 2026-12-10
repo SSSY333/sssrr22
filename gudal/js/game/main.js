@@ -284,7 +284,7 @@
     const k0 = await choose([mine ? '⬇️ 내려놓기' : '🤗 안기', '🤲 쓰다듬기', '🦴 간식 주기', '📣 이름 부르기', '닫기'], `${S.dog} · 하얀 페키니즈${mine ? ' · 안고 있다' : ' · ' + status}`);
     if (k0 === 0) { if (mine) { carry(null); toast(`${S.dog}를 내려놓았다`); } else { carry(Game.player); await say([U.pick(GD.DOG.hug)]); } return; }
     const k = k0 - 1;
-    if (k === 0) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.pet)]); if (gd.map === Game.mapId && U.dist(gd.x, gd.y, dog.x, dog.y) < 5) bubble(gd, '…{D}는 좋겠다.', 2.5); }
+    if (k === 0) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.pet)]); if (gd.map === Game.mapId && U.dist(gd.x, gd.y, dog.x, dog.y) < 5) bubble(gd, '…{D}는 좋겠다. 망할 팔자 좋은 놈.', 2.5); }
     if (k === 1) { dog.doPose('idle', 2, 'smile'); await say([U.pick(GD.DOG.snack)]); }
     if (k === 2) { if (mine) { await say(['N::품에 안긴 {D}가 귀를 쫑긋한다. 이미 여기 있다.']); return; } await say([U.pick(GD.DOG.call)]); DOGAI.cmd = S.day * 1440 + S.min + 90; toast(`🐶 ${S.dog}가 한동안 주인 옆에 붙어 다닌다`); goNear(dog, Game.player, null, 1); }
   }
@@ -388,9 +388,9 @@
     if (S.lock) return lockedTalk();
     if (AI.task && AI.task.spa) {
       const j = await choose(['💆 마사지 해 줘', '🍋 마실 거 줘', '💬 다른 얘기', '🙏 이제 됐어, 쉬어'], '구달 · 스파 시중 중 · 💗' + S.gd.af + ' 💢' + S.gd.st);
-      if (j === 0) { const m = W.maps[Game.mapId], bed = m.objs.find(q => q.kind === 'furn' && q.use === 'massage' && q.seats.some(z => !z.by)); if (bed) return massageBed(bed, true); await say(['G:bored:여기 마사지 베드 없어요. 스파 쪽으로 와요.']); return; }
-      if (j === 1) { await say([U.pick(['G:normal:레몬물이요. 얼음 두 개. …세 개는 이 빠져요.', 'G:smirk:식혜 있어요. 사우나엔 원래 식혜예요. 몰라요?', 'G:normal:탄산수. 라임 짜 넣었어요. 술 아니에요.']), 'N::시원하다. 목 끝까지 차갑다.']); addRel(1, -3); return; }
-      if (j === 3) { await say(['G:normal:…네. 수건은 바구니에 넣어요. 바닥에 두지 말고.']); spaStop(); return; }
+      if (j === 0) { const m = W.maps[Game.mapId], bed = m.objs.find(q => q.kind === 'furn' && q.use === 'massage' && q.seats.some(z => !z.by)); if (bed) return massageBed(bed, true); await say(['G:bored:여기 베드가 어딨어요. 스파 쪽으로 와요, 답답하게.']); return; }
+      if (j === 1) { await say([U.pick(['G:normal:레몬물. 얼음 두 개. 세 개 넣으면 이 시리다고 지랄하잖아요.', 'G:smirk:식혜. 사우나엔 식혜지, 뭘 몰라. …살얼음 낀 걸로 골라 왔어요.', 'G:bored:탄산수. 라임 짜 넣었어요. 술은 안 돼. 사우나에서 술 마시면 진짜 죽어.']), 'N::시원하다. 목 끝까지 차갑다.']); addRel(1, -3); return; }
+      if (j === 3) { await say(['G:bored:…그래요. 수건은 바구니에. 바닥에 던지면 손모가지 날아가요.']); spaStop(); return; }
     }
     const act = curActivity(), sleeping = act === '취침' && gd.pose === 'lie';
     const k = await choose([
@@ -420,7 +420,7 @@
   const isSleeping = () => curActivity() === '취침' && gd.pose === 'lie';
   async function wakeFor() {
     if (!isSleeping()) return;
-    await say(U.pick(GD.TALK['취침']).concat(['G:bored:…네네. 일어났어요. 뭔데요.']));
+    await say(U.pick(GD.TALK['취침']).concat(['G:angry:…아 씨, 일어났어요. 일어났다고. 뭔데요. …급한 거면 말해요.']));
     addRel(0, 3); gd.leaveSeat(); gd.pose = 'idle';
     AI.task = { label: '자다 깸', phase: 'doing', until: S.min + 40, finish() { endTask(); } };
   }
@@ -446,8 +446,8 @@
     const e = GD.ERRANDS[k], ck = S.day + e.id, again = S.errandCount[ck] || 0;
     S.errandCount[ck] = again + 1;
     let pre = again ? [U.pick(['G:angry:또요? 오늘만 몇 번째예요.', 'G:bored:…아까 했잖아요. 기억 안 나요? 나는 나는데.', 'G:angry:이거 중독이에요, {호}. 심부름 중독.'])].concat(e.pre.slice(-1)) : e.pre;
-    if (AI.task && AI.task.label !== '자다 깸') pre = ['G:bored:…하던 거 멈추고요. 네.'].concat(pre);
-    if (S.gd.st >= 90) pre = U.pick(GD.STRIKE).concat(['G:angry:…그래도 할게요. 시키는 거니까.'], pre.slice(-1));
+    if (AI.task && AI.task.label !== '자다 깸') pre = ['G:bored:하던 거 있었는데. …에이 씨, 알았어요. 그거 먼저 해요.'].concat(pre);
+    if (S.gd.st >= 90) pre = U.pick(GD.STRIKE).concat(['G:angry:…하, 진짜 더러워서. 그래도 해 줄게요. 내가 안 하면 누가 해.'], pre.slice(-1));
     endTask();
     await say(pre);
     addRel(again ? Math.min(0, e.af) : e.af, Math.round(e.st * (again ? 1.6 : 1)));
@@ -617,18 +617,18 @@
   }
   // ---------------- 스파 시중 ----------------
   const SPA_SERVE = [
-    { fid: 'towelshelf', then: 'me', line: '수건이요. 온장고에 데워 놨어요.', toast: '🧖 따끈한 수건을 받았다', st: -2 },
-    { fid: 'diffuser', line: '향 바꿨어요. 라벤더. …머스크 질렸어요.', st: -1 },
-    { fid: 'hottub', line: '물 온도 38도. 딱 좋아요. 들어가요.' },
-    { fid: 'candles', line: '초 새로 켰어요. 분위기 아니고, 그냥 어두워서.' },
-    { fid: 'sunbed', line: '선베드에 수건 깔아 놨어요.' },
-    { fid: 'towelshelf', then: 'me', line: '레몬물. 땀 빼면 마셔야 돼요.', toast: '🍋 레몬물을 받았다', st: -2 },
-    { fid: 'towelshelf', then: 'me', line: '과일이요. 딸기랑 샤인머스캣. 씨 없는 걸로.', toast: '🍓 과일 접시를 받았다', af: 1 },
-    { then: 'me', line: '…가운 끈 풀렸어요. 가만 있어요.', toast: '🎀 구달이 가운 끈을 다시 묶어 줬다', af: 1 },
-    { then: 'me', line: '머리 젖었어요. 수건 이리 줘요.', toast: '🧖 구달이 머리를 털어 줬다', af: 1, st: -1 },
-    { fid: 'towelrack', line: '젖은 수건 걷어 갈게요. 바닥에 두지 마요.' },
+    { fid: 'towelshelf', then: 'me', line: '수건. 데워 놨어요. …감기 걸리면 귀찮으니까.', toast: '🧖 따끈한 수건을 받았다', st: -2 },
+    { fid: 'diffuser', line: '향 바꿨어요. 라벤더. 잠 잘 온대서. …아니 그냥 머스크 질려서.', st: -1 },
+    { fid: 'hottub', line: '물 38도. 손 넣어 봤어요. 데면 안 되니까. 들어가요.' },
+    { fid: 'candles', line: '초 켰어요. 분위기 잡는 거 아니고 씨, 그냥 어두워서.' },
+    { fid: 'sunbed', line: '선베드에 수건 깔았어요. 맨살 닿으면 차가워.' },
+    { fid: 'towelshelf', then: 'me', line: '레몬물. 다 마셔요. 땀 뺐으면 마셔야지, 미련하게.', toast: '🍋 레몬물을 받았다', st: -2 },
+    { fid: 'towelshelf', then: 'me', line: '과일. 딸기 꼭지 다 땄어요. …손 많이 가게 하고 있어, 진짜.', toast: '🍓 과일 접시를 받았다', af: 1 },
+    { then: 'me', line: '…끈 풀렸잖아. 가만 있어요. 칠칠맞게.', toast: '🎀 구달이 가운 끈을 다시 묶어 줬다', af: 1 },
+    { then: 'me', line: '머리 뚝뚝 떨어지잖아요. 이리 와 봐. …감기 걸리면 내가 고생이야.', toast: '🧖 구달이 머리를 털어 줬다', af: 1, st: -1 },
+    { fid: 'towelrack', line: '젖은 수건을 왜 바닥에 던져. …내가 치우면 되지, 뭐.' },
   ];
-  const SAUNA_SERVE = ['물 더 끼얹을까요? …나 쪄 죽어요 이러다.', '모래시계 다 떨어지면 나와요. 쓰러지면 나만 고생해요.', '얼음물이요. 한 번에 다 마시지 말고.', '…메이드복 입고 사우나 서 있는 사람 기분 알아요?'];
+  const SAUNA_SERVE = ['물 더 끼얹어? …젠장, 나 쪄 죽겠네.', '모래시계 다 떨어지면 나와요. 쓰러지면 업고 나가는 거 나야.', '얼음물. 천천히 마셔요. 체하면 등 두드려 줄 사람 나밖에 없어.', '…메이드복 입고 사우나 서 있는 기분 알아요? 몰라도 돼요.'];
   let spaNoUntil = -1;
   function spaEnter(from, id) {
     if (AI.task && AI.task.spa && !SPA_MAPS[id]) {
@@ -643,20 +643,20 @@
       await new Promise(r => setTimeout(r, 500));
       if (Game.mapId !== 'spa' || Game.modal) return;
       const here = gd.map === 'spa';
-      await say([here ? 'G:normal:…스파 쓰게요? 가운 잘 어울리네.' : 'N::인터폰 너머로 구달의 목소리가 들린다.', 'G:normal:스파 도와줘요? 수건이랑 마실 거, 마사지까지. …서비스 요금은 월급에 포함이에요.']);
+      await say([here ? 'G:bored:…스파 쓰게요? 가운은 또 왜 잘 어울리고 난리야.' : 'N::인터폰 너머로 구달의 목소리가 들린다.', 'G:normal:혼자 들어가서 미끄러지면 어쩌려고. …도와줘요? 수건, 마실 거, 마사지까지. 월급에 포함이니까 고마워할 필요 없고.']);
       const k = await choose(['🧖 응, 도와줘', '🙅 혼자 쉴래'], '구달이 스파 시중을 들어 줄까?');
-      if (k === 1) { spaNoUntil = S.day * 1440 + S.min + 180; await say(['G:smirk:네. 그럼 나는 TV 볼게요. 부르면 와요.']); return; }
-      await say(['G:normal:…알았어요. 수건 챙겨서 갈게요.']);
+      if (k === 1) { spaNoUntil = S.day * 1440 + S.min + 180; await say(['G:bored:그래요, 그럼. 오래 있지 말고. 어지러우면 바로 불러요. …딴 데서 TV 보고 있을 거니까.']); return; }
+      await say(['G:bored:…귀찮게 진짜. 수건 데워서 갈 테니까 먼저 들어가 있어요.']);
       addRel(1, 1);
       AI.task = { spa: true, label: '스파 시중', phase: 'spa', until: S.min + 150, served: 0, i: Math.floor(Math.random() * SPA_SERVE.length), wait: 0 };
       gd.stop(); gd.leaveSeat(); gd.tempPose = null;
       AI.moving = true;
-      crossTo(gd, Game.mapId, () => goNear(gd, Game.player, () => { AI.moving = false; bubble(gd, '왔어요. 뭐부터 해요?', 2.5); AI.task && (AI.task.wait = 4); }));
+      crossTo(gd, Game.mapId, () => goNear(gd, Game.player, () => { AI.moving = false; bubble(gd, '왔어요. 뭐부터 해 줄까. …빨리 말해요.', 2.5); AI.task && (AI.task.wait = 4); }));
     });
   }
   function spaStop() { if (AI.task && AI.task.spa) { gd.tempPose = null; if (!gd.seat) gd.pose = 'idle'; endTask(); } }
   function spaTick(t) {
-    if (!SPA_MAPS[Game.mapId] || S.min >= t.until) { if (S.min >= t.until && SPA_MAPS[Game.mapId]) bubble(gd, '…시간 다 됐어요. 오래 있으면 어지러워요.', 3); return spaStop(); }
+    if (!SPA_MAPS[Game.mapId] || S.min >= t.until) { if (S.min >= t.until && SPA_MAPS[Game.mapId]) bubble(gd, '…시간 다 됐어. 나와요. 쓰러지면 죽여 버린다.', 3); return spaStop(); }
     if (t.busy) return;
     if (gd.map !== Game.mapId) { AI.moving = true; crossTo(gd, Game.mapId, () => goNear(gd, Game.player, () => { AI.moving = false; })); return; }
     t.wait -= 0.6; if (t.wait > 0) return;
@@ -689,20 +689,20 @@
     const side = MG.Path.nearestWalkable(m, Math.floor(o.x) - 1, Math.floor(o.y + o.fd / 2), 2) || MG.Path.nearestWalkable(m, Math.floor(o.x + o.fw), Math.floor(o.y + o.fd / 2), 2);
     await new Promise(res => { gd.leaveSeat(); if (!side || !gd.goTo(m, side[0], side[1], res)) res(); });
     gd.dir = A.vecDir(seat.x - gd.x, seat.y - gd.y, gd.dir); gd.pose = 'pat';
-    await say(['N::구달이 손에 오일을 덜어 비빈다. 라벤더 향이 훅 올라온다.', 'G:normal:…어디가 제일 뭉쳤어요.']);
+    await say(['N::구달이 손에 오일을 덜어 비빈다. 라벤더 향이 훅 올라온다.', 'G:bored:…어디가 제일 뭉쳤어. 말해요. 다 풀어 줄 테니까.']);
     const k = await choose(['🙆 어깨', '🫸 등', '🦵 종아리'], '어디를 풀어 달라고 할까?');
     const part = ['어깨', '등', '종아리'][k];
     const s = await choose(['🪶 살살', '💪 세게'], '세기는?');
     const L = [
-      ['G:bored:어깨 돌이에요, 돌. 핸드폰 좀 그만 봐요.', 'N::엄지가 날갯죽지 밑을 꾹 누른다. 뭉친 데가 와르르 풀린다.'],
-      ['G:normal:허리 쪽이 굳었네. 소파에서 누워서 TV만 봐서 그래요.', 'N::손바닥이 척추를 따라 천천히 내려간다. 따뜻하다.'],
-      ['G:smirk:…하루 종일 걸어 다닌 것도 아니면서 다리는 왜 부어요.', 'N::종아리를 아래서 위로 쓸어 올린다. 손이 의외로 야무지다.'],
+      ['G:bored:어깨가 돌이네, 돌. 망할 핸드폰 좀 그만 봐요.', 'N::엄지가 날갯죽지 밑을 꾹 누른다. 뭉친 데가 와르르 풀린다.'],
+      ['G:normal:허리 굳은 거 봐. 소파에 처박혀서 TV만 보니까 그렇지.', 'N::손바닥이 척추를 따라 천천히 내려간다. 따뜻하다.'],
+      ['G:smirk:…걸어 다니지도 않으면서 다리는 왜 붓는 건데. 어이없네.', 'N::종아리를 아래서 위로 쓸어 올린다. 손이 의외로 야무지다.'],
     ][k];
     const S2 = s === 0
-      ? ['G:normal:살살이요? …네. 아기 다루듯이.', 'N::손길이 조심스럽다. 졸음이 쏟아진다.', 'G:blush:…자면 안 돼요. 침 흘리면 베드 커버 빨아야 돼요.']
-      : ['G:smirk:세게요? 후회하지 마요. 옛날에 손 좀 썼어요.', 'N::으드득. 뭔가 제자리로 돌아가는 소리가 났다.', 'N::아프다. 근데 시원하다. 이상하게 시원하다.', 'G:smile:…거봐요. 풀렸잖아.'];
+      ? ['G:bored:살살? …하, 알았어요. 애기 다루듯이 해 줄게.', 'N::손길이 조심스럽다. 졸음이 쏟아진다.', 'G:blush:…자도 돼요. 침만 흘리지 마. 커버 빠는 거 나야.']
+      : ['G:smirk:세게? 후회하지 마요. 옛날에 이 손으로 사람 여럿 울렸어.', 'N::으드득. 뭔가 제자리로 돌아가는 소리가 났다.', 'N::아프다. 근데 시원하다. 이상하게 시원하다.', 'G:smile:…거봐. 풀렸잖아. 아프면 진작 말을 하든가, 바보같이.'];
     gd.face = 'normal';
-    await say(L.concat(S2, ['N::(' + part + ' 마사지 30분)', U.pick(['G:normal:끝. 오일 닦을게요. 가만 있어요.', 'G:blush:…이런 건 메이드 업무에 없는데. 이번만이에요.', 'G:smirk:팁은 현금으로 받아요. 농담이에요. …반은.'])]));
+    await say(L.concat(S2, ['N::(' + part + ' 마사지 30분)', U.pick(['G:normal:끝. 오일 닦아 줄 테니까 가만있어요. 감기 들라.', 'G:blush:…이런 거 메이드 업무에 없어요. 이번만이야. 진짜로.', 'G:smirk:팁은 현금으로 받아요. 농담이고. …뭉치면 또 말해요. 혼자 끙끙대지 말고.'])]));
     S.min += 30; addRel(s === 0 ? 3 : 2, s === 0 ? -6 : -4);
     toast('💆 ' + part + '가 가벼워졌다 · 💗+' + (s === 0 ? 3 : 2));
     gd.pose = 'idle'; t.busy = false; t.wait = 6; t.served++;
@@ -753,7 +753,7 @@
       case 'storage': toast(U.pick(['🗄️ 수납장 칸마다 라벨이 붙어 있다. 「건전지」「양초」「구달 거 손대지 마」', '🗄️ 수건이 호텔처럼 돌돌 말려 있다.'])); break;
       case 'workout': {
         const near = gd.map === Game.mapId;
-        await say([o.fid === 'punchbag' ? 'N::샌드백을 몇 대 쳤다. 손목이 시큰하다.' : 'N::덤벨을 들었다 놨다. …생각보다 무겁다.'].concat(near ? [U.pick(['G:smirk:주먹을 그렇게 쥐면 손가락 나가요. 엄지 밖으로.', 'G:bored:…그거 내 거예요. 땀 닦고 내려놔요.'])] : []));
+        await say([o.fid === 'punchbag' ? 'N::샌드백을 몇 대 쳤다. 손목이 시큰하다.' : 'N::덤벨을 들었다 놨다. …생각보다 무겁다.'].concat(near ? [U.pick(['G:smirk:주먹을 그따위로 쥐면 손가락 나가요. 엄지 밖으로. …이리 줘 봐, 잡아 줄게.', 'G:bored:…그거 내 거거든요. 다치면 어쩌려고. 무게 줄여서 해요.'])] : []));
         S.min += 20; addRel(near ? 1 : 0, -4); break;
       }
       case 'bbq': return bbq();
@@ -1294,7 +1294,7 @@
     if (fresh) Game.trigger(async () => {
       await say(['N::구달. 한때는 이름만 대면 동네가 조용해지던 조직의 우두머리였다.', 'N::도박으로 집 두 채, 차 세 대, 체면까지 몽땅 날린 끝에—', 'N::지금은 돈 많은 백수 {Y}의 단독주택에서 프릴 달린 메이드복을 입고 산다.']);
       goNearPlayer();
-      await say(['G:bored:…열한 시예요. 이제 일어났어요? 아침 두 번 데웠어요.', 'Y::응.', 'G:bored:「응」. …네, 그렇군요.', 'D::왈!', 'G:normal:{D}는 일곱 시에 일어나서 밥까지 다 먹었어요. 주인보다 부지런하네.', 'G:smirk:…오늘도 잘 부탁해요, {호}. 심부름은 적당히.']);
+      await say(['G:bored:…열한 시. 해가 중천인데 이제 기어 나와요? 아침 두 번이나 데웠어요, 젠장.', 'Y::응.', 'G:angry:「응」? 하… 말이 짧네. 씨.', 'D::왈!', 'G:bored:{D}는 일곱 시에 일어나서 밥 다 먹었어요. 개가 주인보다 낫다, 진짜.', 'G:normal:…국 데워 놨으니까 그거부터 먹어요. 빈속에 커피만 들이붓지 말고.', 'G:smirk:쓰러지면 업고 병원 가는 거 나니까. …심부름은 적당히 시켜요, {호}.']);
       toast('💡 구달·강아지·가구를 누르면 상호작용 · 왼쪽 아래를 끌면 이동');
     });
   }
@@ -1387,7 +1387,7 @@
       const woke = isSleeping();
       endTask(); gd.stop(); gd.leaveSeat(); gd.pose = 'idle';
       addRel(0, woke ? 6 : 3);
-      startTask({ label: '불려 오는 중', near: true, min: 4, pose: 'idle', finish() { endTask(); bubble(gd, woke ? '…자다 깼어요. 무슨 일인데요.' : U.pick(['불렀어요? 왜요.', '왜요. 또 뭔데요.', '…네네, 왔어요. 이 집 넓어서 오는 데 한참 걸려요.']), 2.5); } });
+      startTask({ label: '불려 오는 중', near: true, min: 4, pose: 'idle', finish() { endTask(); bubble(gd, woke ? '…자다 깼잖아, 젠장. 무슨 일인데. 어디 아파요?' : U.pick(['불렀어요? 왜. 뭐 필요해요?', '왜요, 또. …다친 건 아니죠?', '왔다, 왔어. 이 망할 집 넓어서 오는 데 한참 걸리네.']), 2.5); } });
       toast(woke ? '📣 자고 있던 구달을 깨워 불렀다. 비몽사몽 오는 중…' : '📣 구달을 불렀다. 투덜대며 오는 중…');
     };
     $('mapBtn').onclick = () => setMap(!MINI.open); $('mapClose').onclick = () => setMap(false);
