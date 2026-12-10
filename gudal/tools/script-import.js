@@ -24,7 +24,7 @@ for (const it of items) {
   if ((Array.isArray(v) && !v.length) || v === '') continue;
   if (JSON.stringify(v) !== JSON.stringify(SM.get(ORIG, it.path))) edits[it.key] = v;
 }
-const body = "// 대사집에서 고친 내용 (tools/script-import.js 가 자동으로 만든다 — 직접 고치지 않아도 됨)\n'use strict';\nPX.SCRIPT_EDITS = " + JSON.stringify(edits, null, 1) + ';\n';
+const body = "// 대사집에서 고친 내용 (tools/script-import.js 가 자동으로 만든다 — 직접 고치지 않아도 됨)\n'use strict';\nMG.SCRIPT_EDITS = " + JSON.stringify(edits, null, 1) + ';\n';
 fs.writeFileSync(path.join(ROOT, 'js/data/script_edits.js'), body);
 console.log(`바뀐 항목 ${Object.keys(edits).length}개 반영` + (missing.length ? ` · 대사집에 없던 항목 ${missing.length}개는 그대로 둠` : ''));
 for (const k of Object.keys(edits)) console.log('  ·', byKey[k].sec, '/', byKey[k].title);

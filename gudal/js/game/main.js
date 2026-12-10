@@ -492,7 +492,7 @@
       if (o.needSit && !gd.seat) { await say(['G:bored:서 있는 사람한테 어떻게 기대요. 앉아서 해요, 그런 건.']); return; }
       lines = S.gd.af >= 70 ? o.hi : S.gd.af >= 40 ? o.mid : o.lo;
     }
-    if (again && Math.random() < 0.5) lines = [U.pick(['G:bored:그거 아까 했잖아요. 레퍼토리 좀 늘려요.', 'G:smirk:같은 수 두 번 안 통해요. 나 이런 거 선수예요.'])];
+    if (again && Math.random() < 0.5) lines = [U.pick(['G:bored:그거 아까 했잖아요. 레퍼토리 좀 늘려요.', 'G:smirk:같은 수 두 번은 안 통해요.'])];
     await say(lines);
     addRel(again ? 0 : o.af, again ? Math.max(1, o.st) : o.st);
   }
@@ -745,7 +745,7 @@
       case 'scent': case 'sniff': toast('🌸 은은한 머스크 향. 구달 담배 냄새를 덮으려고 산 것 같다.'); break;
       case 'sauna': {
         const near = gd.map === Game.mapId;
-        await say(['N::달궈진 돌에 물을 끼얹었다. 치이익— 뜨거운 김이 확 올라온다.'].concat(near ? [U.pick(['G:bored:…이 옷 입고 사우나 들어오는 메이드는 나밖에 없을 거예요.', 'G:smirk:땀 빼니까 좋네요. 옛날엔 사우나가 회의실이었는데.', 'G:angry:덥다고요, 프릴이 몸에 붙어요.'])] : []));
+        await say(['N::달궈진 돌에 물을 끼얹었다. 치이익— 뜨거운 김이 확 올라온다.'].concat(near ? [U.pick(['G:bored:…이 옷 입고 사우나 들어오는 메이드는 나밖에 없을 거예요.', 'G:smirk:땀 빼니까 좋네요. …오랜만이야, 이런 거.', 'G:angry:덥다고요, 프릴이 몸에 붙어요.'])] : []));
         S.min += 20; addRel(near ? 1 : 0, -6); break;
       }
       case 'iron': await say(['N::다리미판 위에 메이드복 프릴이 반듯하게 펴져 있다. 프릴 한 장 한 장 각이 서 있다.', 'N::"대충은 체질에 안 맞아서." 라고 써 붙어 있다.']); break;
