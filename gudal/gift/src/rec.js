@@ -3,7 +3,7 @@ const mode = process.argv[2] || 'preview';
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + __dirname + '/letter.html'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(1000);
+  await p.goto('file://' + __dirname + '/letter.html'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(1000); await p.evaluate(() => { for (const b of document.querySelectorAll('.bub')) b.style.left = Math.round((1080 - b.offsetWidth) / 2) + 'px'; });
   if (mode === 'preview') {
     const ts = [2.8, 6.5, 8.8, 13, 17.5, 23.5];
     for (const t of ts) { await p.evaluate(t => seek(t), t); await p.screenshot({ path: `pv_${t}.png`, scale: 'css' }); }

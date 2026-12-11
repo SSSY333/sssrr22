@@ -21,8 +21,8 @@
   img.px { position: absolute; image-rendering: pixelated; }
   .floor { position: absolute; left: -40px; right: -40px; height: 380px; bottom: 0; background: linear-gradient(#ff4d94, #b81d63); clip-path: polygon(0 26%, 100% 0, 100% 100%, 0 100%); opacity: .9; }
   .floor::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 90px, transparent 90px 180px); }
-  .bub { position: absolute; background: #fff4f8; color: #1a0d14; border: 8px solid #1a0d14; border-radius: 48px; padding: 34px 46px; font-size: 66px; line-height: 1.25; box-shadow: 0 14px 0 #ff4d94; }
-  .bub::after { content: ''; position: absolute; left: 120px; bottom: -58px; border: 26px solid transparent; border-top: 36px solid #1a0d14; }
+  .bub { position: absolute; background: #fff4f8; color: #1a0d14; border: 8px solid #1a0d14; border-radius: 48px; padding: 34px 46px; font-size: 66px; line-height: 1.25; box-shadow: 0 14px 0 #ff4d94; white-space: nowrap; text-align: center; }
+  .bub::after { content: ''; position: absolute; left: calc(50% - 26px); bottom: -58px; border: 26px solid transparent; border-top: 36px solid #1a0d14; }
   .bub i { font-style: normal; color: #ff3e8c; }
   .ribbon { position: absolute; left: 50%; transform: translateX(-50%); padding: 14px 44px; border-radius: 999px; background: #ff4d94; color: #08060a; font-size: 54px; }
   .hh { display: inline-block; font-size: 150px; line-height: 1; }
@@ -43,9 +43,9 @@
   <div class="sc" id="s2">
     <div class="floor"></div>
     <img class="px" id="s2g" src="gd_smirk.png" style="left:300px;top:930px;width:480px">
-    <img class="px" id="s2g2" src="gd_blush.png" style="left:300px;top:930px;width:480px;opacity:0">
-    <div class="bub" id="s2b1" style="left:150px;top:560px">…뭘 그렇게 봐요.</div>
-    <div class="bub" id="s2b2" style="left:110px;top:520px">선물 왔대요.<br><i>받아요.</i> 얼른.</div>
+    <img class="px" id="s2g2" src="gd_smile.png" style="left:300px;top:930px;width:480px;opacity:0">
+    <div class="bub" id="s2b1" style="top:600px">…뭘 그렇게 봐요.</div>
+    <div class="bub" id="s2b2" style="top:600px">선물 왔대요. 받아요.</div>
   </div>
 
   <!-- 3. 타이틀 -->
@@ -62,8 +62,8 @@
   <!-- 4. 구달 한마디 -->
   <div class="sc" id="s4">
     <div class="floor"></div>
-    <img class="px" id="s4g" src="gd_blush.png" style="left:270px;top:880px;width:540px">
-    <div class="bub" id="s4b" style="left:90px;top:420px">…재밌게 놀아요.<br>심심하면 <i>불러요.</i><br>나 어디 안 가니까.</div>
+    <img class="px" id="s4g" src="gd_smirk.png" style="left:270px;top:880px;width:540px">
+    <div class="bub" id="s4b" style="top:500px">재밌게 놀아요.<br>심심하면 불러요.</div>
   </div>
 
   <!-- 5. 마무리 -->
@@ -130,6 +130,7 @@
   pop('s5f', 22.6, 0.8);
   A('fade', [{ opacity: 0 }, { opacity: 1 }], 25.2, 0.8);
 
+  for (const b of document.querySelectorAll('.bub')) b.style.left = Math.round((1080 - b.offsetWidth) / 2) + 'px';
   window.TOTAL = 26;
   window.seek = t => { for (const a of anims) a.currentTime = t * 1000; };
   seek(0);
