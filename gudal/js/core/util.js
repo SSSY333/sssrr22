@@ -54,7 +54,7 @@ MG.U = (() => {
   function fixJosa(text, names) {
     if (!text || !names || !names.length) return text;
     let t = String(text);
-    const uniq = [...new Set(names.filter(n => n && n.length >= 2))].sort((a, b) => b.length - a.length);
+    const uniq = [...new Set(names.filter(n => n && n.length >= 1))].sort((a, b) => b.length - a.length);
     for (const n of uniq) {
       const esc = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const re = new RegExp('(^|[^가-힣])(' + esc + ')(이랑|랑|으로|로|이|가|은|는|을|를|과|와|아|야)(?=[\\s.,!?…~\'"」)』]|$)', 'g');
