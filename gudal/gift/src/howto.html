@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { word-break: keep-all; width: 1080px; height: 1920px; background: #0d0a0f; color: #f6eef2; font-family: 'Gowun Dodum', sans-serif; overflow: hidden; position: relative; }
+  .bg { position: absolute; inset: 0; background:
+      radial-gradient(800px 500px at 85% -5%, rgba(255,77,148,.28), transparent 70%),
+      radial-gradient(700px 500px at -10% 105%, rgba(255,77,148,.22), transparent 70%); }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,140,190,.18) 1.5px, transparent 1.6px); background-size: 34px 34px; opacity: .5; }
+  .wrap { position: relative; padding: 70px 64px 0; }
+  header { display: flex; align-items: flex-end; gap: 26px; }
+  header img { image-rendering: pixelated; height: 230px; filter: drop-shadow(0 0 18px rgba(255,77,148,.45)); }
+  .tt { flex: 1; padding-bottom: 10px; }
+  .tag { display: inline-block; font-family: 'Jua'; font-size: 30px; color: #0d0a0f; background: #ff4d94; padding: 6px 18px; border-radius: 999px; }
+  h1 { font-family: 'Jua'; font-weight: 400; font-size: 104px; line-height: 1.05; margin-top: 14px; letter-spacing: -1px; }
+  h1 em { font-style: normal; color: #ff5ea0; text-shadow: 0 0 28px rgba(255,77,148,.6); }
+  .sub { font-size: 28px; color: #c9b6c1; margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; margin-top: 40px; }
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+  .st { display: flex; gap: 22px; background: rgba(255,255,255,.04); border: 2px solid rgba(255,94,160,.35); border-radius: 26px; padding: 20px 22px; }
+  .n { flex: none; width: 56px; height: 56px; border-radius: 50%; background: #ff4d94; color: #0d0a0f; font-family: 'Jua'; font-size: 38px; display: grid; place-items: center; }
+  .st h3 { font-family: 'Jua'; font-weight: 400; font-size: 36px; color: #ffd3e5; }
+  .st p { font-size: 26px; line-height: 1.42; color: #e9dbe2; margin-top: 6px; }
+  .st b { white-space: nowrap; color: #ff7db2; font-weight: 400; font-family: 'Jua'; }
+  .shots { display: flex; flex-direction: column; gap: 22px; }
+  .shot { border-radius: 26px; overflow: hidden; border: 3px solid #ff5ea0; box-shadow: 0 0 34px rgba(255,77,148,.35); position: relative; }
+  .shot img { display: block; width: 100%; }
+  .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px; background: linear-gradient(transparent, rgba(13,10,15,.92)); font-family: 'Jua'; font-size: 28px; text-align: center; color: #ffd3e5; }
+  .foot { position: absolute; left: 64px; right: 64px; bottom: 56px; display: flex; gap: 18px; }
+  .chip { flex: 1; border-radius: 22px; padding: 20px 22px; background: #ff4d94; color: #0d0a0f; font-size: 27px; line-height: 1.4; }
+  .chip.dark { background: #1c1419; color: #e9dbe2; border: 2px solid rgba(255,94,160,.35); }
+  .chip h4 { font-family: 'Jua'; font-weight: 400; font-size: 32px; margin-bottom: 4px; }
+</style></head><body>
+<div class="bg"></div><div class="dots"></div>
+<div class="wrap">
+  <header>
+    <img src="gd_wave.png" alt="">
+    <div class="tt">
+      <span class="tag">♡ 사용법</span>
+      <h1>메이드 <em>구달</em></h1>
+      <p class="sub">전직 조폭 메이드와 하얀 페키니즈의 일상</p>
+    </div>
+    <img src="dog.png" alt="" style="height:120px">
+  </header>
+
+  <div class="grid">
+    <div class="steps">
+      <div class="st"><div class="n">1</div><div><h3>파일 열기</h3><p><b>메이드 구달.html</b>을 Chrome·Safari 같은 브라우저로 열어요. 인터넷 없이도 돼요.</p></div></div>
+      <div class="st"><div class="n">2</div><div><h3>이름 짓기</h3><p>내 이름이랑 강아지 이름을 쓰고 <b>▶ 시작하기</b>.</p></div></div>
+      <div class="st"><div class="n">3</div><div><h3>돌아다니기</h3><p>가고 싶은 곳을 <b>톡</b> 누르거나, 왼쪽 아래를 끌어서 조이스틱. 두 손가락으로 확대·축소.</p></div></div>
+      <div class="st"><div class="n">4</div><div><h3>구달이랑 놀기</h3><p>구달을 누르거나 아래 <b>💬 구달</b> 버튼. 말 걸기·심부름·챙겨 주기·놀리기·플러팅.</p></div></div>
+      <div class="st"><div class="n">5</div><div><h3>위쪽 버튼</h3><p><b>🗺️</b> 생활 지도 · <b>📣</b> 구달 부르기 · <b>🛋️</b> 집꾸미기 (가구 끌어서 옮기기)</p></div></div>
+      <div class="st"><div class="n">6</div><div><h3>💗 호감 · 💢 스트레스</h3><p>잘해 주면 호감이 올라 사이가 달라져요. 심부름만 시키면 스트레스가 쌓여서… 파업해요.</p></div></div>
+    </div>
+    <div class="shots">
+      <div class="shot"><img src="s_play.png" alt=""><div class="cap">구달 · 강아지 · 가구를 톡</div></div>
+      <div class="shot"><img src="s_menu.png" alt="" style="margin-top:-80px"><div class="cap">구달 메뉴</div></div>
+    </div>
+  </div>
+</div>
+<div class="foot">
+  <div class="chip"><h4>💾 자동 저장</h4>같은 기기·같은 브라우저로 열면 이어서 해요.</div>
+  <div class="chip dark"><h4>⌨️ PC</h4>WASD 이동 · E 행동 · 숫자키 선택 · 휠 확대</div>
+</div>
+</body></html>

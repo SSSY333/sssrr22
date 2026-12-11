@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1080px; height: 1920px; overflow: hidden; background: #08060a; color: #fff; font-family: 'Jua', sans-serif; word-break: keep-all; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  .glow { position: absolute; inset: -200px; background:
+    radial-gradient(700px 600px at 50% 30%, rgba(255,62,140,.30), transparent 70%),
+    radial-gradient(900px 700px at 50% 110%, rgba(255,62,140,.25), transparent 70%); }
+  .grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,120,180,.16) 2px, transparent 2.2px); background-size: 40px 40px; }
+  .heart { position: absolute; width: 60px; height: 60px; }
+  .tw { position: absolute; width: 18px; height: 18px; background: #ffd1e4; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+  .sc { position: absolute; inset: 0; opacity: 0; }
+  .center { position: absolute; left: 0; right: 0; text-align: center; }
+  .small { font-size: 64px; color: #ff7db2; letter-spacing: 2px; }
+  .big { font-size: 118px; line-height: 1.15; text-shadow: 0 0 30px rgba(255,62,140,.55); }
+  .pink { color: #ff4d94; }
+  .neon { font-size: 170px; color: #ffe6f0; text-shadow: 0 0 10px #ff4d94, 0 0 30px #ff4d94, 0 0 70px #ff2f86, 0 0 120px #ff2f86; }
+  .sub { font-family: 'Gowun Dodum'; font-size: 48px; color: #f3c4d8; }
+  img.px { position: absolute; image-rendering: pixelated; }
+  .floor { position: absolute; left: -40px; right: -40px; height: 380px; bottom: 0; background: linear-gradient(#ff4d94, #b81d63); clip-path: polygon(0 26%, 100% 0, 100% 100%, 0 100%); opacity: .9; }
+  .floor::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 90px, transparent 90px 180px); }
+  .bub { position: absolute; background: #fff4f8; color: #1a0d14; border: 8px solid #1a0d14; border-radius: 48px; padding: 34px 46px; font-size: 66px; line-height: 1.25; box-shadow: 0 14px 0 #ff4d94; }
+  .bub::after { content: ''; position: absolute; left: 120px; bottom: -58px; border: 26px solid transparent; border-top: 36px solid #1a0d14; }
+  .bub i { font-style: normal; color: #ff3e8c; }
+  .ribbon { position: absolute; left: 50%; transform: translateX(-50%); padding: 14px 44px; border-radius: 999px; background: #ff4d94; color: #08060a; font-size: 54px; }
+  .hh { display: inline-block; font-size: 150px; line-height: 1; }
+  #fade { position: absolute; inset: 0; background: #000; opacity: 0; }
+</style></head><body>
+<div id="stage">
+  <div class="glow"></div><div class="grid"></div>
+  <div id="fx"></div>
+
+  <!-- 1. To -->
+  <div class="sc" id="s1">
+    <div class="center small" id="s1a" style="top:640px">To.</div>
+    <div class="center big" id="s1b" style="top:760px">구달을 좋아하는</div>
+    <div class="center big" id="s1c" style="top:910px"><span class="pink">너</span>에게 <span class="pink">♡</span></div>
+  </div>
+
+  <!-- 2. 구달 등장 -->
+  <div class="sc" id="s2">
+    <div class="floor"></div>
+    <img class="px" id="s2g" src="gd_smirk.png" style="left:300px;top:930px;width:480px">
+    <img class="px" id="s2g2" src="gd_blush.png" style="left:300px;top:930px;width:480px;opacity:0">
+    <div class="bub" id="s2b1" style="left:150px;top:560px">…뭘 그렇게 봐요.</div>
+    <div class="bub" id="s2b2" style="left:110px;top:520px">선물 왔대요.<br><i>받아요.</i> 얼른.</div>
+  </div>
+
+  <!-- 3. 타이틀 -->
+  <div class="sc" id="s3">
+    <div class="ribbon" id="s3r" style="top:330px">♡ 선물 ♡</div>
+    <div class="center neon" id="s3t" style="top:470px">메이드 구달</div>
+    <div class="center sub" id="s3s" style="top:720px">구달이랑, 강아지랑, 우리 집에서</div>
+    <div class="floor"></div>
+    <img class="px" id="s3a" src="gd_wave.png" style="left:110px;top:1080px;width:420px">
+    <img class="px" id="s3b" src="dog.png" style="left:520px;top:1460px;width:240px">
+    <img class="px" id="s3c" src="me_smile.png" style="left:760px;top:1150px;width:250px">
+  </div>
+
+  <!-- 4. 구달 한마디 -->
+  <div class="sc" id="s4">
+    <div class="floor"></div>
+    <img class="px" id="s4g" src="gd_blush.png" style="left:270px;top:880px;width:540px">
+    <div class="bub" id="s4b" style="left:90px;top:420px">…재밌게 놀아요.<br>심심하면 <i>불러요.</i><br>나 어디 안 가니까.</div>
+  </div>
+
+  <!-- 5. 마무리 -->
+  <div class="sc" id="s5">
+    <div class="center big" id="s5a" style="top:420px;font-size:130px">구달이랑</div>
+    <div class="center big" id="s5b" style="top:580px;font-size:124px">행복한 시간 보내</div>
+    <div class="center" id="s5c" style="top:780px"><span class="hh" id="h1">❤️</span><span class="hh" id="h2">🥰</span></div>
+    <div class="floor"></div>
+    <img class="px" id="s5g" src="gd_smile.png" style="left:180px;top:1110px;width:400px">
+    <img class="px" id="s5d" src="dog.png" style="left:600px;top:1470px;width:240px">
+    <div class="center small" id="s5f" style="top:1020px;font-size:60px">From. ♡</div>
+  </div>
+  <div id="fade"></div>
+</div>
+<script>
+  const $ = id => document.getElementById(id), anims = [];
+  const A = (el, kf, start, dur, opt = {}) => { const a = (typeof el === 'string' ? $(el) : el).animate(kf, Object.assign({ delay: start * 1000, duration: dur * 1000, fill: 'both', easing: 'ease-out' }, opt)); a.pause(); anims.push(a); return a; };
+  const scene = (id, s, e) => { A(id, [{ opacity: 0 }, { opacity: 1 }], s, 0.6); A(id, [{ opacity: 1 }, { opacity: 0 }], e - 0.6, 0.6, { fill: 'forwards' }); };
+  const pop = (id, s, d = 0.7) => A(id, [{ opacity: 0, transform: 'translateY(40px) scale(.85)' }, { opacity: 1, transform: 'translateY(-6px) scale(1.04)', offset: .7 }, { opacity: 1, transform: 'none' }], s, d);
+  const out = (id, s, d = 0.4) => A(id, [{ opacity: 1 }, { opacity: 0 }], s, d, { fill: 'forwards' });
+  const bob = (id, s, dur, amp = 14) => A(id, [{ translate: '0 0' }, { translate: `0 -${amp}px` }, { translate: '0 0' }], s, 1.1, { iterations: Math.ceil(dur / 1.1), easing: 'ease-in-out', composite: 'add' });
+
+  // 배경: 떠오르는 하트와 반짝이 (영상 내내)
+  const fx = $('fx'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const heartSvg = c => `<svg viewBox="0 0 32 30" width="100%" height="100%"><path d="M16 29 3 16C-2 10 2 1 9 2c3 0 5 2 7 5 2-3 4-5 7-5 7-1 11 8 6 14Z" fill="${c}"/></svg>`;
+  for (let i = 0; i < 30; i++) {
+    const h = document.createElement('div'); h.className = 'heart'; const sz = 30 + rnd() * 60;
+    h.style.cssText = `left:${rnd() * 1040}px;top:1960px;width:${sz}px;height:${sz}px;opacity:${.25 + rnd() * .5}`;
+    h.innerHTML = heartSvg(rnd() < .7 ? '#ff4d94' : '#ffd1e4'); fx.appendChild(h);
+    const d = 7 + rnd() * 6;
+    A(h, [{ transform: 'translateY(0) rotate(0deg)' }, { transform: `translateY(-2150px) rotate(${rnd() * 60 - 30}deg)` }], -rnd() * d, d, { iterations: 6, easing: 'linear' });
+  }
+  for (let i = 0; i < 26; i++) {
+    const t = document.createElement('div'); t.className = 'tw'; const sz = 10 + rnd() * 22;
+    t.style.cssText = `left:${rnd() * 1060}px;top:${rnd() * 1900}px;width:${sz}px;height:${sz}px`; fx.appendChild(t);
+    A(t, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.3)' }], rnd() * 2, 1.6 + rnd() * 1.4, { iterations: 14, easing: 'ease-in-out' });
+  }
+
+  // 1
+  scene('s1', 0, 4.4); pop('s1a', 0.3); pop('s1b', 0.9); pop('s1c', 1.6, 0.8);
+  A('s1c', [{ scale: 1 }, { scale: 1.06 }, { scale: 1 }], 2.6, 0.8, { iterations: 2, composite: 'add' });
+  // 2
+  scene('s2', 4.4, 9.6);
+  A('s2g', [{ transform: 'translateY(700px)' }, { transform: 'translateY(-20px)', offset: .75 }, { transform: 'none' }], 4.6, 0.9);
+  bob('s2g', 5.5, 4); bob('s2g2', 5.5, 4);
+  pop('s2b1', 5.5); out('s2b1', 7.3);
+  A('s2g', [{ opacity: 1 }, { opacity: 0 }], 7.6, 0.05, { fill: 'forwards' }); A('s2g2', [{ opacity: 0 }, { opacity: 1 }], 7.6, 0.05);
+  A('s2b2', [{ opacity: 0 }, { opacity: 0 }], 0, 7.6, { fill: 'both' }); pop('s2b2', 7.7);
+  // 3
+  scene('s3', 9.6, 14.6); pop('s3r', 9.8);
+  A('s3t', [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .2, offset: .25 }, { opacity: 1, offset: .35 }, { opacity: .5, offset: .45 }, { opacity: 1 }], 10.0, 1.0);
+  pop('s3s', 10.9); pop('s3a', 11.4); pop('s3b', 11.8); pop('s3c', 12.2);
+  bob('s3a', 12.2, 2.4, 16); bob('s3b', 12.5, 2.1, 22); bob('s3c', 12.9, 1.8, 12);
+  // 4
+  scene('s4', 14.6, 19.2);
+  A('s4g', [{ transform: 'translateX(-900px)' }, { transform: 'translateX(30px)', offset: .8 }, { transform: 'none' }], 14.8, 0.8);
+  bob('s4g', 15.6, 3.6); pop('s4b', 15.6, 0.8);
+  // 5
+  scene('s5', 19.2, 26); pop('s5a', 19.4); pop('s5b', 19.9, 0.8);
+  pop('h1', 20.7, 0.6); pop('h2', 20.95, 0.6);
+  A('h1', [{ scale: 1 }, { scale: 1.18 }, { scale: 1 }, { scale: 1.1 }, { scale: 1 }], 21.6, 0.9, { iterations: 4, composite: 'add' });
+  A('h2', [{ scale: 1 }, { scale: 1.18 }, { scale: 1 }, { scale: 1.1 }, { scale: 1 }], 21.7, 0.9, { iterations: 4, composite: 'add' });
+  pop('s5g', 20.5); pop('s5d', 20.8); bob('s5g', 21.3, 4, 14); bob('s5d', 21.5, 4, 20);
+  pop('s5f', 22.6, 0.8);
+  A('fade', [{ opacity: 0 }, { opacity: 1 }], 25.2, 0.8);
+
+  window.TOTAL = 26;
+  window.seek = t => { for (const a of anims) a.currentTime = t * 1000; };
+  seek(0);
+</script>
+</body></html>

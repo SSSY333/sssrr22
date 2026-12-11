@@ -99,9 +99,6 @@ h1 em { font-style: normal; color: var(--frill); text-shadow: 3px 3px 0 #000, 0 
   background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); pointer-events: auto; touch-action: none; opacity: .5; transition: opacity .2s; }
 #joy.on { opacity: 1; background: rgba(255,255,255,.08); }
 #knob { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.12); pointer-events: none; }
-.zoom { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(86px + var(--safe-b)); display: flex; flex-direction: column; gap: 6px; }
-.zoom button { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.28); font-size: 16px; }
-.zoom button:active { background: rgba(255,255,255,.15); color: rgba(255,255,255,.7); }
 
 /* 정보창 탭 · 에피소드 */
 .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -178,7 +175,6 @@ h1 .l2 { display: block; font-size: 30px; margin-top: 4px; color: var(--ink); }
       <p class="mcap">🏡 우리 집 안</p>
       <div id="places"></div>
     </div>
-    <div class="zoom"><button id="zoomIn" aria-label="확대">＋</button><button id="zoomOut" aria-label="축소">－</button></div>
     <div id="joy" aria-label="이동 조이스틱 (끝까지 밀면 달리기)"><div id="knob"></div></div>
     <button id="actBtn" class="hidden"></button>
     <div id="editBar" class="hidden">
@@ -4600,8 +4596,8 @@ MG.A = (() => {
     };
     $('mapBtn').onclick = () => setMap(!MINI.open); $('mapClose').onclick = () => setMap(false);
     try { if (localStorage.getItem('gudal.mapOpen')) setMap(true); } catch (e) {}
-    $('zoomIn').onclick = () => zoom(1);
-    $('zoomOut').onclick = () => zoom(-1);
+
+
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
     $('loading').classList.add('hidden'); $('title').classList.remove('hidden');
     title();

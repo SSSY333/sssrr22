@@ -1392,8 +1392,8 @@
     };
     $('mapBtn').onclick = () => setMap(!MINI.open); $('mapClose').onclick = () => setMap(false);
     try { if (localStorage.getItem('gudal.mapOpen')) setMap(true); } catch (e) {}
-    $('zoomIn').onclick = () => zoom(1);
-    $('zoomOut').onclick = () => zoom(-1);
+
+
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
     $('loading').classList.add('hidden'); $('title').classList.remove('hidden');
     title();
